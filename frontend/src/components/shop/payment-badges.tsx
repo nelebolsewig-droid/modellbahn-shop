@@ -71,38 +71,69 @@ function Logo({ mark, className }: { mark: Mark; className?: string }) {
   );
 }
 
-/** Means of payment as large, raised tiles with their marks, seen at a glance before paying. */
+/**
+ * Means of payment as large, raised tiles with their marks, seen at a glance before paying.
+ * With ``onChoose`` each tile is a button that opens SumUp's page straight away; the
+ * customer picks the way to pay there (SumUp offers no way to preselect it).
+ */
 export function PaymentBadges({
   className,
   size = "lg",
+  onChoose,
+  disabled = false,
 }: {
   className?: string;
   size?: "md" | "lg";
+  onChoose?: () => void;
+  disabled?: boolean;
 }) {
+  const tile = cn(
+    "flex items-center gap-2 rounded-md border border-line-strong bg-white font-semibold text-ink",
+    "shadow-[0_1px_0_var(--line-strong),0_3px_8px_-4px_rgb(38_33_30/0.35)]",
+    size === "lg" ? "px-4 py-2 text-body" : "px-3 py-1.5 text-small",
+  );
+  const pressable = cn(
+    tile,
+    "cursor-pointer transition-[transform,box-shadow,border-color] duration-150",
+    "hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_2px_0_var(--line-strong),0_8px_14px_-6px_rgb(38_33_30/0.4)]",
+    "active:translate-y-0 disabled:cursor-wait disabled:opacity-60",
+  );
   return (
     <ul
       aria-label="Zahlungsarten"
       className={cn("flex flex-wrap gap-2", className)}
     >
-      {SUMUP_METHODS.map((method) => (
-        <li
-          key={method.name}
-          className={cn(
-            "flex items-center gap-2 rounded-md border border-line-strong bg-white font-semibold text-ink",
-            "shadow-[0_1px_0_var(--line-strong),0_3px_8px_-4px_rgb(38_33_30/0.35)]",
-            size === "lg" ? "px-4 py-2 text-body" : "px-3 py-1.5 text-small",
-          )}
-        >
-          {method.marks.map((mark) => (
-            <Logo
-              key={mark}
-              mark={mark}
-              className={size === "lg" ? "size-7" : "size-5"}
-            />
-          ))}
-          <span>{method.name}</span>
-        </li>
-      ))}
+      {SUMUP_METHODS.map((method) => {
+        const content = (
+          <>
+            {method.marks.map((mark) => (
+              <Logo
+                key={mark}
+                mark={mark}
+                className={size === "lg" ? "size-7" : "size-5"}
+              />
+            ))}
+            <span>{method.name}</span>
+          </>
+        );
+        return (
+          <li key={method.name} className={onChoose ? undefined : tile}>
+            {onChoose ? (
+              <button
+                type="button"
+                className={pressable}
+                onClick={onChoose}
+                disabled={disabled}
+                aria-label={`Mit ${method.name} bezahlen`}
+              >
+                {content}
+              </button>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

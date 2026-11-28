@@ -5,7 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { BankTransferDetails } from "@/components/shop/bank-transfer-details";
 import { PaymentBadges } from "@/components/shop/payment-badges";
@@ -13,7 +19,11 @@ import { Alert, Callout } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PendingNotice } from "@/components/ui/pending-notice";
 import { RadioGroup } from "@/components/ui/radio-group";
-import type { BankTransferOut, OrderOut, PaymentInMethod } from "@/lib/api/generated/model";
+import type {
+  BankTransferOut,
+  OrderOut,
+  PaymentInMethod,
+} from "@/lib/api/generated/model";
 import {
   getGetOrderByTokenQueryKey,
   payOrder,
@@ -25,7 +35,10 @@ import { isApiProblem, type ApiProblem } from "@/lib/api/problem";
 import { formatPrice } from "@/lib/catalog/format";
 import { formatLongDate, formatClock } from "@/lib/format";
 import { errorMessage } from "@/lib/i18n/problems";
-import { IDEMPOTENCY_HEADER, useIdempotencyKeys } from "@/lib/sales/idempotency";
+import {
+  IDEMPOTENCY_HEADER,
+  useIdempotencyKeys,
+} from "@/lib/sales/idempotency";
 import { TEST_PAYMENT_METHODS } from "@/lib/sales/labels";
 import { openPaymentPage, reloadPaymentPage } from "@/lib/sales/payment-page";
 import { cn } from "@/lib/utils";
@@ -59,7 +72,14 @@ export function PaymentView({ token }: { token: string }) {
   if (order.data.status !== "pending_payment") {
     return (
       <div className="space-y-6">
-        <Alert tone="info" title={order.data.status === "cancelled" ? "Diese Bestellung ist storniert" : "Diese Bestellung ist bezahlt"}>
+        <Alert
+          tone="info"
+          title={
+            order.data.status === "cancelled"
+              ? "Diese Bestellung ist storniert"
+              : "Diese Bestellung ist bezahlt"
+          }
+        >
           <p>Hier gibt es nichts mehr zu bezahlen.</p>
         </Alert>
         <Button asChild variant="secondary">
@@ -70,20 +90,42 @@ export function PaymentView({ token }: { token: string }) {
   }
   if (order.data.bank_transfer) {
     return (
-      <BankTransferSheet order={order.data} token={token} statusHref={statusHref} transfer={order.data.bank_transfer} />
+      <BankTransferSheet
+        order={order.data}
+        token={token}
+        statusHref={statusHref}
+        transfer={order.data.bank_transfer}
+      />
     );
   }
   const offersTransfer = provider.data.bank_transfer ?? false;
   switch (provider.data.provider) {
     case "sumup":
-      return <SumUpSheet order={order.data} token={token} statusHref={statusHref} offersTransfer={offersTransfer} />;
+      return (
+        <SumUpSheet
+          order={order.data}
+          token={token}
+          statusHref={statusHref}
+          offersTransfer={offersTransfer}
+        />
+      );
     case "mock":
-      return <TestPaymentSheet order={order.data} token={token} statusHref={statusHref} offersTransfer={offersTransfer} />;
+      return (
+        <TestPaymentSheet
+          order={order.data}
+          token={token}
+          statusHref={statusHref}
+          offersTransfer={offersTransfer}
+        />
+      );
     case "off":
       return (
         <PaymentFrame order={order.data} statusHref={statusHref}>
           <Alert tone="info" title="Bezahlen ist gerade nicht möglich">
-            <p>Im Moment nehmen wir keine Zahlungen an. Wir melden uns per E-Mail bei dir.</p>
+            <p>
+              Im Moment nehmen wir keine Zahlungen an. Wir melden uns per E-Mail
+              bei dir.
+            </p>
           </Alert>
         </PaymentFrame>
       );
@@ -117,7 +159,9 @@ function usePayment(token: string, onAnswer: (updated: OrderOut) => void) {
   return useMutation<OrderOut, ApiProblem, PaymentInMethod>({
     mutationFn: (chosen) => {
       const request = { method: chosen };
-      return payOrder(token, request, { headers: { [IDEMPOTENCY_HEADER]: keyFor({ token, ...request }) } });
+      return payOrder(token, request, {
+        headers: { [IDEMPOTENCY_HEADER]: keyFor({ token, ...request }) },
+      });
     },
     onSuccess(updated) {
       // A declined payment is done too: the next attempt is a new request.
@@ -126,7 +170,9 @@ function usePayment(token: string, onAnswer: (updated: OrderOut) => void) {
     },
     onError(error) {
       if (isApiProblem(error) && error.code === "order_not_payable") {
-        void queryClient.invalidateQueries({ queryKey: getGetOrderByTokenQueryKey(token) });
+        void queryClient.invalidateQueries({
+          queryKey: getGetOrderByTokenQueryKey(token),
+        });
       }
     },
   });
@@ -153,7 +199,10 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchInterval: (query) =>
-      query.state.data?.payment_url && query.state.dataUpdateCount < RETURN_CHECKS ? RETURN_CHECK_INTERVAL_MS : false,
+      query.state.data?.payment_url &&
+      query.state.dataUpdateCount < RETURN_CHECKS
+        ? RETURN_CHECK_INTERVAL_MS
+        : false,
   });
   useEffect(() => {
     if (check.data !== undefined) {
@@ -173,13 +222,20 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
   }, []);
 
   const lastPayment = order.payments.at(-1);
-  const expired = lastPayment?.status === "failed" && lastPayment.failure_code === "expired";
+  const expired =
+    lastPayment?.status === "failed" && lastPayment.failure_code === "expired";
 
   if (pageUrl !== null) {
     return (
-      <PaymentFrame order={order} statusHref={statusHref} badge={<SumUpBadge />}>
+      <PaymentFrame
+        order={order}
+        statusHref={statusHref}
+        badge={<SumUpBadge />}
+      >
         {check.isPending ? (
-          <PendingNotice>Wir fragen bei SumUp nach, wie die Zahlung ausging …</PendingNotice>
+          <PendingNotice>
+            Wir fragen bei SumUp nach, wie die Zahlung ausging …
+          </PendingNotice>
         ) : (
           <div className="space-y-6">
             {check.isError ? (
@@ -187,10 +243,13 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
                 <p>{errorMessage(check.error)}</p>
               </Alert>
             ) : (
-              <Callout tone="info" title="Die Zahlung ist noch nicht abgeschlossen">
+              <Callout
+                tone="info"
+                title="Die Zahlung ist noch nicht abgeschlossen"
+              >
                 <p>
-                  Hast du gerade bezahlt? Dann kann die Bestätigung einen Moment dauern. Sobald das Geld da ist, schicken
-                  wir dir eine E-Mail.
+                  Hast du gerade bezahlt? Dann kann die Bestätigung einen Moment
+                  dauern. Sobald das Geld da ist, schicken wir dir eine E-Mail.
                 </p>
               </Callout>
             )}
@@ -221,7 +280,11 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
                 ; die Seite bei SumUp schließen wir dann.
               </p>
             ) : null}
-            {pay.isError ? <p className="text-small font-medium text-danger">{errorMessage(pay.error)}</p> : null}
+            {pay.isError ? (
+              <p className="text-small font-medium text-danger">
+                {errorMessage(pay.error)}
+              </p>
+            ) : null}
           </div>
         )}
       </PaymentFrame>
@@ -233,7 +296,9 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
       order={order}
       statusHref={statusHref}
       badge={way === "bank_transfer" ? <TransferBadge /> : <SumUpBadge />}
-      onSubmit={() => pay.mutate(way === "bank_transfer" ? "bank_transfer" : "sumup")}
+      onSubmit={() =>
+        pay.mutate(way === "bank_transfer" ? "bank_transfer" : "sumup")
+      }
     >
       {offersTransfer ? (
         <RadioGroup
@@ -254,7 +319,13 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
           />
         </RadioGroup>
       ) : null}
-      {way === "bank_transfer" ? null : <PaymentBadges className="mb-4" />}
+      {way === "bank_transfer" ? null : (
+        <PaymentBadges
+          className="mb-4"
+          onChoose={() => pay.mutate("sumup")}
+          disabled={pay.isPending || pay.isSuccess}
+        />
+      )}
       <p className="text-small text-ink-secondary">
         {way === "bank_transfer"
           ? "Du bekommst gleich unsere Bankverbindung, die Bestellnummer als Verwendungszweck und einen GiroCode für deine Banking-App, auch per E-Mail."
@@ -263,10 +334,15 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
       <div role="alert" className="not-empty:mt-6">
         {expired && !pay.isError ? (
           <p className="text-small text-ink-secondary">
-            Die letzte Bezahlseite ist abgelaufen, es wurde nichts abgebucht. Starte die Zahlung einfach neu.
+            Die letzte Bezahlseite ist abgelaufen, es wurde nichts abgebucht.
+            Starte die Zahlung einfach neu.
           </p>
         ) : null}
-        {pay.isError ? <p className="text-small font-medium text-danger">{errorMessage(pay.error)}</p> : null}
+        {pay.isError ? (
+          <p className="text-small font-medium text-danger">
+            {errorMessage(pay.error)}
+          </p>
+        ) : null}
       </div>
       <Button
         type="submit"
@@ -287,12 +363,24 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
 }
 
 /** Payment in advance: what to transfer, until when, and the GiroCode (ADR 0022). */
-function BankTransferSheet({ order, token, statusHref, transfer }: SheetProps & { transfer: BankTransferOut }) {
+function BankTransferSheet({
+  order,
+  token,
+  statusHref,
+  transfer,
+}: SheetProps & { transfer: BankTransferOut }) {
   return (
-    <PaymentFrame order={order} statusHref={statusHref} badge={<TransferBadge />} byTransfer>
+    <PaymentFrame
+      order={order}
+      statusHref={statusHref}
+      badge={<TransferBadge />}
+      byTransfer
+    >
       <p className="text-small text-ink-secondary">
-        Bitte überweise den Betrag auf unser Konto und gib als Verwendungszweck nur die Bestellnummer an; so ordnen wir
-        deine Zahlung sicher zu. Sobald das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket fertig.
+        Bitte überweise den Betrag auf unser Konto und gib als Verwendungszweck
+        nur die Bestellnummer an; so ordnen wir deine Zahlung sicher zu. Sobald
+        das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket
+        fertig.
       </p>
       <BankTransferDetails transfer={transfer} token={token} className="mt-6" />
     </PaymentFrame>
@@ -302,7 +390,14 @@ function BankTransferSheet({ order, token, statusHref, transfer }: SheetProps & 
 function TransferBadge() {
   return (
     <span className="inline-flex items-center gap-2 rounded-none border border-line px-3 py-1 text-hint font-medium text-ink-secondary">
-      <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <svg
+        aria-hidden
+        viewBox="0 0 16 16"
+        className="size-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
         <path d="M2 6.5 8 3l6 3.5M3 6.5V12m3.33-5.5V12m3.34-5.5V12M13 6.5V12M2 13.5h12" />
       </svg>
       Vorkasse · Überweisung
@@ -311,7 +406,15 @@ function TransferBadge() {
 }
 
 /** One way to pay in a radio group, with what it means below its name. */
-function ChoiceItem({ value, label, description }: { value: string; label: string; description: string }) {
+function ChoiceItem({
+  value,
+  label,
+  description,
+}: {
+  value: string;
+  label: string;
+  description: string;
+}) {
   return (
     <Item
       value={value}
@@ -326,7 +429,9 @@ function ChoiceItem({ value, label, description }: { value: string; label: strin
       </span>
       <span>
         <span className="block font-medium">{label}</span>
-        <span className="mt-0.5 block text-hint text-ink-tertiary">{description}</span>
+        <span className="mt-0.5 block text-hint text-ink-tertiary">
+          {description}
+        </span>
       </span>
     </Item>
   );
@@ -335,7 +440,14 @@ function ChoiceItem({ value, label, description }: { value: string; label: strin
 function SumUpBadge() {
   return (
     <span className="inline-flex items-center gap-2 rounded-none border border-line px-3 py-1 text-hint font-medium text-ink-secondary">
-      <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <svg
+        aria-hidden
+        viewBox="0 0 16 16"
+        className="size-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
         <rect x="3" y="7" width="10" height="7" rx="1.5" />
         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
       </svg>
@@ -344,12 +456,20 @@ function SumUpBadge() {
   );
 }
 
-function TestPaymentSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
+function TestPaymentSheet({
+  order,
+  token,
+  statusHref,
+  offersTransfer,
+}: ChoiceProps) {
   const show = useShowOrder(token, statusHref);
   const [method, setMethod] = useState<PaymentInMethod>("succeeds");
   const pay = usePayment(token, show);
   const lastPayment = order.payments.at(-1);
-  const declined = pay.isSuccess && pay.data.status === "pending_payment" && lastPayment?.status === "failed";
+  const declined =
+    pay.isSuccess &&
+    pay.data.status === "pending_payment" &&
+    lastPayment?.status === "failed";
 
   return (
     <PaymentFrame
@@ -365,7 +485,8 @@ function TestPaymentSheet({ order, token, statusHref, offersTransfer }: ChoicePr
       <fieldset>
         <legend className="sr-only">Ergebnis der Testzahlung</legend>
         <p className="text-small text-ink-secondary">
-          Noch ist kein Zahlungsdienst angebunden. Wähle, wie die Zahlung ausgehen soll:
+          Noch ist kein Zahlungsdienst angebunden. Wähle, wie die Zahlung
+          ausgehen soll:
         </p>
         <RadioGroup
           aria-label="Ergebnis der Testzahlung"
@@ -374,7 +495,12 @@ function TestPaymentSheet({ order, token, statusHref, offersTransfer }: ChoicePr
           className="mt-5 space-y-3"
         >
           {TEST_PAYMENT_METHODS.map((option) => (
-            <ChoiceItem key={option.value} value={option.value} label={option.label} description={option.description} />
+            <ChoiceItem
+              key={option.value}
+              value={option.value}
+              label={option.label}
+              description={option.description}
+            />
           ))}
           {offersTransfer ? (
             <ChoiceItem
@@ -387,13 +513,25 @@ function TestPaymentSheet({ order, token, statusHref, offersTransfer }: ChoicePr
         <div role="alert" className="not-empty:mt-6">
           {declined ? (
             <p className="text-small font-medium text-danger">
-              Die Zahlung wurde abgelehnt. Es wurde nichts abgebucht; du kannst es gleich noch einmal versuchen.
+              Die Zahlung wurde abgelehnt. Es wurde nichts abgebucht; du kannst
+              es gleich noch einmal versuchen.
             </p>
           ) : null}
-          {pay.isError ? <p className="text-small font-medium text-danger">{errorMessage(pay.error)}</p> : null}
+          {pay.isError ? (
+            <p className="text-small font-medium text-danger">
+              {errorMessage(pay.error)}
+            </p>
+          ) : null}
         </div>
-        <Button type="submit" className="mt-6 w-full sm:w-auto" disabled={pay.isPending} aria-busy={pay.isPending || undefined}>
-          {pay.isPending ? "Zahlung läuft …" : `${formatPrice(order.totals.total_cents)} bezahlen`}
+        <Button
+          type="submit"
+          className="mt-6 w-full sm:w-auto"
+          disabled={pay.isPending}
+          aria-busy={pay.isPending || undefined}
+        >
+          {pay.isPending
+            ? "Zahlung läuft …"
+            : `${formatPrice(order.totals.total_cents)} bezahlen`}
         </Button>
       </fieldset>
     </PaymentFrame>
@@ -423,17 +561,22 @@ function PaymentFrame({
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line px-6 py-6 sm:px-8">
         <div>
           <p className="label-caps text-ink-tertiary">Zu zahlen</p>
-          <p className="mt-2 text-display tabular-nums">{formatPrice(order.totals.total_cents)}</p>
+          <p className="mt-2 text-display tabular-nums">
+            {formatPrice(order.totals.total_cents)}
+          </p>
         </div>
         {badge}
       </div>
       {body}
     </>
   );
-  const frame = "mt-10 overflow-hidden rounded-lg border border-line bg-surface";
+  const frame =
+    "mt-10 overflow-hidden rounded-lg border border-line bg-surface";
   return (
     <div>
-      <p className="font-mono text-hint text-ink-tertiary">Bestellung {order.number}</p>
+      <p className="font-mono text-hint text-ink-tertiary">
+        Bestellung {order.number}
+      </p>
       <h1 className="mt-4 text-title">Bezahlen</h1>
       {onSubmit ? (
         <form
@@ -461,7 +604,10 @@ function PaymentFrame({
           </>
         )}
         Zur{" "}
-        <Link href={statusHref} className="underline underline-offset-4 hover:text-ink">
+        <Link
+          href={statusHref}
+          className="underline underline-offset-4 hover:text-ink"
+        >
           Übersicht der Bestellung
         </Link>
         .
