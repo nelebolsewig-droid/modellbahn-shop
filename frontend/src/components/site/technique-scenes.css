@@ -1,0 +1,79 @@
+/*
+ * The two scenes of the page "Sonderanfertigung" (technique-scenes.tsx): solid, shaded
+ * isometric drawings. While the scene scrolls through the window the print rises out of
+ * the vat layer by layer and the laser cuts its contour. Browsers without scroll-driven
+ * animations, and readers who prefer reduced motion, see the finished state.
+ */
+.scene {
+  --s-top: var(--canvas);
+  --s-left: var(--sand-200);
+  --s-right: var(--sand-400);
+  view-timeline-name: --scene;
+  view-timeline-axis: block;
+}
+
+.scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 196 / 150;
+  overflow: visible;
+}
+
+.scene polygon,
+.scene path,
+.scene line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+}
+
+.scene .top { fill: var(--s-top); }
+.scene .left { fill: var(--s-left); }
+.scene .right { fill: var(--s-right); }
+
+.scene .m-body { --s-top: var(--sand-200); --s-left: var(--sand-300); --s-right: var(--sand-500); }
+.scene .m-part { --s-top: var(--white); --s-left: var(--sand-100); --s-right: var(--sand-300); }
+.scene .m-steel { --s-top: var(--sand-300); --s-left: var(--sand-400); --s-right: var(--sand-600); }
+.scene .m-orange { --s-top: var(--mandarin-500); --s-left: var(--terracotta-600); --s-right: var(--terracotta-700); }
+.scene .m-resin { --s-top: var(--terracotta-50); --s-left: var(--sand-300); --s-right: var(--sand-500); }
+.scene .m-wood { --s-top: var(--alabaster); --s-left: var(--sand-300); --s-right: var(--sand-500); }
+.scene .m-hole { --s-top: var(--sand-300); }
+
+.scene .shadow { fill: var(--ink); opacity: 0.12; stroke: none; }
+.scene .hood polygon { fill: var(--mandarin-500); fill-opacity: 0.16; stroke: var(--terracotta-600); }
+.scene .hood .top { fill-opacity: 0.3; }
+.scene .hood .right { fill-opacity: 0.24; }
+.scene .hood .gloss { fill: var(--white); fill-opacity: 0.4; stroke: none; }
+.scene .support { stroke: var(--sand-600); }
+.scene .cut { fill: none; stroke: var(--terracotta-600); stroke-width: 1.5; }
+.scene .beam { stroke: var(--mandarin-500); stroke-width: 2; }
+.scene .spark { fill: var(--mandarin-500); stroke: none; }
+.scene .glow { fill: var(--mandarin-500); stroke: none; opacity: 0.25; animation: lamp-pulse 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scene .rise,
+    .scene .layer,
+    .scene .lift,
+    .scene .cut,
+    .scene .hood {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scene;
+    }
+
+    .scene .rise { animation-name: scene-rise; animation-range: cover 18% cover 52%; }
+    .scene .layer { animation-name: scene-appear; }
+    .scene .hood { animation-name: scene-hood; animation-range: cover 5% cover 22%; }
+    .scene .cut { stroke-dasharray: 1; animation-name: scene-draw; animation-range: cover 15% cover 42%; }
+    .scene .lift { animation-name: scene-lift; animation-range: cover 42% cover 55%; }
+  }
+}
+
+@keyframes scene-rise { from { transform: translateY(var(--rise)); } to { transform: translateY(0); } }
+@keyframes scene-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scene-hood { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scene-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes scene-lift { from { transform: translateY(var(--lift)); } to { transform: translateY(0); } }

@@ -3,67 +3,22 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { PageHeading } from "@/components/site/page-heading";
-import { DRAWING } from "@/components/ui/blueprint-drawing";
+import { LaserScene, PrintScene } from "@/components/site/technique-scenes";
 import { Button } from "@/components/ui/button";
 import { loadImprint, phoneHref } from "@/lib/site/imprint";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Sonderanfertigung",
   description: "Einzelstücke und Kleinserien im 3D-Druck und Lasercutting, nach deinen Vorstellungen.",
 };
 
-const STROKE = { strokeWidth: 1, vectorEffect: "non-scaling-stroke" } as const;
-
-const GRID =
-  "bg-stage bg-[image:linear-gradient(var(--drawing-grid)_1px,transparent_1px),linear-gradient(90deg,var(--drawing-grid)_1px,transparent_1px)] bg-[size:16px_16px] bg-[position:-1px_-1px]";
-
-/** A print head laying the last layers of a part. */
-function PrintDrawing() {
-  return (
-    <svg viewBox="0 0 160 96" aria-hidden="true" className="block h-auto w-full">
-      <path className={DRAWING.line} d="M20 82 H140" {...STROKE} />
-      <path className={DRAWING.face} d="M44 82 V58 H116 V82 Z" {...STROKE} />
-      <path className={DRAWING.helper} d="M44 76 H116 M44 70 H116 M44 64 H116" {...STROKE} />
-      <path className={DRAWING.line} d="M58 58 V52 H92" {...STROKE} />
-      <path className={DRAWING.face} d="M86 22 H110 V36 H86 Z" {...STROKE} />
-      <path className={DRAWING.face} d="M93 36 H103 L98 46 Z" {...STROKE} />
-      <path className={DRAWING.helper} d="M98 46 V52" {...STROKE} />
-      <path
-        className={DRAWING.dimension}
-        d="M118 58 H136 M118 64 H136 M131 46 V76 M127 62 L135 54 M127 68 L135 60"
-        {...STROKE}
-      />
-      <text className={DRAWING.figure} x="138" y="54">
-        0,1
-      </text>
-    </svg>
-  );
-}
-
-/** A laser head cutting a contour out of a plate. */
-function LaserDrawing() {
-  return (
-    <svg viewBox="0 0 160 96" aria-hidden="true" className="block h-auto w-full">
-      <path className={DRAWING.face} d="M16 64 L52 52 H148 L112 64 Z" {...STROKE} />
-      <path className={DRAWING.line} d="M16 64 V70 H112 V64 M112 70 L148 58 V52" {...STROKE} />
-      <path className={DRAWING.helper} d="M50 59 Q66 54 80 57 T106 56" {...STROKE} />
-      <path className={DRAWING.line} d="M66 56.5 Q72 55.2 80 57" {...STROKE} />
-      <path className={DRAWING.face} d="M70 14 H90 V28 H70 Z" {...STROKE} />
-      <path className={DRAWING.face} d="M75 28 H85 L80 36 Z" {...STROKE} />
-      <path className={DRAWING.dimension} d="M80 36 V56" {...STROKE} />
-      <circle className="fill-drawing-dimension" cx="80" cy="57" r="1.5" />
-    </svg>
-  );
-}
-
 type TechniqueProps = { title: string; drawing: ReactNode; items: readonly [string, string][] };
 
 function Technique({ title, drawing, items }: TechniqueProps) {
   return (
     <section aria-labelledby={`verfahren-${title}`} className="overflow-hidden rounded-lg bg-surface">
-      <div className={cn(GRID, "px-8 pt-8 pb-6")}>
-        <div className="mx-auto max-w-xs">{drawing}</div>
+      <div className="border-b border-line bg-[linear-gradient(var(--canvas),var(--stage))] px-8 pt-8 pb-6">
+        <div className="mx-auto max-w-md">{drawing}</div>
       </div>
       <div className="p-6 sm:p-8">
         <h2 id={`verfahren-${title}`} className="text-heading">
@@ -105,7 +60,7 @@ export default async function CustomWorkPage() {
       <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-2">
         <Technique
           title="3D-Druck"
-          drawing={<PrintDrawing />}
+          drawing={<PrintScene />}
           items={[
             ["Prototypen und Einzelstücke", "Vom ersten Muster bis zum maßgeschneiderten Teil für deine Anlage."],
             ["Kleinserien", "Hochwertige, detailgenaue Teile in geringer Stückzahl."],
@@ -114,7 +69,7 @@ export default async function CustomWorkPage() {
         />
         <Technique
           title="Lasercutting"
-          drawing={<LaserDrawing />}
+          drawing={<LaserScene />}
           items={[
             ["Präzisionsschnitt", "Holz, Acryl und weitere Materialien, sauber auf den Zehntelmillimeter."],
             ["Gravuren", "Schilder, Geschenke und Dekorationen mit deinem Motiv."],
