@@ -26,7 +26,6 @@ from modellbahn.modules.inventory.domain.errors import (
     InvalidFieldError,
     InvalidUnitStateError,
     LocationCodeTakenError,
-    LocationInUseError,
     LocationNotEmptyError,
     LocationNotFoundError,
     OrderNotAllocatableError,
@@ -195,17 +194,27 @@ class TestLocations:
         # It has a Boden: goods go there, not onto the shelf itself.
         assert renamed.has_children
         assert not renamed.location.takes_goods(has_children=renamed.has_children)
-        with pytest.raises(LocationNotEmptyError):
-            await locations.remove("R01")
         spare = await locations.create(
             parent_code="R01", segment="F02", kind=LocationKind.COMPARTMENT, name=""
         )
-        await locations.remove(spare.code)
-        # Goods were here once: the location keeps its history.
+        assert (await locations.remove(spare.code)).deleted == 1
+        # Goods lie here: nothing is removed, the goods are never removed with it.
         (code,) = await stock_up(locations, units, painted)
+        with pytest.raises(LocationNotEmptyError):
+            await locations.remove("R01")
+        # Once empty, the shelf goes with its Boden. The Boden held goods once: it is
+        # given up and kept for the history, the shelf itself is deleted.
         await units.scrap(code, note="zerbrochen", staff_id=None)
-        with pytest.raises(LocationInUseError):
-            await locations.remove(COMPARTMENT)
+        removed = await locations.remove("R01")
+        assert (removed.deleted, removed.retired) == (0, 2)  # the Boden points at R01
+        assert [n.location.code for n in await locations.tree()] == ["LAGER"]
+        with pytest.raises(LocationNotFoundError):
+            await locations.contents("R01")
+        details = await units.details(code)
+        assert {e.from_location.code for e in details.history if e.from_location} == {COMPARTMENT}
+        # The code is free again for a new shelf.
+        again = await locations.create_shelf(name="", levels=1)
+        assert again.shelf.code == "R01"
 
 
 class TestUnits:

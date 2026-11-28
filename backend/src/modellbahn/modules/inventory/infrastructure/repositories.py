@@ -77,6 +77,11 @@ def _locked[*Ts](statement: Select[*Ts], for_update: bool) -> Select[*Ts]:
     return statement.with_for_update(key_share=True).execution_options(populate_existing=True)
 
 
+def _in_use() -> ColumnElement[bool]:
+    """Locations not given up (*aufgelöst*)."""
+    return locations.c.retired_at.is_(None)
+
+
 def _unserved() -> ColumnElement[bool]:
     """Open allocations that no unit serves yet: the backorders."""
     return ~exists().where(units.c.allocation_id == allocations.c.id)
@@ -90,7 +95,7 @@ class SqlLocationRepository:
         return await self._session.get(Location, location_id)
 
     async def get_by_code(self, code: str, *, for_update: bool = False) -> Location | None:
-        statement = _locked(select(Location).where(locations.c.code == code), for_update)
+        statement = _locked(select(Location).where(locations.c.code == code, _in_use()), for_update)
         return (await self._session.execute(statement)).scalar_one_or_none()
 
     async def by_ids(self, location_ids: Collection[UUID]) -> dict[UUID, Location]:
@@ -100,14 +105,16 @@ class SqlLocationRepository:
         rows = await self._session.execute(select(Location).where(locations.c.id.in_(ids)))
         return {location.id: location for location in rows.scalars()}
 
-    async def tree(self) -> list[Location]:
-        statement = select(Location).order_by(locations.c.path)
+    async def tree(self, *, with_retired: bool = False) -> list[Location]:
+        statement = select(Location).order_by(locations.c.path, locations.c.created_at)
+        if not with_retired:
+            statement = statement.where(_in_use())
         return list((await self._session.execute(statement)).scalars())
 
     async def subtree(self, location: Location) -> list[Location]:
         statement = (
             select(Location)
-            .where(locations.c.path.op("<@")(cast(location.path, Ltree())))
+            .where(locations.c.path.op("<@")(cast(location.path, Ltree())), _in_use())
             .order_by(locations.c.path)
         )
         return list((await self._session.execute(statement)).scalars())
@@ -119,7 +126,28 @@ class SqlLocationRepository:
         await self._session.delete(location)
 
     async def has_children(self, location_id: UUID) -> bool:
-        statement = select(exists().where(locations.c.parent_id == location_id))
+        statement = select(exists().where(locations.c.parent_id == location_id, _in_use()))
+        return bool(await self._session.scalar(statement))
+
+    async def referenced(self, location_id: UUID) -> bool:
+        statement = select(
+            or_(
+                exists().where(
+                    or_(
+                        stock_ledger.c.from_location_id == location_id,
+                        stock_ledger.c.to_location_id == location_id,
+                    )
+                ),
+                exists().where(
+                    or_(
+                        part_ledger.c.from_location_id == location_id,
+                        part_ledger.c.to_location_id == location_id,
+                    )
+                ),
+                exists().where(part_stock.c.location_id == location_id),
+                exists().where(locations.c.parent_id == location_id),
+            )
+        )
         return bool(await self._session.scalar(statement))
 
     async def in_journal(self, location_id: UUID) -> bool:

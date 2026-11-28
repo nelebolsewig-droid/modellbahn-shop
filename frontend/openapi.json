@@ -16343,6 +16343,7 @@
     },
     "/api/v1/admin/inventory/locations/{code}": {
       "delete": {
+        "description": "Refused while units or printed parts lie in it or below it. Places that held goods once are given up (kept for the history, code free again), the others deleted.",
         "operationId": "deleteLocation",
         "parameters": [
           {
@@ -16397,7 +16398,7 @@
                 }
               }
             },
-            "description": "Conflict. Problem codes: `location_in_use`, `location_not_empty`."
+            "description": "Conflict. Problem codes: `location_not_empty`."
           },
           "415": {
             "content": {
@@ -16435,7 +16436,7 @@
             "staffSession": []
           }
         ],
-        "summary": "Remove an empty location that never held goods",
+        "summary": "Remove an empty location with everything below it",
         "tags": [
           "admin-inventory"
         ]

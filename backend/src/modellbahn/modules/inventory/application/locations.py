@@ -9,7 +9,6 @@ from modellbahn.modules.inventory.application.common import UnitOfWorkFactory, p
 from modellbahn.modules.inventory.domain.errors import (
     InvalidFieldError,
     LocationCodeTakenError,
-    LocationInUseError,
     LocationNotEmptyError,
     LocationNotFoundError,
 )
@@ -61,6 +60,18 @@ class NewShelf:
     shelf: Location
     levels: list[Location]
     """Its Böden, top to bottom as numbered: ``Boden 1`` … ``Boden N``."""
+
+
+@dataclass(frozen=True, slots=True)
+class RemovedPlaces:
+    deleted: int
+    """Places that never held anything, gone for good."""
+    retired: int
+    """Places that held goods once, given up but kept for the history."""
+
+    @property
+    def total(self) -> int:
+        return self.deleted + self.retired
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,32 +209,40 @@ class LocationService:
             await uow.commit()
             return NamedLocation(location, has_children=has_children)
 
-    async def remove(self, code: str) -> None:
-        """Remove an empty location that never held anything (its label is thrown away)."""
+    async def remove(self, code: str) -> RemovedPlaces:
+        """Remove a place and every place below it, as long as nothing lies in them.
+
+        Units and printed parts are never removed with it: while any lie there, the whole
+        request is refused (:class:`LocationNotEmptyError`), so they are moved first. A
+        place that never held anything is deleted; one that did is given up (*aufgelöst*):
+        it leaves the tree, its code is free again, and the history keeps pointing at it.
+        """
         async with self._uow() as uow:
             location = await uow.locations.get_by_code(code, for_update=True)
             if location is None:
                 raise LocationNotFoundError
-            if (
-                await uow.locations.has_children(location.id)
-                or await uow.units.in_locations([location.id])
-                or await uow.part_stock.in_locations([location.id])
-            ):
+            places = await uow.locations.subtree(location)
+            ids = [place.id for place in places]
+            if await uow.units.in_locations(ids) or await uow.part_stock.in_locations(ids):
                 raise LocationNotEmptyError
-            if await uow.locations.in_journal(location.id) or await uow.part_ledger.mentions(
-                location.id
-            ):
-                raise LocationInUseError
-            await uow.locations.delete(location)
-            uow.publish(
-                LocationChanged(
-                    aggregate_id=location.id,
-                    occurred_at=self._clock.now(),
-                    code=location.code,
-                    change="removed",
+            now = self._clock.now()
+            deleted = retired = 0
+            # Deepest first: a place goes before the one it lies in.
+            for place in sorted(places, key=lambda loc: loc.depth, reverse=True):
+                if await uow.locations.referenced(place.id):
+                    place.retire(now)
+                    retired += 1
+                else:
+                    await uow.locations.delete(place)
+                    deleted += 1
+                await uow.flush()
+                uow.publish(
+                    LocationChanged(
+                        aggregate_id=place.id, occurred_at=now, code=place.code, change="removed"
+                    )
                 )
-            )
             await uow.commit()
+        return RemovedPlaces(deleted=deleted, retired=retired)
 
     async def contents(self, code: str) -> LocationContents:
         async with self._uow() as uow:

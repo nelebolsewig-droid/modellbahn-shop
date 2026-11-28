@@ -676,7 +676,8 @@ export const useCreateShelf = <TError = ErrorType<Problem | ValidationProblem>,
 }
 
 /**
- * @summary Remove an empty location that never held goods
+ * Refused while units or printed parts lie in it or below it. Places that held goods once are given up (kept for the history, code free again), the others deleted.
+ * @summary Remove an empty location with everything below it
  */
 export const deleteLocation = async (code: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
@@ -728,7 +729,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteLocationMutationVariables = {code: string}
 
     /**
- * @summary Remove an empty location that never held goods
+ * @summary Remove an empty location with everything below it
  */
 export const useDeleteLocation = <TError = ErrorType<Problem | ValidationProblem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLocation>>, TError,DeleteLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}

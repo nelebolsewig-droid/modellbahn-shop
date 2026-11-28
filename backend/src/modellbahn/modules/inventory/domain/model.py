@@ -101,6 +101,9 @@ class Location:
     name: str
     created_at: datetime
     updated_at: datetime
+    retired_at: datetime | None = None
+    """Set when the place was given up (*aufgelöst*): it held goods once, so it stays for
+    the history, but it is no longer in the tree, and its code is free again."""
 
     @classmethod
     def create(
@@ -159,6 +162,11 @@ class Location:
 
     def rename(self, name: str, now: datetime) -> None:
         self.name = _text(name, "name", LOCATION_NAME_MAX_LENGTH)
+        self.updated_at = now
+
+    def retire(self, now: datetime) -> None:
+        """Give the place up; the history keeps pointing at it."""
+        self.retired_at = now
         self.updated_at = now
 
 

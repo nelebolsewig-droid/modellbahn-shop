@@ -27,11 +27,7 @@ class LocationCodeTakenError(InventoryError):
 
 
 class LocationNotEmptyError(InventoryError):
-    """A location with sub-locations or goods in it cannot be removed."""
-
-
-class LocationInUseError(InventoryError):
-    """The journal refers to the location: it keeps its history and cannot be removed."""
+    """Units or printed parts lie in the location (or below it)."""
 
 
 class UnitNotFoundError(InventoryError):

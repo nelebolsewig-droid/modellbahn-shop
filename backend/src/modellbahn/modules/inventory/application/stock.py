@@ -336,7 +336,9 @@ class StockService:
                 raise ProductNotFoundError
             variants = {variant.variant_id: variant for variant in variant_list}
             entries = await uow.ledger.latest_for_variants(variants, limit=HISTORY_ENTRIES)
-            locations = {location.id: location for location in await uow.locations.tree()}
+            locations = {
+                location.id: location for location in await uow.locations.tree(with_retired=True)
+            }
             names = await uow.staff.names({e.staff_id for e in entries if e.staff_id})
         groups: dict[tuple[object, ...], list[int]] = {}
         rows: list[HistoryRow] = []

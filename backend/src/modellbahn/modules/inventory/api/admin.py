@@ -162,13 +162,15 @@ async def rename_location(
 @router.delete(
     "/locations/{code}",
     operation_id="deleteLocation",
-    summary="Remove an empty location that never held goods",
+    summary="Remove an empty location with everything below it",
+    description="Refused while units or printed parts lie in it or below it. Places that "
+    "held goods once are given up (kept for the history, code free again), the others deleted.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses=problems(
         {
             **STAFF_ACCESS,
             **_LOCATION_NOT_FOUND,
-            409: ["location_not_empty", "location_in_use"],
+            409: ["location_not_empty"],
         },
     ),
 )

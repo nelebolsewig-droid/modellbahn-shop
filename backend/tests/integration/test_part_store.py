@@ -22,7 +22,6 @@ from modellbahn.modules.inventory.domain.errors import (
     InsufficientPartsError,
     InvalidFieldError,
     InvalidReceiptStateError,
-    LocationInUseError,
     LocationNotEmptyError,
     PartNotFoundError,
     ScanNotUndoableError,
@@ -340,8 +339,8 @@ class TestCounting:
         with pytest.raises(LocationNotEmptyError):
             await locations.remove(code)
         await part_store.count(ROOF, location_code=code, quantity=0, note="", staff_id=staff)
-        with pytest.raises(LocationInUseError):
-            await locations.remove(code)
+        assert (await locations.remove(code)).retired == 1
+        assert code not in {n.location.code for n in await locations.tree()}
 
     async def test_a_part_in_stock_cannot_be_deleted(
         self,
