@@ -474,6 +474,19 @@ class TestShop:
             "Bahnsteiglampen",
             "Stellwerk Altenau",
         ]
+        # The Stellwerk lists the same way, drafts without a category stay with the models.
+        draft = await catalog.create_product(name="Entwurf ohne Kategorie")
+
+        async def admin(**filters: str) -> list[str]:
+            page = await catalog.list_products(**filters)  # type: ignore[arg-type]
+            return sorted(c.product.name for c in page.items)
+
+        assert await admin(category_slug="zubehoer") == ["Bahnsteiglampen"]
+        assert await admin(category_slug="gibt-es-nicht") == []
+        assert await admin(exclude_category_slug="zubehoer") == [
+            draft.product.name,
+            "Stellwerk Altenau",
+        ]
 
     async def test_navigation_counts_what_the_shop_shows(
         self,

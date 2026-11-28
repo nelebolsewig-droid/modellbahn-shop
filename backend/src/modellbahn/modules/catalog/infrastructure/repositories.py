@@ -8,7 +8,7 @@ from functools import partial
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, exists, func, literal, select, tuple_, update
+from sqlalchemy import ColumnElement, Select, exists, func, literal, or_, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -201,8 +201,12 @@ class SqlProductRepository:
         if query.category_ids is not None:
             statement = statement.where(products.c.primary_category_id.in_(query.category_ids))
         if query.excluded_category_ids:
+            # Drafts without a category belong to no branch, so they stay.
             statement = statement.where(
-                products.c.primary_category_id.not_in(query.excluded_category_ids)
+                or_(
+                    products.c.primary_category_id.is_(None),
+                    products.c.primary_category_id.not_in(query.excluded_category_ids),
+                )
             )
         if query.scale_code is not None:
             # Offered in the scale: at least one active variant in it.

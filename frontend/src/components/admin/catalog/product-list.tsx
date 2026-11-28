@@ -12,6 +12,7 @@ import { PendingNotice } from "@/components/ui/pending-notice";
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { listProducts, publishReadyProducts } from "@/lib/api/generated/admin-catalog/admin-catalog";
+import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { useListProductStock } from "@/lib/api/generated/admin-inventory/admin-inventory";
 import { getListEbayListingsQueryKey, listEbayListings } from "@/lib/api/generated/admin-marketplace/admin-marketplace";
 import type {
@@ -87,18 +88,20 @@ const BENCH = "(min-width: 80rem)";
  * wide desk it is a Werkbank (ADR 0030): the list on the left, the chosen model's
  * Typenschild on the right; there a tap chooses, and "Bearbeiten" opens the model.
  */
-export function ProductList() {
+/** Which side of the catalogue: the models, or the decals beside them. */
+export function ProductList({ decals = false }: { decals?: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<string | null>(null);
   const bench = useMediaQuery(BENCH);
   const products = useInfiniteQuery<ProductPageOut, ApiProblem>({
-    queryKey: [...ADMIN_PRODUCTS_KEY, { status: filter === "draft" ? "draft" : null, query }],
+    queryKey: [...ADMIN_PRODUCTS_KEY, { status: filter === "draft" ? "draft" : null, query, decals }],
     queryFn: ({ pageParam, signal }) =>
       listProducts(
         {
           limit: PAGE_SIZE,
+          ...(decals ? { category: DECALS_SLUG } : { exclude_category: DECALS_SLUG }),
           ...(filter === "draft" && { status: "draft" as const }),
           ...(query && { q: query }),
           ...(typeof pageParam === "string" && { cursor: pageParam }),
@@ -166,7 +169,11 @@ export function ProductList() {
           </p>
         ) : items.length === 0 ? (
           <p className="rounded-md border border-dashed border-line-strong px-5 py-10 text-center text-small text-ink-secondary">
-            {query || filter !== "all" ? "Keine Modelle für diese Auswahl." : "Noch kein Modell. Mit „Neues Modell“ geht es los."}
+            {query || filter !== "all"
+              ? `Keine ${decals ? "Decals" : "Modelle"} für diese Auswahl.`
+              : decals
+                ? "Noch kein Decal. Mit „Neues Decal“ geht es los."
+                : "Noch kein Modell. Mit „Neues Modell“ geht es los."}
           </p>
         ) : (
           <ul className="divide-y divide-line border-y border-line">

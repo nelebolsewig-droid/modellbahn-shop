@@ -26932,6 +26932,44 @@
             }
           },
           {
+            "description": "Category slug; includes its subcategories.",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Category slug; includes its subcategories.",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Category slug left out with its subcategories.",
+            "in": "query",
+            "name": "exclude_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Category slug left out with its subcategories.",
+              "title": "Exclude Category"
+            }
+          },
+          {
             "in": "query",
             "name": "cursor",
             "required": false,

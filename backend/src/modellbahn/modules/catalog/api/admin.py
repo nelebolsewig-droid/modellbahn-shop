@@ -267,10 +267,25 @@ async def list_products(
     *,
     status_filter: Annotated[ProductStatus | None, Query(alias="status")] = None,
     q: Annotated[str | None, Query(max_length=200, description="German full-text search.")] = None,
+    category: Annotated[
+        str | None,
+        Query(max_length=80, description="Category slug; includes its subcategories."),
+    ] = None,
+    exclude_category: Annotated[
+        str | None,
+        Query(max_length=80, description="Category slug left out with its subcategories."),
+    ] = None,
     cursor: Annotated[str | None, Query(max_length=500)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> ProductPageOut:
-    page = await service.list_products(status=status_filter, text=q, cursor=cursor, limit=limit)
+    page = await service.list_products(
+        status=status_filter,
+        text=q,
+        category_slug=category,
+        exclude_category_slug=exclude_category,
+        cursor=cursor,
+        limit=limit,
+    )
     return ProductPageOut.from_page(page)
 
 

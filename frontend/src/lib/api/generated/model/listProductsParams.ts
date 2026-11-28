@@ -19,6 +19,14 @@ status?: ProductStatus | null;
  * German full-text search.
  */
 q?: string | null;
+/**
+ * Category slug; includes its subcategories.
+ */
+category?: string | null;
+/**
+ * Category slug left out with its subcategories.
+ */
+exclude_category?: string | null;
 cursor?: string | null;
 /**
  * @minimum 1

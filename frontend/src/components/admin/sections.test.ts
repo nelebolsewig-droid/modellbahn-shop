@@ -18,6 +18,7 @@ describe("Stellwerk sections", () => {
         "Bestellungen",
         "Verkäufe",
         "Modelle",
+        "Decals",
         "Lager",
         "Fertigung",
         "Messen",
@@ -28,6 +29,7 @@ describe("Stellwerk sections", () => {
       expect(labels(barSections(role))).toEqual(["Modelle", "Bestellungen", "Scannen", "Lager"]);
       expect(labels(moreSections(role))).toEqual([
         "Heute",
+        "Decals",
         "Verkäufe",
         "Fertigung",
         "Messen",
@@ -47,6 +49,7 @@ describe("Stellwerk sections", () => {
     ["/admin/modelle", "models"],
     ["/admin/modelle/p1", "models"],
     ["/admin/modelle/neu", "models"],
+    ["/admin/decals/neu", "decals"],
     ["/admin/einstellungen/kategorien", "settings"],
     ["/admin/einstellungen/massstaebe", "settings"],
     ["/admin/einstellungen", "settings"],

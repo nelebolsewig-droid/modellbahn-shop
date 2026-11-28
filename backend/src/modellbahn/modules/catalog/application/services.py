@@ -298,17 +298,37 @@ class CatalogService:
         *,
         status: ProductStatus | None = None,
         text: str | None = None,
+        category_slug: str | None = None,
+        exclude_category_slug: str | None = None,
         cursor: str | None = None,
         limit: int = 50,
     ) -> ProductPage:
-        query = ProductQuery(
-            order=ProductOrder.CREATED,
-            limit=min(limit, ADMIN_PAGE_MAX),
-            statuses=None if status is None else frozenset({status}),
-            text=text or None,
-            after=None if cursor is None else decode_cursor(cursor),
-        )
+        """Products for the Stellwerk, newest first.
+
+        ``category_slug`` keeps one branch (an unknown slug keeps nothing),
+        ``exclude_category_slug`` leaves one out (an unknown slug leaves out nothing): the
+        decals and the models are listed apart.
+        """
         async with self._uow() as uow:
+            category_ids: frozenset[UUID] | None = None
+            excluded_ids: frozenset[UUID] | None = None
+            if category_slug is not None or exclude_category_slug is not None:
+                everything = await uow.categories.all()
+                by_slug = {c.slug: c for c in everything}
+                if category_slug is not None:
+                    kept = by_slug.get(category_slug)
+                    category_ids = frozenset() if kept is None else _subtree(everything, kept.id)
+                if exclude_category_slug is not None and exclude_category_slug in by_slug:
+                    excluded_ids = _subtree(everything, by_slug[exclude_category_slug].id)
+            query = ProductQuery(
+                order=ProductOrder.CREATED,
+                limit=min(limit, ADMIN_PAGE_MAX),
+                statuses=None if status is None else frozenset({status}),
+                category_ids=category_ids,
+                excluded_category_ids=excluded_ids,
+                text=text or None,
+                after=None if cursor is None else decode_cursor(cursor),
+            )
             return await _page(uow, query)
 
     # --- Products: changing -------------------------------------------------------------
