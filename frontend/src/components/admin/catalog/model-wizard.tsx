@@ -22,6 +22,7 @@ import { scaleLabel } from "@/lib/catalog/scales";
 import { ifMatch } from "@/lib/catalog/versions";
 import { errorMessage, fieldErrorMessage } from "@/lib/i18n/problems";
 import { type FinishChoice, templateFrom } from "@/lib/catalog/model-template";
+import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { uploadImage } from "@/lib/media/upload";
 import { colorName, euroPrice } from "@/lib/validation/catalog";
 
@@ -77,7 +78,10 @@ export function plannedVariants(
  * shows in the shop. It ends on the model's page. Built from the catalogue's quick entry
  * (one call per Ausführung), the gallery and the store (ADR 0028).
  */
-export function ModelWizard() {
+/** ``decal``: a new decal, with the category "Decals" and the finish "Decal" chosen. */
+const DECAL_FINISH = "decal";
+
+export function ModelWizard({ decal = false }: { decal?: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const references = useReferences();
@@ -120,7 +124,17 @@ export function ModelWizard() {
   if (references.isError || categories.isError) {
     return <p className="text-small text-danger">{errorMessage(references.error ?? categories.error)}</p>;
   }
-  const finishes = references.data.finishes.filter((finish) => finish.offered);
+  // Decals and models each see only their own finish.
+  const finishes = references.data.finishes.filter(
+    (finish) => finish.offered && (finish.code === DECAL_FINISH) === decal,
+  );
+  if (decal && categoryId === "" && template === null) {
+    const root = categories.data.find((category) => category.slug === DECALS_SLUG);
+    if (root) setCategoryId(root.id);
+  }
+  if (decal && choices[DECAL_FINISH] === undefined && finishes.length > 0) {
+    choose(DECAL_FINISH, { chosen: true });
+  }
   const planned = plannedVariants(finishes, choices);
 
   function addPhotos(files: FileList | null) {
@@ -293,7 +307,7 @@ export function ModelWizard() {
       <p className="label-caps text-ink-tertiary">
         Schritt {step + 1} von {STEPS.length}
       </p>
-      <h1 className="mt-2 text-heading">Neues Modell: {STEPS[step]}</h1>
+      <h1 className="mt-2 text-heading">{decal ? "Neues Decal" : "Neues Modell"}: {STEPS[step]}</h1>
       <ol aria-label="Schritte" className="mt-4 grid grid-cols-4 gap-1">
         {STEPS.map((label, index) => (
           <li key={label} aria-current={index === step ? "step" : undefined} className={index <= step ? "h-1 rounded-none bg-selected" : "h-1 rounded-none bg-line"}>

@@ -16,6 +16,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { href: "/admin/bestellungen", label: "Bestellungen", hint: "Übersicht von Eingang bis Paket", words: "aufträge verkauf orders pakete versand" },
   { href: "/admin/scanner", label: "Scannen", hint: "Etikett oder Platz scannen", words: "scanner kamera etikett barcode qr einbuchen nachschlagen" },
   { href: "/admin/modelle", label: "Modelle", hint: "Alle Modelle im Katalog", words: "katalog produkte artikel", officeOnly: true },
+  { href: "/admin/decals", label: "Decals", hint: "Alle Decals im Katalog", words: "decal abziehbild beschriftung", officeOnly: true },
+  { href: "/admin/decals/neu", label: "Neues Decal anlegen", hint: "Wie ein Modell, Kategorie Decals", words: "decal anlegen abziehbild neu", officeOnly: true },
   { href: "/admin/modelle/neu", label: "Neues Modell anlegen", hint: "In vier Schritten, auch wie ein vorhandenes", words: "anlegen erstellen produkt hinzufügen neu", officeOnly: true },
   { href: "/admin/lager", label: "Lager", hint: "Was wo liegt", words: "bestand regal stücke inventur" },
   { href: "/admin/fertigung", label: "Fertigung", hint: "Drucker, Druckplatten und was zu fertigen ist", words: "drucker druckerhalle 3d druck werkstatt platte" },

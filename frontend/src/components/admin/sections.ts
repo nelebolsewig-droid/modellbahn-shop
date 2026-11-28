@@ -8,6 +8,7 @@ const EVERYONE: ReadonlySet<StaffRole> = new Set(["owner", "staff", "packer"]);
 /** The places of the Stellwerk that the navigation leads to. */
 export type SectionKey =
   | "models"
+  | "decals"
   | "orders"
   | "sales"
   | "scan"
@@ -23,6 +24,7 @@ export type Section = { key: SectionKey; href: Route; label: string };
 
 const SECTIONS = {
   models: { href: "/admin/modelle", label: "Modelle", roles: OFFICE_ROLES },
+  decals: { href: "/admin/decals", label: "Decals", roles: OFFICE_ROLES },
   orders: { href: "/admin/bestellungen", label: "Bestellungen", roles: EVERYONE },
   sales: { href: "/admin/verkaeufe", label: "Verkäufe", roles: OFFICE_ROLES },
   scan: { href: "/admin/scanner", label: "Scannen", roles: EVERYONE },
@@ -39,12 +41,13 @@ const SECTIONS = {
  * The rail on a desk (ADR 0030): Heute first, then the day's work, the rest after it.
  * Scannen is the large button at the rail's foot.
  */
-const RAIL_KEYS: readonly SectionKey[] = ["overview", "orders", "sales", "models", "stock", "manufacturing", "fairs", "newsletter", "ebay", "settings"];
+const RAIL_KEYS: readonly SectionKey[] = ["overview", "orders", "sales", "models", "decals", "stock", "manufacturing", "fairs", "newsletter", "ebay", "settings"];
 
 /** The phone's bottom bar: the day's work, Scannen in the middle; the rest is behind "Mehr". */
 const BAR_KEYS: readonly SectionKey[] = ["models", "orders", "scan", "stock"];
 const MORE_KEYS: readonly SectionKey[] = [
   "overview",
+  "decals",
   "sales",
   "manufacturing",
   "fairs",
