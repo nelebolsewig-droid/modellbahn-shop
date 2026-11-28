@@ -65,19 +65,33 @@ locations = Table(
     metadata,
     Column("id", Uuid, primary_key=True),
     Column("parent_id", Uuid, ForeignKey("inventory.locations.id", ondelete="RESTRICT")),
-    # Printed on the label: unique, upper case, never changed.
-    Column("code", Text, nullable=False, unique=True),
-    Column("path", Ltree, nullable=False, unique=True),
+    # Printed on the label: unique among the places in use, upper case, never changed.
+    Column("code", Text, nullable=False),
+    Column("path", Ltree, nullable=False),
     Column("kind", StrEnumType(LocationKind), nullable=False),
     Column("name", Text, nullable=False, server_default=text("''")),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
+    # Given up (aufgelöst): kept for the history, its code and path free for new places.
+    Column("retired_at", DateTime(timezone=True)),
     CheckConstraint("kind IN ('site', 'shelf', 'compartment', 'box', 'staging')", name="kind"),
     CheckConstraint("code ~ '^[A-Z0-9]{1,8}(-[A-Z0-9]{1,8}){0,4}$'", name="code_format"),
     # Only a site stands on its own; everything else lies somewhere.
     CheckConstraint("(kind = 'site') = (parent_id IS NULL)", name="site_is_root"),
     Index("locations_path_idx", "path", postgresql_using="gist"),
     Index("locations_parent_idx", "parent_id"),
+    Index(
+        "locations_code_key",
+        "code",
+        unique=True,
+        postgresql_where=text("retired_at IS NULL"),
+    ),
+    Index(
+        "locations_path_key",
+        "path",
+        unique=True,
+        postgresql_where=text("retired_at IS NULL"),
+    ),
     schema=SCHEMA,
 )
 

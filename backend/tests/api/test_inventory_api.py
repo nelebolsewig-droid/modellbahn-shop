@@ -81,9 +81,9 @@ class TestLocations:
         assert [c["code"] for c in inside["children"]] == ["R01-F01"]
         assert [a["code"] for a in inside["ancestors"]] == ["LAGER"]
         assert (await staff_client.delete(f"{INVENTORY}/locations/R01-F01")).status_code == 204
-        assert_problem(
-            await staff_client.delete(f"{INVENTORY}/locations/LAGER"), 409, "location_not_empty"
-        )
+        # Empty: the whole store goes, with everything below it.
+        assert (await staff_client.delete(f"{INVENTORY}/locations/LAGER")).status_code == 204
+        assert (await staff_client.get(f"{INVENTORY}/locations")).json()["items"] == []
 
     async def test_refusals(self, staff_client: AsyncClient) -> None:
         await build_store(staff_client)

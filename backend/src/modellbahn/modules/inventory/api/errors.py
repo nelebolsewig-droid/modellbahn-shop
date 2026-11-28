@@ -14,7 +14,6 @@ from modellbahn.modules.inventory.domain.errors import (
     InvalidReceiptStateError,
     InvalidUnitStateError,
     LocationCodeTakenError,
-    LocationInUseError,
     LocationNotEmptyError,
     LocationNotFoundError,
     NotEnoughFreeError,
@@ -64,10 +63,7 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
         "Another location already has this code.", code="location_code_taken"
     ),
     LocationNotEmptyError: lambda _: ConflictError(
-        "The location holds goods or other locations.", code="location_not_empty"
-    ),
-    LocationInUseError: lambda _: ConflictError(
-        "Goods were stored here; the location keeps its history.", code="location_in_use"
+        "Units or printed parts still lie in the location or below it.", code="location_not_empty"
     ),
     UnitNotFoundError: lambda _: NotFoundError("The unit does not exist.", code="unit_not_found"),
     InvalidUnitStateError: lambda error: ConflictError(str(error), code="invalid_unit_state"),

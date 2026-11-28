@@ -62,23 +62,33 @@ class StockCount:
 class LocationRepository(Protocol):
     async def get(self, location_id: UUID) -> Location | None: ...
 
-    async def get_by_code(self, code: str, *, for_update: bool = False) -> Location | None: ...
+    async def get_by_code(self, code: str, *, for_update: bool = False) -> Location | None:
+        """The location in use with ``code``; a given-up one is not found."""
+        ...
 
     async def by_ids(self, location_ids: Collection[UUID]) -> dict[UUID, Location]: ...
 
-    async def tree(self) -> list[Location]:
-        """Every location, ordered by path (each parent before its children)."""
+    async def tree(self, *, with_retired: bool = False) -> list[Location]:
+        """Every location in use, ordered by path (each parent before its children);
+        ``with_retired`` adds the given-up ones, for the history."""
         ...
 
     async def subtree(self, location: Location) -> list[Location]:
-        """The location and everything below it, ordered by path."""
+        """The location and everything in use below it, ordered by path."""
         ...
 
     def add(self, location: Location) -> None: ...
 
     async def delete(self, location: Location) -> None: ...
 
-    async def has_children(self, location_id: UUID) -> bool: ...
+    async def has_children(self, location_id: UUID) -> bool:
+        """True if a location in use lies directly below it."""
+        ...
+
+    async def referenced(self, location_id: UUID) -> bool:
+        """True if the journal, the part store or another location (also a given-up one)
+        still points at it, so it cannot be deleted, only given up."""
+        ...
 
     async def in_journal(self, location_id: UUID) -> bool:
         """True if any movement went into or out of the location."""

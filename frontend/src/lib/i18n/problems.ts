@@ -17,10 +17,12 @@ export const PROBLEM_MESSAGES: Messages = {
     "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt.",
   invalid_token: INVALID_LINK,
   invalid_password: "Das Passwort ist nicht richtig.",
-  not_authenticated: "Du bist nicht mehr angemeldet. Bitte melde dich erneut an.",
+  not_authenticated:
+    "Du bist nicht mehr angemeldet. Bitte melde dich erneut an.",
 
   // Roles
-  insufficient_role: "Deine Rolle erlaubt das nicht. Bitte wende dich an den Inhaber.",
+  insufficient_role:
+    "Deine Rolle erlaubt das nicht. Bitte wende dich an den Inhaber.",
 
   // Catalogue
   product_not_found: "Dieses Modell gibt es nicht (mehr).",
@@ -28,13 +30,18 @@ export const PROBLEM_MESSAGES: Messages = {
   variant_not_found: "Diese Ausführung gibt es nicht mehr.",
   category_not_found: "Diese Kategorie gibt es nicht.",
   slug_taken: "Diese Adresse ist schon vergeben. Bitte wähle eine andere.",
-  slug_locked: "Die Adresse eines veröffentlichten Modells bleibt fest, weil Links darauf zeigen.",
+  slug_locked:
+    "Die Adresse eines veröffentlichten Modells bleibt fest, weil Links darauf zeigen.",
   scale_exists: "Das Modell gibt es schon in diesem Maßstab.",
-  variant_exists: "Diese Ausführung gibt es in dem Maßstab schon, in dieser Farbe.",
+  variant_exists:
+    "Diese Ausführung gibt es in dem Maßstab schon, in dieser Farbe.",
   scale_not_found: "Diesen Maßstab gibt es nicht mehr.",
-  scale_in_use: "Der Maßstab wird noch verwendet: Modelle gibt es in ihm, oder Fotos sind ihm zugeordnet.",
-  invalid_product_state: "Das ist im aktuellen Zustand des Modells nicht möglich.",
-  product_not_deletable: "Das Modell ist im Shop. Archiviere es zuerst, dann lässt es sich löschen.",
+  scale_in_use:
+    "Der Maßstab wird noch verwendet: Modelle gibt es in ihm, oder Fotos sind ihm zugeordnet.",
+  invalid_product_state:
+    "Das ist im aktuellen Zustand des Modells nicht möglich.",
+  product_not_deletable:
+    "Das Modell ist im Shop. Archiviere es zuerst, dann lässt es sich löschen.",
   product_in_open_orders:
     "Bestellungen, die noch auf Zahlung oder Versand warten, enthalten dieses Modell, auch eBay-Bestellungen, die der Shop gerade übernimmt. Solange sie offen sind, lässt es sich nicht löschen.",
   product_has_history:
@@ -45,45 +52,60 @@ export const PROBLEM_MESSAGES: Messages = {
 
   // Manufacturing
   printer_not_found: "Diesen Drucker gibt es nicht (mehr).",
-  printer_in_use: "Der Drucker hat schon gedruckt; er behält seinen Verlauf. Mustere ihn stattdessen aus.",
-  printer_busy: "Auf dem Drucker läuft gerade ein Druck. Nimm ihn zuerst vom Drucker.",
-  printer_not_in_service: "Der Drucker ist nicht in Betrieb. Melde ihn wieder in Betrieb, dann geht es los.",
-  printer_retired: "Der Drucker ist ausgemustert und nimmt keine Drucke mehr an.",
-  printer_has_queue: "Für den Drucker warten noch Drucke. Verschiebe oder streiche sie zuerst.",
+  printer_in_use:
+    "Der Drucker hat schon gedruckt; er behält seinen Verlauf. Mustere ihn stattdessen aus.",
+  printer_busy:
+    "Auf dem Drucker läuft gerade ein Druck. Nimm ihn zuerst vom Drucker.",
+  printer_not_in_service:
+    "Der Drucker ist nicht in Betrieb. Melde ihn wieder in Betrieb, dann geht es los.",
+  printer_retired:
+    "Der Drucker ist ausgemustert und nimmt keine Drucke mehr an.",
+  printer_has_queue:
+    "Für den Drucker warten noch Drucke. Verschiebe oder streiche sie zuerst.",
   material_not_found: "Dieses Material gibt es nicht (mehr).",
   material_in_use: "Aus diesem Material sind Teile. Archiviere es stattdessen.",
   part_not_found: "Dieses Teil gibt es nicht (mehr).",
   part_in_use:
     "Das Teil steht in einer Stückliste, wurde schon gedruckt oder liegt im Lager. Archiviere es stattdessen.",
   print_job_not_found: "Diesen Druckauftrag gibt es nicht (mehr).",
-  invalid_print_job_state: "Das geht im aktuellen Zustand des Druckauftrags nicht mehr. Die Ansicht ist gleich aktuell.",
+  invalid_print_job_state:
+    "Das geht im aktuellen Zustand des Druckauftrags nicht mehr. Die Ansicht ist gleich aktuell.",
   product_scale_has_bom:
     "Für diesen Maßstab gibt es eine Stückliste. Leere sie zuerst, dann lässt sich der Maßstab entfernen.",
 
   // Parts store and assembly
   receipt_not_found: "Diesen Eingang gibt es nicht (mehr).",
-  invalid_receipt_state: "Von diesem Eingang ist nichts mehr offen. Die Ansicht ist gleich aktuell.",
-  parts_missing: "Es fehlen Teile in den Boxen. Der Plan zeigt gleich, was noch fehlt.",
-  no_bill_of_materials: "Für dieses Modell gibt es noch keine Stückliste. Lege sie im Katalog beim Modell an.",
+  invalid_receipt_state:
+    "Von diesem Eingang ist nichts mehr offen. Die Ansicht ist gleich aktuell.",
+  parts_missing:
+    "Es fehlen Teile in den Boxen. Der Plan zeigt gleich, was noch fehlt.",
+  no_bill_of_materials:
+    "Für dieses Modell gibt es noch keine Stückliste. Lege sie im Katalog beim Modell an.",
 
   // Fairs and the fair news
   fair_not_found: "Diese Messe gibt es nicht (mehr).",
-  fair_image_not_found: "Dieses Foto gibt es nicht (mehr). Bitte noch einmal hochladen.",
-  fair_not_published: "Erst veröffentlichen, dann ankündigen: Die Mail verlinkt die Terminseite.",
+  fair_image_not_found:
+    "Dieses Foto gibt es nicht (mehr). Bitte noch einmal hochladen.",
+  fair_not_published:
+    "Erst veröffentlichen, dann ankündigen: Die Mail verlinkt die Terminseite.",
   fair_past: "Die Messe ist vorbei; ankündigen lässt sich nur, was noch kommt.",
-  fair_already_announced: "Diese Messe wurde schon angekündigt. Jede Messe geht nur einmal hinaus.",
+  fair_already_announced:
+    "Diese Messe wurde schon angekündigt. Jede Messe geht nur einmal hinaus.",
   fair_news_token_invalid:
     "Dieser Link ist ungültig, abgelaufen oder wurde schon benutzt. Melde dich auf der Terminseite einfach noch einmal an.",
   newsletter_token_invalid:
     "Dieser Link ist ungültig, abgelaufen oder wurde schon benutzt. Unter „Mein Konto“ kannst du den Newsletter neu bestellen.",
   precondition_failed:
     "Jemand hat das Modell inzwischen geändert. Lade den aktuellen Stand und übernimm deine Änderung dann erneut.",
-  precondition_required: "Die Änderung braucht den gelesenen Stand. Bitte lade die Seite neu.",
+  precondition_required:
+    "Die Änderung braucht den gelesenen Stand. Bitte lade die Seite neu.",
 
   // Media
   asset_not_found: "Dieses Bild gibt es nicht mehr.",
-  upload_missing: "Die Datei ist nicht im Speicher angekommen. Bitte lade sie erneut hoch.",
-  upload_size_mismatch: "Die Datei kam unvollständig an. Bitte lade sie erneut hoch.",
+  upload_missing:
+    "Die Datei ist nicht im Speicher angekommen. Bitte lade sie erneut hoch.",
+  upload_size_mismatch:
+    "Die Datei kam unvollständig an. Bitte lade sie erneut hoch.",
   invalid_asset_state: "Das ist im aktuellen Zustand des Bildes nicht möglich.",
   asset_in_use: "Das Bild wird noch verwendet, zum Beispiel in einer Galerie.",
 
@@ -99,15 +121,19 @@ export const PROBLEM_MESSAGES: Messages = {
     "Diese Anfrage wurde schon mit anderen Angaben gestellt. Bitte lade die Seite neu.",
   order_not_found: "Diese Bestellung gibt es nicht.",
   order_not_payable: "Diese Bestellung wartet nicht (mehr) auf eine Zahlung.",
-  checkout_closed: "Im Moment nehmen wir keine Bestellungen an. Bitte versuche es später noch einmal.",
-  refund_not_possible: "So viel ist für diese Bestellung nicht mehr offen; es wurde nichts erstattet.",
+  checkout_closed:
+    "Im Moment nehmen wir keine Bestellungen an. Bitte versuche es später noch einmal.",
+  refund_not_possible:
+    "So viel ist für diese Bestellung nicht mehr offen; es wurde nichts erstattet.",
   refund_rejected:
     "SumUp hat die Erstattung abgelehnt; es ging kein Geld zurück. Erstatte den Betrag im SumUp-Konto selbst und vermerke es dann hier.",
-  invalid_order_state: "Das ist im aktuellen Zustand der Bestellung nicht möglich.",
+  invalid_order_state:
+    "Das ist im aktuellen Zustand der Bestellung nicht möglich.",
   payment_unavailable:
     "Der Zahlungsdienst ist gerade nicht erreichbar. Es wurde nichts abgebucht; versuche es bitte gleich noch einmal.",
   address_not_found: "Diese Adresse gibt es nicht mehr.",
-  address_book_full: "Dein Adressbuch ist voll. Lösche bitte zuerst eine Adresse.",
+  address_book_full:
+    "Dein Adressbuch ist voll. Lösche bitte zuerst eine Adresse.",
   insufficient_stock:
     "So viele haben wir gerade nicht vorrätig. Bitte verringere die Menge oder sieh später noch einmal nach.",
   order_pieces_missing:
@@ -116,33 +142,39 @@ export const PROBLEM_MESSAGES: Messages = {
     "Diese Bestellung kam über eBay. Storniere sie auf eBay; der Shop übernimmt die Stornierung dann selbst.",
   carrier_unavailable:
     "DHL ist gerade nicht erreichbar. Es wurde kein Label gebucht oder storniert; versuche es bitte gleich noch einmal.",
-  carrier_rejected: "DHL hat das abgelehnt. Prüfe Adresse und Gewicht; DHLs Begründung steht darunter.",
-  label_exists: "Für diese Bestellung gibt es schon ein Label. Storniere es zuerst, wenn du ein neues brauchst.",
+  carrier_rejected:
+    "DHL hat das abgelehnt. Prüfe Adresse und Gewicht; DHLs Begründung steht darunter.",
+  label_exists:
+    "Für diese Bestellung gibt es schon ein Label. Storniere es zuerst, wenn du ein neues brauchst.",
   label_not_found: "Für diese Bestellung gibt es kein gültiges Label.",
   invoice_not_found: "Diese Rechnung gibt es zu dieser Bestellung nicht.",
 
   // eBay
   ebay_off: "eBay ist auf diesem Server ausgeschaltet.",
-  ebay_not_connected: "Der Shop ist nicht mit eBay verbunden. Verbinde ihn unter Einstellungen → eBay-Einrichtung.",
+  ebay_not_connected:
+    "Der Shop ist nicht mit eBay verbunden. Verbinde ihn unter Einstellungen → eBay-Einrichtung.",
   ebay_not_ready:
     "Für Angebote fehlt noch etwas: Prüfe unter Einstellungen → eBay-Einrichtung Versand, Zahlung, Rücknahme und Versandort.",
-  ebay_state_invalid: "Der Rücksprung von eBay war abgelaufen. Bitte verbinde dich erneut.",
-  ebay_unavailable: "eBay ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+  ebay_state_invalid:
+    "Der Rücksprung von eBay war abgelaufen. Bitte verbinde dich erneut.",
+  ebay_unavailable:
+    "eBay ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
   ebay_rejected: "eBay hat die Anfrage abgelehnt.",
   ebay_policies_not_enabled:
     "Euer eBay-Konto nutzt noch keine Grundsätze für Angebote (Versand, Zahlung, Rücknahme). Schaltet sie in der eBay-Einrichtung ein.",
-  listing_not_found: "Dieses Angebot (oder das Modell in diesem Maßstab) gibt es nicht.",
+  listing_not_found:
+    "Dieses Angebot (oder das Modell in diesem Maßstab) gibt es nicht.",
   marketplace_order_not_found: "Diese eBay-Bestellung gibt es nicht.",
   test_mode_only: "Das geht nur auf dem Testmarktplatz.",
 
   // Inventory
   location_not_found: "Diesen Platz gibt es nicht.",
   location_code_taken: "Einen Platz mit diesem Code gibt es schon.",
-  location_not_empty: "Der Platz ist nicht leer: Es liegt Ware darin oder es gibt Plätze darunter.",
-  location_in_use:
-    "Hier lag schon einmal Ware. Der Platz bleibt deshalb erhalten, damit seine Geschichte nachvollziehbar ist.",
+  location_not_empty:
+    "Der Platz ist nicht leer: Darin oder darunter liegt noch Ware. Bitte erst umlagern.",
   unit_not_found: "Dieses Stück gibt es nicht.",
-  till_line_not_found: "Diesen Kassenverkauf gibt es nicht mehr. Bitte die Seite neu laden.",
+  till_line_not_found:
+    "Diesen Kassenverkauf gibt es nicht mehr. Bitte die Seite neu laden.",
   invalid_unit_state: "Das ist im aktuellen Zustand des Stücks nicht möglich.",
   units_not_movable:
     "Nicht alle Stücke lassen sich verlegen: Kommissionierte, versendete und ausgebuchte bleiben, wo sie sind. Es wurde nichts gebucht; die Liste ist gleich aktuell.",
@@ -156,18 +188,21 @@ export const PROBLEM_MESSAGES: Messages = {
     "Während des Zählens wurde hier gebucht. Es wurde nichts gebucht; die Zahlen sind jetzt aktuell, bitte noch einmal zählen.",
   count_takes_reserved:
     "Es wurden weniger Stücke gezählt, als für Bestellungen reserviert sind. Es wurde nichts gebucht. Erst die Bestellung klären (Stück suchen oder stornieren), dann zählen.",
-  not_enough_pieces: "So viele Stücke liegen dort nicht. Es wurde nichts umgelagert.",
+  not_enough_pieces:
+    "So viele Stücke liegen dort nicht. Es wurde nichts umgelagert.",
   not_enough_free:
     "So viele freie Stücke gibt es nicht; reservierte gehören zu Bestellungen. Es wurde nichts ausgebucht.",
   variant_has_units:
     "Von dieser Ausführung gibt es Stücke im Lager. Sie lässt sich nur noch deaktivieren, nicht löschen.",
   order_not_allocatable: "Nur bezahlte Bestellungen bekommen Ware zugeteilt.",
-  scan_id_reused: "Dieser Scan wurde schon mit anderem Inhalt gesendet. Bitte scanne erneut.",
+  scan_id_reused:
+    "Dieser Scan wurde schon mit anderem Inhalt gesendet. Bitte scanne erneut.",
   scan_not_found: "Diesen Scan gibt es nicht.",
   scan_already_undone: "Dieser Scan ist schon rückgängig gemacht.",
   scan_too_old:
     "Rückgängig geht nur zehn Minuten lang. Bucht die Stücke stattdessen um oder in der Liste der Stücke aus.",
-  scan_nothing_booked: "Dieser Scan hat nichts gebucht; es gibt nichts rückgängig zu machen.",
+  scan_nothing_booked:
+    "Dieser Scan hat nichts gebucht; es gibt nichts rückgängig zu machen.",
   scan_changed_since:
     "Ein Stück dieses Scans wurde inzwischen weiter gebucht (umgelagert, reserviert, kommissioniert oder ausgebucht). Rückgängig ist deshalb nicht mehr möglich.",
 
@@ -192,7 +227,8 @@ export const PROBLEM_MESSAGES: Messages = {
     "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später noch einmal.",
 
   // Assigned by the client
-  network_error: "Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.",
+  network_error:
+    "Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.",
   unexpected_response:
     "Der Server hat unerwartet geantwortet. Bitte versuche es später noch einmal.",
 };
@@ -211,7 +247,8 @@ export const FIELD_MESSAGES: Messages = {
   invalid_type: "Die Eingabe hat ein ungültiges Format.",
   invalid: "Die Eingabe ist ungültig.",
   invalid_json: "Die Anfrage war fehlerhaft. Bitte lade die Seite neu.",
-  unknown_field: "Die Anfrage enthielt ein unbekanntes Feld. Bitte lade die Seite neu.",
+  unknown_field:
+    "Die Anfrage enthielt ein unbekanntes Feld. Bitte lade die Seite neu.",
   equals_email: "Das Passwort darf nicht deine E-Mail-Adresse sein.",
   unknown: "Diesen Eintrag gibt es nicht.",
   out_of_range: "Der Wert liegt außerhalb des erlaubten Bereichs.",
@@ -225,8 +262,10 @@ export const FIELD_MESSAGES: Messages = {
   invalid_filename: "Der Dateiname ist leer oder zu lang.",
   not_shipped: "Dorthin liefern wir leider nicht.",
   invalid_parent: "Diese Art von Platz gehört nicht an diese Stelle.",
-  holds_no_goods: "Auf diesen Platz kommt keine Ware: nur Fächer, Boxen und Ablagen nehmen Ware auf.",
-  not_colored: "Ein Bausatz kommt ohne Farbe. Farben gibt es nur beim Fertigmodell.",
+  holds_no_goods:
+    "Auf diesen Platz kommt keine Ware: nur Fächer, Boxen und Ablagen nehmen Ware auf.",
+  not_colored:
+    "Ein Bausatz kommt ohne Farbe. Farben gibt es nur beim Fertigmodell.",
   not_offered: "Diese Ausführung bieten wir nicht mehr an.",
   wrong_scale: "Das Teil gehört zu einem anderen Maßstab.",
   wrong_technology: "Das passt nicht zur Drucktechnik (Filament oder Resin).",
@@ -255,9 +294,14 @@ const FIELD_SPECIFIC_MESSAGES: Readonly<Record<string, Messages>> = {
   },
   password: PASSWORD_MESSAGES,
   new_password: PASSWORD_MESSAGES,
-  token: { too_short: INVALID_LINK, too_long: INVALID_LINK, invalid: INVALID_LINK },
+  token: {
+    too_short: INVALID_LINK,
+    too_long: INVALID_LINK,
+    invalid: INVALID_LINK,
+  },
   slug: {
-    invalid: "Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche, z. B. stellwerk-altenau.",
+    invalid:
+      "Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche, z. B. stellwerk-altenau.",
     too_long: "Die Adresse darf höchstens 80 Zeichen lang sein.",
   },
   name: {
@@ -277,35 +321,59 @@ const FIELD_SPECIFIC_MESSAGES: Readonly<Record<string, Messages>> = {
     invalid: "Bitte eine Zahl mit höchstens einer Nachkommastelle, z. B. 16,5.",
     out_of_range: "Bitte eine Spurweite über 0 mm.",
   },
-  postal_code: { invalid: "Bitte prüfe die Postleitzahl für das gewählte Land." },
+  postal_code: {
+    invalid: "Bitte prüfe die Postleitzahl für das gewählte Land.",
+  },
   ends_on: {
     before_start: "Der letzte Tag liegt vor dem ersten.",
     too_long: "Eine Messe dauert hier höchstens 14 Tage.",
   },
-  website_url: { invalid: "Bitte eine vollständige Adresse mit https://, z. B. https://www.messe.de." },
-  consent: { required: "Bitte setz den Haken, damit wir dir die Messe-Post schicken dürfen." },
-  segment: { invalid: "Ein bis acht Großbuchstaben oder Ziffern, z. B. R02 oder B12." },
+  website_url: {
+    invalid:
+      "Bitte eine vollständige Adresse mit https://, z. B. https://www.messe.de.",
+  },
+  consent: {
+    required:
+      "Bitte setz den Haken, damit wir dir die Messe-Post schicken dürfen.",
+  },
+  segment: {
+    invalid: "Ein bis acht Großbuchstaben oder Ziffern, z. B. R02 oder B12.",
+  },
   color: {
     too_long: "Die Farbe darf höchstens 40 Zeichen lang sein.",
-    required: "Bitte gib eine Farbe an: Das Fertigmodell gibt es hier schon in Farben.",
-    unnamed_sibling: "Gib zuerst der Ausführung ohne Farbe ihre Farbe; dann kann eine weitere dazukommen.",
+    required:
+      "Bitte gib eine Farbe an: Das Fertigmodell gibt es hier schon in Farben.",
+    unnamed_sibling:
+      "Gib zuerst der Ausführung ohne Farbe ihre Farbe; dann kann eine weitere dazukommen.",
   },
   location_code: {
     required: "Bitte den Platz wählen, in dem die Stücke liegen.",
     too_short: "Bitte den Platz wählen, in dem die Stücke liegen.",
   },
-  "context.reason": { invalid: "Diesen Grund zum Ausbuchen gibt es nicht. Bitte die Seite neu laden." },
+  "context.reason": {
+    invalid:
+      "Diesen Grund zum Ausbuchen gibt es nicht. Bitte die Seite neu laden.",
+  },
   lead_time_min_weeks: { out_of_range: "Bitte 1 bis 52 Wochen." },
-  lead_time_max_weeks: { out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen." },
+  lead_time_max_weeks: {
+    out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen.",
+  },
   default_lead_time_min_weeks: { out_of_range: "Bitte 1 bis 52 Wochen." },
-  default_lead_time_max_weeks: { out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen." },
+  default_lead_time_max_weeks: {
+    out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen.",
+  },
   recipient: { required: "Bitte gib den Namen für das Paket ein." },
   street: { required: "Bitte gib Straße und Hausnummer ein." },
   city: { required: "Bitte gib den Ort ein." },
 };
 
-function lookup(messages: Messages | undefined, key: string): string | undefined {
-  return messages !== undefined && Object.hasOwn(messages, key) ? messages[key] : undefined;
+function lookup(
+  messages: Messages | undefined,
+  key: string,
+): string | undefined {
+  return messages !== undefined && Object.hasOwn(messages, key)
+    ? messages[key]
+    : undefined;
 }
 
 /** The German sentence for a problem code; unknown codes get a neutral fallback. */
@@ -315,7 +383,9 @@ export function problemMessage(code: string): string {
 
 /** The German sentence for anything a request or mutation may have thrown. */
 export function errorMessage(error: unknown): string {
-  return isApiProblem(error) ? problemMessage(error.code) : FALLBACK_PROBLEM_MESSAGE;
+  return isApiProblem(error)
+    ? problemMessage(error.code)
+    : FALLBACK_PROBLEM_MESSAGE;
 }
 
 /** The German message for one entry of a validation problem's `errors`. */
