@@ -1,7 +1,7 @@
 """The catalogue model without a database: texts, numbers, the product's rules."""
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -37,6 +37,7 @@ from modellbahn.modules.catalog.domain.model import (
     check_price,
     ean13_check_digit,
     internal_gtin,
+    preorder_lead_time,
     variant_sku,
 )
 from modellbahn.modules.catalog.domain.text import check_slug, multi_line, single_line, slugify
@@ -280,6 +281,50 @@ class TestGaugesAndVariants:
             now=NOW,
         )
         assert weeks(one_off) is None
+
+    def test_a_pre_order_with_its_date_and_a_decal_is_one_from_the_start(self) -> None:
+        item = product()
+        scale = item.add_scale(H0, Dimensions(), NOW)
+        model = item.add_variant(
+            scale.id, VariantDraft(finish=PAINTED, price_cents=4990), gtin="2x", now=NOW
+        )
+        # A model is made on request unless set otherwise (ADR 0041).
+        assert (model.preorder, model.available_from) == (False, None)
+        item.change_variant(model.id, preorder=True, available_from=date(2027, 1, 15), now=NOW)
+        assert (model.preorder, model.available_from) == (True, date(2027, 1, 15))
+        item.change_variant(model.id, available_from=None, now=NOW)
+        assert (model.preorder, model.available_from) == (True, None)
+        # Not made again: no pre-order, no date.
+        item.change_variant(model.id, available_from=date(2027, 1, 15), now=NOW)
+        item.change_variant(model.id, allow_backorder=False, now=NOW)
+        assert (model.preorder, model.available_from) == (False, None)
+        # Back to "Auf Wunsch gefertigt": the date goes too.
+        item.change_variant(model.id, allow_backorder=True, now=NOW)
+        item.change_variant(model.id, preorder=True, available_from=date(2027, 2, 1), now=NOW)
+        item.change_variant(model.id, preorder=False, now=NOW)
+        assert (model.preorder, model.available_from) == (False, None)
+        decal_finish = Finish(code="decal", name="Decal", sku_letter="D", position=4)
+        decal = item.add_variant(
+            scale.id, VariantDraft(finish=decal_finish, price_cents=990), gtin="2y", now=NOW
+        )
+        assert decal.preorder
+        not_yet = item.add_variant(
+            scale.id,
+            VariantDraft(finish=UNPAINTED, price_cents=2990, preorder=True),
+            gtin="2z",
+            now=NOW,
+        )
+        assert not_yet.preorder
+
+    def test_a_dated_pre_order_counts_the_weeks_until_its_day(self) -> None:
+        today = date(2026, 11, 29)
+        assert preorder_lead_time((2, 4), date(2027, 1, 15), today) == (7, 7)
+        assert preorder_lead_time((2, 4), date(2026, 11, 30), today) == (1, 1)
+        assert preorder_lead_time((2, 4), date(2029, 1, 1), today) == (52, 52)
+        # Without a date, or once the day has come, the lead time counts.
+        assert preorder_lead_time((2, 4), None, today) == (2, 4)
+        assert preorder_lead_time((2, 4), today, today) == (2, 4)
+        assert preorder_lead_time(None, date(2027, 1, 15), today) is None
 
     def test_the_shops_lead_time_stays_within_a_year(self) -> None:
         settings = ProductionSettings(

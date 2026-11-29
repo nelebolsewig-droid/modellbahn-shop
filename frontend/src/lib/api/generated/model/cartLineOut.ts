@@ -19,6 +19,8 @@ export interface CartLineOut {
   availability: Availability;
   /** False if the variant is no longer for sale, or not deliverable in this quantity (not enough in stock and not made to order). */
   available: boolean;
+  /** Expected shipping day of a pre-order. */
+  available_from?: string | null;
   /** Empty for a kit or a finished model in one colour. */
   color: string;
   compare_at_price_cents: number | null;
@@ -32,6 +34,8 @@ export interface CartLineOut {
   lead_time_min_weeks: number | null;
   /** @minimum 0 */
   line_total_cents: number;
+  /** Beyond the stock a pre-order, "Vorbestellen" (ADR 0041). */
+  preorder?: boolean;
   product_name: string;
   product_slug: string;
   quantity: number;

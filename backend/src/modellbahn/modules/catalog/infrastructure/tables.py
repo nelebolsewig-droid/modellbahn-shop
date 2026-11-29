@@ -10,6 +10,7 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     Computed,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -195,6 +196,9 @@ variants = Table(
     Column("allow_backorder", Boolean, nullable=False, server_default=text("true")),
     Column("lead_time_min_weeks", SmallInteger),
     Column("lead_time_max_weeks", SmallInteger),
+    # Pre-order (ADR 0041): "Vorbestellen" beyond the stock, maybe with an expected date.
+    Column("preorder", Boolean, nullable=False, server_default=text("false")),
+    Column("available_from", Date),
     Column("active", Boolean, nullable=False, server_default=text("true")),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
@@ -221,6 +225,8 @@ variants = Table(
     CheckConstraint(
         "allow_backorder OR lead_time_min_weeks IS NULL", name="lead_time_only_made_again"
     ),
+    CheckConstraint("allow_backorder OR NOT preorder", name="preorder_only_made_again"),
+    CheckConstraint("preorder OR available_from IS NULL", name="available_from_only_preorder"),
     Index("variants_product_scale_idx", "product_scale_id"),
     schema=SCHEMA,
 )

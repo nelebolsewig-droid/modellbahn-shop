@@ -99,6 +99,19 @@ describe("feed", () => {
     expect(xml).toContain("<g:max_handling_time>25</g:max_handling_time>");
   });
 
+  it("lists a dated pre-order as preorder with its day, one without a date as made to order", () => {
+    const dated: VariantAvailabilityOut[] = [
+      { ...AVAILABILITY[1]!, variant_id: "v1", preorder: true, available_from: "2099-01-15" },
+      { ...AVAILABILITY[1]!, preorder: true, available_from: null },
+    ];
+    const [first, second] = feedItems(PRODUCT, dated, BASE);
+    expect(first).toMatchObject({ availability: "preorder", availabilityDate: "2099-01-15T00:00:00+01:00", minHandlingDays: null });
+    expect(second).toMatchObject({ availability: "in_stock", availabilityDate: null, minHandlingDays: 15 });
+    expect(feedXml([first!], BASE, "adp-Modelle", "adp-Modelle")).toContain("<g:availability_date>2099-01-15T00:00:00+01:00</g:availability_date>");
+    const offers = (productJsonLd(PRODUCT, dated, BASE, "adp-Modelle") as { offers: { availability: string }[] }).offers;
+    expect(offers[0]!.availability).toBe("https://schema.org/PreOrder");
+  });
+
   it("leaves out products without a picture", () => {
     expect(feedItems({ ...PRODUCT, gallery: [] }, AVAILABILITY, BASE)).toEqual([]);
   });

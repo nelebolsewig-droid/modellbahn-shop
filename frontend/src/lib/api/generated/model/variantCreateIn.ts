@@ -16,6 +16,8 @@ export interface VariantCreateIn {
   active?: boolean;
   /** Made again (ADR 0029). */
   allow_backorder?: boolean;
+  /** Expected shipping day of a pre-order. */
+  available_from?: string | null;
   /**
      * Only for a finished model; empty for a kit.
      * @maxLength 40
@@ -27,6 +29,8 @@ export interface VariantCreateIn {
   lead_time_max_weeks?: number | null;
   /** Its own lead time; left out follows the shop's. */
   lead_time_min_weeks?: number | null;
+  /** Pre-order (ADR 0041); left out: only a decal is one. */
+  preorder?: boolean | null;
   /**
      * @minimum 0
      * @maximum 10000000

@@ -171,7 +171,7 @@ function ScaleBlock({ product, scale, productScale, finishes }: ScaleBlockProps)
                   <th scope="col" className="pb-2 font-medium">Preis €</th>
                   <th scope="col" className="pb-2 font-medium">Früher €</th>
                   <th scope="col" className="pb-2 font-medium">Im Shop</th>
-                  <th scope="col" className="pb-2 font-medium">Nachfertigen</th>
+                  <th scope="col" className="pb-2 font-medium">Nachfertigen · Lieferart</th>
                   <th scope="col" className="pb-2"><span className="sr-only">Aktionen</span></th>
                 </tr>
               </thead>
@@ -276,6 +276,7 @@ function VariantRow({ product, finish, variant }: { product: ProductOut; finish:
   const [leadMin, setLeadMin] = useState(variant.lead_time_min_weeks === null ? "" : String(variant.lead_time_min_weeks));
   const [leadMax, setLeadMax] = useState(variant.lead_time_max_weeks === null ? "" : String(variant.lead_time_max_weeks));
   const [color, setColor] = useState(variant.color);
+  const [availableFrom, setAvailableFrom] = useState(variant.available_from ?? "");
   const fieldError = command.error?.fieldErrors[0];
   const label = finishLabel(finish.name, variant.color);
 
@@ -311,6 +312,23 @@ function VariantRow({ product, finish, variant }: { product: ProductOut; finish:
     command.mutate(() =>
       updateVariant(variant.id, { allow_backorder: true, lead_time_min_weeks: min, lead_time_max_weeks: max }, ifMatch(product.version)),
     );
+  }
+
+  /** "Auf Wunsch gefertigt" or "Vorbestellen" beyond the stock (ADR 0041). */
+  function choosePreorder(preorder: boolean) {
+    setError(null);
+    if (!preorder) {
+      setAvailableFrom("");
+    }
+    command.mutate(() => updateVariant(variant.id, { preorder }, ifMatch(product.version)));
+  }
+
+  function saveAvailableFrom() {
+    const value = availableFrom || null;
+    if (value === (variant.available_from ?? null)) {
+      return;
+    }
+    command.mutate(() => updateVariant(variant.id, { available_from: value }, ifMatch(product.version)));
   }
 
   function saveLeadTime() {
@@ -452,6 +470,31 @@ function VariantRow({ product, finish, variant }: { product: ProductOut; finish:
                   className="w-11 px-2 text-center werkstatt:h-8"
                 />
                 <span>Wo.</span>
+              </span>
+            ) : null}
+            {variant.allow_backorder ? (
+              <Select
+                aria-label={`Lieferart ${label}`}
+                value={variant.preorder ? "preorder" : "on_request"}
+                disabled={command.isPending}
+                onChange={(event) => choosePreorder(event.target.value === "preorder")}
+                className="w-auto werkstatt:h-8"
+              >
+                <option value="on_request">Auf Wunsch gefertigt</option>
+                <option value="preorder">Vorbestellen</option>
+              </Select>
+            ) : null}
+            {variant.allow_backorder && variant.preorder ? (
+              <span className="flex items-center gap-1 text-hint text-ink-secondary">
+                <span>ab</span>
+                <Input
+                  type="date"
+                  aria-label={`Vorbestellung ${label}: voraussichtlich lieferbar ab`}
+                  value={availableFrom}
+                  onChange={(event) => setAvailableFrom(event.target.value)}
+                  onBlur={saveAvailableFrom}
+                  className="w-36 px-2 werkstatt:h-8"
+                />
               </span>
             ) : null}
           </div>

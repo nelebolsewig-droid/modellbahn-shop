@@ -14,9 +14,14 @@ const TIMES = [
     details: "Wir verschicken sie in der Regel 1–3 Werktage, nachdem deine Zahlung eingegangen ist.",
   },
   {
-    term: "Fertigung nach Bestellung",
+    term: "Auf Wunsch gefertigt",
     details:
       "Ist ein Modell nicht in der gewünschten Menge vorrätig, fertigen wir die fehlenden Stücke für dich. Wie viele sofort lieferbar sind und wie lange die übrigen dauern, steht am Artikel und vor dem Kauf im Warenkorb. Wir schicken alles zusammen in einem Paket.",
+  },
+  {
+    term: "Vorbestellung",
+    details:
+      "Neuheiten, die noch in Druck gehen oder lange im Zusammenbau sind, kannst du vorbestellen. Am Artikel steht, ab wann sie voraussichtlich lieferbar sind. Du bezahlst wie gewohnt bei der Bestellung, wir schicken sie, sobald sie fertig sind.",
   },
   {
     term: "Unterwegs",

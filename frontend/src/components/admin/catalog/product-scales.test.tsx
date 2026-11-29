@@ -111,6 +111,42 @@ describe("ProductScales", () => {
     expect(requestsTo(fetchMock, PATCH)[2]?.body).toEqual({ allow_backorder: true, lead_time_min_weeks: null, lead_time_max_weeks: null });
   });
 
+  it("sells a variant beyond the stock as made on request or as a pre-order with its day", async () => {
+    const onRequest = product([variant({ color: "Gelb", allow_backorder: true })]);
+    const pre = product([variant({ color: "Gelb", allow_backorder: true, preorder: true })]);
+    routeFetch(fetchMock, {
+      [PRODUCTION]: () => jsonResponse({ default_lead_time_min_weeks: 2, default_lead_time_max_weeks: 4 }),
+      [PATCH]: () => jsonResponse(pre),
+    });
+    const user = userEvent.setup();
+    const { rerender, queryClient } = renderWithQueryClient(<ProductScales product={onRequest} references={REFERENCES} />);
+    const choice = screen.getByLabelText("Lieferart Fertigmodell, Gelb");
+    expect(choice).toHaveValue("on_request");
+    expect(screen.queryByLabelText("Vorbestellung Fertigmodell, Gelb: voraussichtlich lieferbar ab")).toBeNull();
+
+    await user.selectOptions(choice, "preorder");
+    await waitFor(() => expect(requestsTo(fetchMock, PATCH)).toHaveLength(1));
+    expect(requestsTo(fetchMock, PATCH)[0]?.body).toEqual({ preorder: true });
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <ProductScales product={pre} references={REFERENCES} />
+      </QueryClientProvider>,
+    );
+    const day = screen.getByLabelText("Vorbestellung Fertigmodell, Gelb: voraussichtlich lieferbar ab");
+    await user.type(day, "2027-01-15");
+    await user.tab();
+    await waitFor(() => expect(requestsTo(fetchMock, PATCH)).toHaveLength(2));
+    expect(requestsTo(fetchMock, PATCH)[1]?.body).toEqual({ available_from: "2027-01-15" });
+
+    // Not made again: no choice between the two.
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <ProductScales product={product([variant({ color: "Gelb", allow_backorder: false })])} references={REFERENCES} />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByLabelText("Lieferart Fertigmodell, Gelb")).toBeNull();
+  });
+
   it("asks to name the colour of the unnamed model before a second one, and offers no primer", async () => {
     routeFetch(fetchMock, { [PRODUCTION]: () => jsonResponse({ default_lead_time_min_weeks: 2, default_lead_time_max_weeks: 4 }) });
     const user = userEvent.setup();

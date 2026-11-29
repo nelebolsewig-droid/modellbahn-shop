@@ -1,6 +1,7 @@
 """How soon the shop can deliver: per variant of a product, for its product page."""
 
 from dataclasses import dataclass
+from datetime import date
 from uuid import UUID
 
 from modellbahn.modules.inventory.application.common import UnitOfWorkFactory
@@ -16,6 +17,9 @@ class VariantAvailability:
     free_units: int
     lead_time_weeks: tuple[int, int] | None
     """For variants made to order: how many weeks making one takes."""
+    preorder: bool = False
+    """Beyond the stock it is a pre-order, "Vorbestellen" (ADR 0041)."""
+    available_from: date | None = None
 
 
 class AvailabilityService:
@@ -42,6 +46,8 @@ class AvailabilityService:
                 ),
                 free_units=free.get(variant.variant_id, 0),
                 lead_time_weeks=variant.lead_time_weeks if variant.allow_backorder else None,
+                preorder=variant.preorder,
+                available_from=variant.available_from,
             )
             for variant in variants
         ]

@@ -149,7 +149,7 @@ function CartLine({
 }
 
 /**
- * "Sofort lieferbar", "3 sofort lieferbar, 2 in Fertigung nach Bestellung · Lieferzeit 2–4
+ * "Sofort lieferbar", "3 sofort lieferbar, 2 auf Wunsch gefertigt · Lieferzeit 2–4
  * Wochen", or what keeps it from the checkout.
  */
 function LineAvailability({ line }: { line: CartLineOut }) {

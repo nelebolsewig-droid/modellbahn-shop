@@ -12,7 +12,7 @@ Every method that depends on time takes ``now``.
 
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum, StrEnum, auto
 from typing import Final, Literal
@@ -357,6 +357,22 @@ class ProductionSettings:
         self.updated_at = now
 
 
+DECAL_FINISH: Final = "decal"
+"""The finish of a decal sheet (migration 0037); a new one is a pre-order (ADR 0041)."""
+
+
+def preorder_lead_time(
+    lead_time_weeks: tuple[int, int] | None, available_from: date | None, today: date
+) -> tuple[int, int] | None:
+    """The lead time a sale counts with: for a pre-order with a date still ahead, the
+    weeks until then (at least 1, at most 52), so cart, order and mails say the right
+    time; otherwise the lead time as it is (ADR 0041)."""
+    if lead_time_weeks is None or available_from is None or available_from <= today:
+        return lead_time_weeks
+    weeks = min(52, max(1, -(-(available_from - today).days // 7)))
+    return weeks, weeks
+
+
 # --- The product aggregate ------------------------------------------------------------
 
 
@@ -385,6 +401,13 @@ class Variant:
     updated_at: datetime
     lead_time_min_weeks: int | None = None
     lead_time_max_weeks: int | None = None
+    preorder: bool = False
+    """Sold as a pre-order (ADR 0041): not made yet and takes long (a decal still to be
+    printed, a model with a long assembly). Beyond the stock the shop says "Vorbestellen"
+    instead of "Auf Wunsch gefertigt". Only for a variant made again."""
+    available_from: date | None = None
+    """When a pre-order is expected to ship ("voraussichtlich ab"); ``None`` shows the
+    lead time in weeks. Only for a pre-order."""
 
     @property
     def lead_time_weeks(self) -> tuple[int, int] | None:
@@ -399,6 +422,12 @@ class Variant:
             self.lead_time_min_weeks = self.lead_time_max_weeks = None
         else:
             self.lead_time_min_weeks, self.lead_time_max_weeks = check_lead_time(lead_time_weeks)
+
+    def set_preorder(self, preorder: bool, available_from: date | None) -> None:
+        """Pre-order or not, with its expected date. One not made again is no pre-order;
+        only a pre-order has a date."""
+        self.preorder = preorder and self.allow_backorder
+        self.available_from = available_from if self.preorder else None
 
     def made_within(self, shop_lead_time: tuple[int, int]) -> tuple[int, int] | None:
         """How many weeks making more takes: its own lead time or the shop's; ``None``
@@ -482,6 +511,9 @@ class VariantDraft:
     lead_time_weeks: tuple[int, int] | None = None
     """Its own lead time; without one it follows the shop's (ADR 0029)."""
     active: bool = True
+    preorder: bool | None = None
+    """Pre-order (ADR 0041); ``None`` decides by the finish: a decal is one."""
+    available_from: date | None = None
 
 
 @dataclass(eq=False, kw_only=True)
@@ -705,6 +737,10 @@ class Product:
             updated_at=now,
         )
         variant.set_lead_time(draft.lead_time_weeks)
+        variant.set_preorder(
+            draft.finish.code == DECAL_FINISH if draft.preorder is None else draft.preorder,
+            draft.available_from,
+        )
         product_scale.variants.append(variant)
         self.updated_at = now
         return variant
@@ -717,6 +753,8 @@ class Product:
         compare_at_price_cents: Maybe[int | None] = UNSET,
         allow_backorder: Maybe[bool] = UNSET,
         lead_time_weeks: Maybe[tuple[int, int] | None] = UNSET,
+        preorder: Maybe[bool] = UNSET,
+        available_from: Maybe[date | None] = UNSET,
         active: Maybe[bool] = UNSET,
         color: Maybe[str] = UNSET,
         colored: bool = False,
@@ -748,6 +786,10 @@ class Product:
             variant.allow_backorder = allow_backorder
         variant.set_lead_time(
             variant.lead_time_weeks if lead_time_weeks is UNSET else lead_time_weeks
+        )
+        variant.set_preorder(
+            variant.preorder if preorder is UNSET else preorder,
+            variant.available_from if available_from is UNSET else available_from,
         )
         if active is not UNSET:
             variant.active = active

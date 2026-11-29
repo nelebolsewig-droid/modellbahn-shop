@@ -6,12 +6,13 @@ It runs SQL, so a domain layer must not import it (the pure-domain contract says
 from collections import defaultdict
 from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from typing import Final
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, case, func, select
 
-from modellbahn.modules.catalog.domain.model import ProductStatus
+from modellbahn.modules.catalog.domain.model import ProductStatus, preorder_lead_time
 from modellbahn.modules.catalog.infrastructure.tables import (
     finishes,
     product_media,
@@ -71,6 +72,11 @@ class SaleVariant:
     own_lead_time: bool = False
     """The lead time is the variant's own, not the shop's (eBay offers only such variants
     beyond the stock, as before ADR 0029)."""
+    preorder: bool = False
+    """Sold as a pre-order beyond the stock: "Vorbestellen" (ADR 0041)."""
+    available_from: date | None = None
+    """When a pre-order is expected to ship; ``lead_time_weeks`` then counts the weeks
+    until that day."""
 
     @property
     def variant_name(self) -> str:
@@ -127,6 +133,8 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
                 variants.c.compare_at_price_cents,
                 variants.c.active,
                 variants.c.allow_backorder,
+                variants.c.preorder,
+                variants.c.available_from,
                 *made_within(),
                 (variants.c.lead_time_min_weeks.is_not(None)).label("own_lead_time"),
                 variants.c.finish_code,
@@ -164,6 +172,7 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
         galleries[media.product_id].append(
             _Photo(media.position, media.asset_id, media.scale_code, media.finish_code, media.color)
         )
+    today = datetime.now(UTC).date()
     return [
         SaleVariant(
             variant_id=row.id,
@@ -185,12 +194,18 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
             ),
             purchasable=row.active and row.status == ProductStatus.ACTIVE,
             allow_backorder=row.allow_backorder,
-            lead_time_weeks=(
-                (row.made_within_min_weeks, row.made_within_max_weeks)
-                if row.made_within_min_weeks is not None
-                else None
+            lead_time_weeks=preorder_lead_time(
+                (
+                    (row.made_within_min_weeks, row.made_within_max_weeks)
+                    if row.made_within_min_weeks is not None
+                    else None
+                ),
+                row.available_from,
+                today,
             ),
             own_lead_time=row.own_lead_time,
+            preorder=row.preorder,
+            available_from=row.available_from,
         )
         for row in rows
     ]

@@ -16,9 +16,13 @@ import type { Availability } from './availability';
 export interface VariantAvailabilityOut {
   /** `in_stock`: ships at once; `made_to_order`: printed for the customer; `unavailable`: not for sale right now. */
   availability: Availability;
+  /** Expected shipping day of a pre-order. */
+  available_from?: string | null;
   free_units: number;
   lead_time_max_weeks: number | null;
   /** Set for variants made to order. */
   lead_time_min_weeks: number | null;
+  /** Beyond the stock a pre-order, "Vorbestellen" (ADR 0041). */
+  preorder?: boolean;
   variant_id: string;
 }

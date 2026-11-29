@@ -9,7 +9,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { VariantAvailabilityOut } from "@/lib/api/generated/model";
 import { errorMessage } from "@/lib/i18n/problems";
-import { availabilityFor, availabilityNote, orderableMax } from "@/lib/sales/availability";
+import { availabilityFor, availabilityNote, buyLabel, orderableMax } from "@/lib/sales/availability";
 import { useCart, useCartChange } from "@/lib/sales/cart";
 import { announceCartAdded } from "@/lib/sales/cart-added";
 
@@ -70,7 +70,7 @@ export function AddToCart({ variantId, title, availability }: AddToCartProps) {
           aria-busy={change.isPending || undefined}
           className="min-w-52"
         >
-          {change.isPending ? "Wird hinzugefügt …" : soldOut ? "Derzeit nicht lieferbar" : "In den Warenkorb"}
+          {change.isPending ? "Wird hinzugefügt …" : soldOut ? "Derzeit nicht lieferbar" : buyLabel(state, availability)}
         </Button>
       </div>
       <div role="status" className="not-empty:mt-4">
