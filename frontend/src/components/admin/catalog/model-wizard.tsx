@@ -22,7 +22,7 @@ import { scaleLabel } from "@/lib/catalog/scales";
 import { ifMatch } from "@/lib/catalog/versions";
 import { errorMessage, fieldErrorMessage } from "@/lib/i18n/problems";
 import { type FinishChoice, templateFrom } from "@/lib/catalog/model-template";
-import { DECALS_SLUG } from "@/lib/catalog/decals";
+import { DECALS_SLUG, categoriesOf } from "@/lib/catalog/decals";
 import { uploadImage } from "@/lib/media/upload";
 import { colorName, euroPrice } from "@/lib/validation/catalog";
 
@@ -124,15 +124,18 @@ export function ModelWizard({ decal = false }: { decal?: boolean }) {
   if (references.isError || categories.isError) {
     return <p className="text-small text-danger">{errorMessage(references.error ?? categories.error)}</p>;
   }
-  // Decals and models each see only their own finish.
-  const finishes = references.data.finishes.filter(
-    (finish) => finish.offered && (finish.code === DECAL_FINISH) === decal,
-  );
+  // A decal is what "Neues Decal" starts, or anything filed under "Decals" (also via
+  // "Neues Modell"): decals and models each see only their own finish.
+  const decalCategoryIds = new Set(categoriesOf(categories.data, true).map((category) => category.id));
+  const isDecal = decal || decalCategoryIds.has(categoryId);
+  const finishesFor = (forDecal: boolean) =>
+    references.data.finishes.filter((finish) => finish.offered && (finish.code === DECAL_FINISH) === forDecal);
+  const finishes = finishesFor(isDecal);
   if (decal && categoryId === "" && template === null) {
     const root = categories.data.find((category) => category.slug === DECALS_SLUG);
     if (root) setCategoryId(root.id);
   }
-  if (decal && choices[DECAL_FINISH] === undefined && finishes.length > 0) {
+  if (isDecal && choices[DECAL_FINISH] === undefined && finishes.length > 0) {
     choose(DECAL_FINISH, { chosen: true });
   }
   const planned = plannedVariants(finishes, choices);
@@ -153,7 +156,9 @@ export function ModelWizard({ decal = false }: { decal?: boolean }) {
   /** „Wie ein vorhandenes Modell“: steps 1 and 2 start filled in; null empties them again. */
   function takeOver(source: ProductOut | null) {
     setTemplate(source);
-    const filled = source ? templateFrom(source, finishes) : { categoryId: "", scaleCode: "", choices: {} };
+    const filled = source
+      ? templateFrom(source, finishesFor(decal || decalCategoryIds.has(source.primary_category_id ?? "")))
+      : { categoryId: "", scaleCode: "", choices: {} };
     setCategoryId(filled.categoryId);
     setScaleCode(filled.scaleCode);
     setChoices(filled.choices);
@@ -307,7 +312,7 @@ export function ModelWizard({ decal = false }: { decal?: boolean }) {
       <p className="label-caps text-ink-tertiary">
         Schritt {step + 1} von {STEPS.length}
       </p>
-      <h1 className="mt-2 text-heading">{decal ? "Neues Decal" : "Neues Modell"}: {STEPS[step]}</h1>
+      <h1 className="mt-2 text-heading">{isDecal ? "Neues Decal" : "Neues Modell"}: {STEPS[step]}</h1>
       <ol aria-label="Schritte" className="mt-4 grid grid-cols-4 gap-1">
         {STEPS.map((label, index) => (
           <li key={label} aria-current={index === step ? "step" : undefined} className={index <= step ? "h-1 rounded-none bg-selected" : "h-1 rounded-none bg-line"}>

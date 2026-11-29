@@ -84,6 +84,35 @@ afterEach(() => {
   fetchMock.mockReset();
 });
 
+describe("Decal über Neues Modell", () => {
+  it("offers only the finish Decal once the category Decals is chosen", async () => {
+    routeFetch(fetchMock, {
+      "GET /api/v1/admin/catalog/references": () =>
+        jsonResponse({
+          ...REFERENCES,
+          finishes: [...REFERENCES.finishes, { code: "decal", name: "Decal", sku_letter: "D", colored: false, offered: true }],
+        }),
+      "GET /api/v1/admin/categories": () =>
+        jsonResponse([
+          { id: "c1", name: "Decals", parent_id: null, position: 0, slug: "decals" },
+          { id: "c2", name: "Lkw-Decals", parent_id: "c1", position: 0, slug: "lkw-decals" },
+        ]),
+      "GET /api/v1/admin/inventory/locations": () => jsonResponse({ items: [] }),
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(<ModelWizard />);
+
+    await user.type(await screen.findByLabelText("Name"), "W50 Beschriftung");
+    await user.selectOptions(screen.getByLabelText("Kategorie"), "c2");
+    expect(screen.getByRole("heading", { name: /Neues Decal/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Weiter" }));
+
+    expect(screen.getByRole("checkbox", { name: "Decal" })).toBeChecked();
+    expect(screen.queryByRole("checkbox", { name: "Bausatz" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Fertigmodell" })).not.toBeInTheDocument();
+  });
+});
+
 describe("Neues Modell", () => {
   it("goes from name to Ausführungen, stock, labels and the shop, and ends on the model", async () => {
     desk();
