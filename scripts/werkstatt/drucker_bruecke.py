@@ -52,9 +52,12 @@ DISCOVERY_PORT: Final = 3000
 WEBSOCKET_PORT: Final = 3030
 POLL_SECONDS: Final = 5
 SEND_SECONDS: Final = 15
-STALE_SECONDS: Final = 60
-"""Older news from a printer is not sent: it may be off or out of the WLAN."""
+STALE_SECONDS: Final = 180
+"""Older news from a printer is not sent: it may be off or out of the WLAN. A shaky WLAN
+loses single answers now and then; that must not blank a printer that is still there."""
 RECONNECT_SECONDS: Final = 20
+RESEND_SECONDS: Final = 0.5
+"""The search is a single UDP packet: in a shaky WLAN it is sent again until answered."""
 
 # SDCP V3: PrintInfo.Status
 _IDLE: Final = 0
@@ -129,22 +132,26 @@ def discover(timeout: float = 3.0, target: str = "255.255.255.255") -> list[dict
     found: dict[str, dict[str, Any]] = {}
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.settimeout(0.5)
-        try:
-            sock.sendto(b"M99999", (target, DISCOVERY_PORT))
-        except OSError as error:
-            # e.g. "No route to host" while the WLAN is not up yet or macOS has not
-            # allowed this program into the local network: try again later.
-            log.warning("Suche an %s geht nicht: %s", target, error)
-            return []
+        sock.settimeout(RESEND_SECONDS)
+        broadcast = target == "255.255.255.255"
         end = time.monotonic() + timeout
         while time.monotonic() < end:
+            if broadcast or not found:
+                try:
+                    sock.sendto(b"M99999", (target, DISCOVERY_PORT))
+                except OSError as error:
+                    # e.g. "No route to host" while the WLAN is not up yet or macOS has
+                    # not allowed this program into the local network: try again later.
+                    log.warning("Suche an %s geht nicht: %s", target, error)
+                    return []
             try:
                 data, (ip, _) = sock.recvfrom(8192)
             except TimeoutError:
                 continue
             with contextlib.suppress(ValueError):
                 found[ip] = json.loads(data).get("Data", {}) | {"ip": ip}
+            if found and not broadcast:
+                break
     return list(found.values())
 
 
@@ -158,18 +165,24 @@ async def watch(printer: Printer) -> None:
     whole state and has no WebSocket: then the search is asked again every few seconds.
     Newer firmware answers the search without the state: then the WebSocket is used.
     """
+    missing = False
     while True:
-        answers = await asyncio.to_thread(discover, 2.0, printer.ip)
+        answers = await asyncio.to_thread(discover, 3.0, printer.ip)
         answer = answers[0] if answers else {}
         if _take_status(printer, answer.get("Status")):
             if not printer.polling:
                 log.info("%s verbunden (%s, über die Suche)", printer.code, printer.ip)
                 printer.polling = True
+            elif missing:
+                log.info("%s wieder da (%s)", printer.code, printer.ip)
+            missing = False
             await asyncio.sleep(POLL_SECONDS)
             continue
         if not answers:
-            log.warning("%s antwortet nicht (%s)", printer.code, printer.ip)
-            await asyncio.sleep(RECONNECT_SECONDS)
+            if not missing:  # once per outage, not every few seconds
+                log.warning("%s antwortet nicht (%s)", printer.code, printer.ip)
+            missing = True
+            await asyncio.sleep(POLL_SECONDS)
             continue
         printer.mainboard_id = printer.mainboard_id or _attribute(answer, "MainboardID")
         await _watch_websocket(printer)
