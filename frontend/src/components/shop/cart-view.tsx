@@ -110,7 +110,7 @@ function CartLine({
         <p className="mt-1 flex items-center gap-2 text-small text-ink-secondary">
           {line.color !== "" ? <ColorDot color={line.color} size="sm" /> : null}
           <span>
-            {line.scale_name} · {variantLabel}
+            {[line.scale_name, variantLabel].filter(Boolean).join(" · ")}
           </span>
         </p>
         <p className="mt-1 font-mono text-hint text-ink-tertiary">{line.sku}</p>
@@ -253,9 +253,9 @@ function EmptyCart() {
       </svg>
       <div>
         <h2 className="text-heading">Dein Warenkorb ist noch leer</h2>
-        <p className="mt-2 text-ink-secondary">Hier findest du alle Modelle, in jedem Maßstab und jeder Ausführung.</p>
+        <p className="mt-2 text-ink-secondary">Hier findest du alle Produkte, in jedem Maßstab und jeder Ausführung.</p>
         <Button asChild className="mt-6">
-          <Link href="/katalog">Zu den Modellen</Link>
+          <Link href="/katalog">Zu den Produkten</Link>
         </Button>
       </div>
     </div>

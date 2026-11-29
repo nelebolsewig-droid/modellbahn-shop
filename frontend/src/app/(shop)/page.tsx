@@ -109,7 +109,7 @@ export default async function HomePage() {
                 Neu aus der Werkstatt
               </h2>
               <Link href="/katalog" className="text-small font-medium text-accent hover:underline">
-                Alle Modelle
+                Alle Produkte
               </Link>
             </div>
             <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,7 +118,6 @@ export default async function HomePage() {
                   <ProductCard
                     href={`/produkte/${item.slug}` as Route}
                     name={item.name}
-                    summary={item.summary}
                     scales={item.scale_codes.map((code) => scaleNames.get(code) ?? code)}
                     priceFromCents={item.price_from_cents}
                     priceVaries={item.price_varies}

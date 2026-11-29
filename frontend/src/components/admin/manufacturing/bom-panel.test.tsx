@@ -32,6 +32,7 @@ function part(id: string, name: string, overrides: Partial<PartOut> = {}): PartO
     active: true,
     bom_count: 0,
     job_count: 0,
+    photo_asset_id: null,
     created_at: "2026-10-29T07:00:00Z",
     updated_at: "2026-10-29T07:00:00Z",
     ...overrides,

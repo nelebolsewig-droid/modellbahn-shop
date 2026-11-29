@@ -521,3 +521,30 @@ def test_an_order_line_names_the_colour() -> None:
     assert sale.title == "IFA ADK 70 Autokran · H0 · Fertigmodell, Gelb"
     kit = replace(sale, finish_code="unpainted", finish_name="Bausatz", color="")
     assert kit.variant_name == "H0 · Bausatz"
+
+
+def test_a_decal_is_never_called_a_kit() -> None:
+    """Decals are no kit (Nele, 29.11.2026): cart, order and label name no finish."""
+    decal = SaleVariant(
+        variant_id=uuid4(),
+        gtin="2000000000435",
+        product_id=uuid4(),
+        product_scale_id=uuid4(),
+        product_slug="wartburg-decals",
+        product_name="Wartburg 353 Decals",
+        scale_code="H0",
+        scale_name="H0",
+        finish_code="unpainted",
+        finish_name="Bausatz",
+        color="",
+        sku="MB-000043-H0-B",
+        price_cents=900,
+        compare_at_price_cents=None,
+        image_asset_id=None,
+        purchasable=True,
+        allow_backorder=False,
+        lead_time_weeks=None,
+        decal=True,
+    )
+    assert decal.title == "Wartburg 353 Decals · H0"
+    assert decal.shown_finish_name == ""

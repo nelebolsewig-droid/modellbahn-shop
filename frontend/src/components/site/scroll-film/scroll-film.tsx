@@ -79,8 +79,8 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
             <p className="eyebrow">Seit 1992 · Handarbeit aus Deutschland</p>
             <h1>Kleine Serie. Großer Auftritt.</h1>
             <p>
-              Fahrzeugmodelle für Sammler und Modellbahner. Lkw, Autokrane und Schienenfahrzeuge von N bis
-              Spur 0.
+              Fahrzeugmodelle für Sammler und Modellbahner. Lkw, Autokrane und Schienenfahrzeuge im Maßstab N
+              bis 0.
             </p>
             {actions}
           </div>
@@ -173,10 +173,10 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
               Auslegerhöhe <b data-film="mm">364,2 mm</b>
             </p>
             <ul className="gauge" data-film="gauge">
-              <li>Spur 0 · 1:45</li>
-              <li>Spur H0 · 1:87</li>
-              <li>Spur TT · 1:120</li>
-              <li>Spur N · 1:160</li>
+              <li>Maßstab 0 · 1:45</li>
+              <li>Maßstab H0 · 1:87</li>
+              <li>Maßstab TT · 1:120</li>
+              <li>Maßstab N · 1:160</li>
             </ul>
           </div>
           <div className="bench" data-film="bench">
@@ -189,7 +189,7 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
               src={`${IMAGES}/kran.webp`}
               width={1000}
               height={1028}
-              alt="Der EDK 6 neben einem Lineal: von Spur 0 mit 364 mm Höhe bis Spur N mit 102 mm"
+              alt="Der EDK 6 neben einem Lineal: von Maßstab 0 mit 364 mm Höhe bis Maßstab N mit 102 mm"
               loading="lazy"
             />
             <div className="floor" aria-hidden="true" />
@@ -202,7 +202,7 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
           Kleinserie · Handarbeit · seit 1992 · Kleinserie · Handarbeit · seit 1992 ·
         </div>
         <div className="belt out" data-film="beltB" aria-hidden="true">
-          N · TT · H0 · Spur 0 · N · TT · H0 · Spur 0 · N · TT · H0 · Spur 0 ·
+          N · TT · H0 · 0 · N · TT · H0 · 0 · N · TT · H0 · 0 ·
         </div>
         <div className="close rise">
           <p>Das war ein Kran. Die anderen Modelle warten schon, und wenn dein Vorbild fehlt, bauen wir es.</p>

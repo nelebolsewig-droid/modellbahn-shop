@@ -4,14 +4,16 @@ import { Arimo, Bricolage_Grotesque, Geist, Geist_Mono, Tinos } from "next/font/
 
 /** Running text and controls. */
 export const sansFont = Geist({
-  subsets: ["latin"],
+  // latin-ext for the capital ẞ in uppercase labels ("MAẞSTAB").
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist",
   display: "swap",
 });
 
 /** Values that are read or typed: EAN, part numbers, dimensions, event types. */
 export const monoFont = Geist_Mono({
-  subsets: ["latin"],
+  // latin-ext for the capital ẞ in uppercase labels ("MAẞSTAB").
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist-mono",
   display: "swap",
 });

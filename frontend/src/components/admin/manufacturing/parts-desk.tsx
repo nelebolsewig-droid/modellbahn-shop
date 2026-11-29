@@ -50,6 +50,7 @@ import {
   type PartValues,
 } from "@/lib/validation/manufacturing";
 
+import { PartPhoto } from "./part-photo";
 import { useManufacturingRefresh, useMaterials, useParts } from "./use-manufacturing";
 
 const HALL = "/admin/fertigung" as Route;
@@ -215,20 +216,25 @@ function PartRow({
   return (
     <tr className={part.active ? undefined : "text-ink-tertiary"}>
       <td className="py-3 pr-4 align-top">
-        {mayPlan ? (
-          <PartDialog
-            part={part}
-            scales={scales}
-            trigger={
-              <button type="button" className="text-left hover:text-accent">
-                {name}
-              </button>
-            }
-          />
-        ) : (
-          name
-        )}
-        {part.active ? null : <Badge className="mt-1">Archiviert</Badge>}
+        <div className="flex items-start gap-3">
+          <PartPhoto part={part} mayPlan={mayPlan} />
+          <div className="min-w-0">
+            {mayPlan ? (
+              <PartDialog
+                part={part}
+                scales={scales}
+                trigger={
+                  <button type="button" className="text-left hover:text-accent">
+                    {name}
+                  </button>
+                }
+              />
+            ) : (
+              name
+            )}
+            {part.active ? null : <Badge className="mt-1">Archiviert</Badge>}
+          </div>
+        </div>
       </td>
       <td className="py-3 pr-4 align-top">
         <span className="block">{TECHNOLOGY_LABELS[part.technology]}</span>

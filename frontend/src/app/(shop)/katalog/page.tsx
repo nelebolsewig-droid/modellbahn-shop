@@ -13,11 +13,11 @@ import { fetchStore } from "@/lib/api/server";
 import { busiestScale, catalogPath, findScale } from "@/lib/catalog/scales";
 import { loadNavigation } from "@/lib/catalog/store-data";
 import { firstParam } from "@/lib/search-params";
-import { cn } from "@/lib/utils";
+import { caps, cn } from "@/lib/utils";
 import { finishName } from "@/components/ui/photo-mark";
 
 export const metadata: Metadata = {
-  title: "Modelle",
+  title: "Produkte",
   description: "Handgefertigte Modelle für Schiene und Straße: erst den Maßstab wählen, dann die Kategorie.",
 };
 
@@ -65,17 +65,17 @@ export default async function CatalogPage({ searchParams }: PageProps<"/katalog"
     <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
       <header className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
-          <p className="label-caps text-ink-tertiary">Modelle</p>
+          <p className="label-caps text-ink-tertiary">Produkte</p>
           <h1 className="mt-4 text-title sm:text-display">{suche ? `Suche: „${suche}“` : "Welcher Maßstab?"}</h1>
           <p className="mt-5 max-w-xl text-body-lg text-ink-secondary">
             {suche
               ? "Treffer aus allen Maßstäben. Für ein Modell in deinem Maßstab wähle ihn unten."
-              : "Erst den Maßstab, dann die Kategorie: Gebäude, Schienen- und Straßenfahrzeuge aus unserer Werkstatt, jeweils maßstäblich konstruiert."}
+              : "Erst den Maßstab, dann Fertigmodell, Bausatz oder Decals: Gebäude, Schienen- und Straßenfahrzeuge aus unserer Werkstatt, jeweils maßstäblich konstruiert."}
           </p>
         </div>
         <form action="/katalog" role="search" className="space-y-3">
           <label htmlFor="suche" className="label-caps text-ink-tertiary">
-            In allen Maßstäben suchen
+            {caps("In allen Maßstäben suchen")}
           </label>
           <div className="flex gap-2">
             <Input id="suche" name="suche" type="search" defaultValue={suche} placeholder="z. B. Stellwerk" />
@@ -92,7 +92,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/katalog"
         ) : navigation ? (
           <ScaleGates scales={navigation.scales} />
         ) : (
-          <EmptyState title="Die Modelle sind gerade nicht erreichbar">
+          <EmptyState title="Die Produkte sind gerade nicht erreichbar">
             <p>Bitte versuche es gleich noch einmal.</p>
           </EmptyState>
         )}
@@ -168,7 +168,6 @@ async function SearchResults({
             <ProductCard
               href={`/produkte/${item.slug}` as Route}
               name={item.name}
-              summary={item.summary}
               scales={item.scale_codes.map((code) => names.get(code) ?? code)}
               priceFromCents={item.price_from_cents}
               priceVaries={item.price_varies}

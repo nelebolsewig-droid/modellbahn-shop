@@ -251,7 +251,7 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
               <span className="min-w-0 text-small">
                 <span className="block truncate font-medium">{line.product_name}</span>
                 <span className="block text-ink-tertiary">
-                  {line.quantity} × {line.scale_name} · {finishLabel(line.finish_name, line.color)}
+                  {line.quantity} × {[line.scale_name, finishLabel(line.finish_name, line.color)].filter(Boolean).join(" · ")}
                 </span>
                 {line.availability === "made_to_order" ? (
                   <span className="block text-hint text-accent">{cartLineNote(line).label}</span>

@@ -10,6 +10,7 @@ import type { StockValueOut, ValueShareOut } from "@/lib/api/generated/model";
 import { formatPrice } from "@/lib/catalog/format";
 import { errorMessage } from "@/lib/i18n/problems";
 import { materialShare, partsWord, percentOf, piecesWord, topModels, type ValueRow } from "@/lib/inventory/value";
+import { caps } from "@/lib/utils";
 
 /**
  * Lagerwert: what the finished models on the shelves are worth at today's shop price,
@@ -170,7 +171,7 @@ function ShareList({
 }) {
   return (
     <section aria-label={title}>
-      <h3 className="border-b border-ink pb-1.5 text-label text-ink-secondary uppercase">{title}</h3>
+      <h3 className="border-b border-ink pb-1.5 text-label text-ink-secondary uppercase">{caps(title)}</h3>
       <ul className="mt-3 space-y-3">
         {shares.map((share) => (
           <ShareRow key={share.key} share={share} total={total} showCost={showCost} />

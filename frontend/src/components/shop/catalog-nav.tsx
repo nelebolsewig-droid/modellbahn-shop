@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
+import type { ReactNode } from "react";
 
 import type {
   EpochOut,
@@ -7,6 +8,7 @@ import type {
   NavigationCategoryOut,
   NavigationScaleOut,
 } from "@/lib/api/generated/model";
+import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { FINISH_FILTERS, LABEL_FILTERS } from "@/lib/catalog/filters";
 import { branchCount, catalogPath, scaleLabel, type CatalogLocation } from "@/lib/catalog/scales";
 import { cn } from "@/lib/utils";
@@ -47,7 +49,7 @@ export function categoryTrail<T extends TreeNode>(categories: readonly T[], slug
 type FilterLinkProps = {
   href: Route;
   active: boolean;
-  children: string;
+  children: ReactNode;
   "aria-label"?: string;
   title?: string;
 };
@@ -150,6 +152,12 @@ export function CategoryTree({ location, categories }: CategoryTreeProps) {
 }
 
 /** The epoch as pills; "Alle" lifts the filter. */
+/** "Epoche III · 1949–1970", for the chosen epoch's code. */
+export function epochLine(epochs: readonly EpochOut[], code: string): string {
+  const epoch = epochs.find((candidate) => candidate.code === code);
+  return epoch ? `Epoche ${epoch.code} · ${epoch.period}` : `Epoche ${code}`;
+}
+
 export function EpochFilter({ location, epochs }: { location: CatalogLocation; epochs: readonly EpochOut[] }) {
   if (epochs.length === 0) {
     return null;
@@ -169,9 +177,9 @@ export function EpochFilter({ location, epochs }: { location: CatalogLocation; e
               href={catalogPath({ ...location, epoche: epoch.code, weiter: undefined })}
               active={location.epoche === epoch.code}
               aria-label={`Epoche ${epoch.code}, ${epoch.period}`}
-              title={`${epoch.name} · ${epoch.period}`}
             >
               {epoch.code}
+              <span className="ml-1.5 font-normal tabular-nums opacity-70">{epoch.period}</span>
             </FilterLink>
           </li>
         ))}
@@ -217,17 +225,25 @@ function PillFilter({ location, name, title, options }: PillFilterProps) {
  * Kit or finished model, right below the scale and in its look: the second choice a
  * customer makes. "Beides" shows both, which is where every scale starts.
  */
-export function FinishSwitch({ location }: { location: CatalogLocation }) {
-  const choices = [{ param: undefined, label: "Beides" }, ...FINISH_FILTERS];
+export function FinishSwitch({ location, decals = false }: { location: CatalogLocation; decals?: boolean }) {
+  // Decals are no kit: they stand beside kit and finished model as a kind of product of their own.
+  const models = { scale: location.scale, label: location.label, sortierung: location.sortierung };
+  const choices = [
+    { key: "alle", label: "Alle", href: catalogPath(models), active: !decals && !location.ausfuehrung },
+    ...FINISH_FILTERS.map((entry) => ({
+      key: entry.param,
+      label: entry.label,
+      href: catalogPath({ ...(decals ? models : location), ausfuehrung: entry.param, weiter: undefined }),
+      active: !decals && location.ausfuehrung === entry.param,
+    })),
+    { key: "decals", label: "Decals", href: catalogPath({ ...models, category: DECALS_SLUG }), active: decals },
+  ];
   return (
-    <nav aria-label="Ausführung wählen">
+    <nav aria-label="Produktart wählen">
       <ul className="flex flex-wrap gap-2">
         {choices.map((choice) => (
-          <li key={choice.label}>
-            <FilterLink
-              href={catalogPath({ ...location, ausfuehrung: choice.param, weiter: undefined })}
-              active={location.ausfuehrung === choice.param}
-            >
+          <li key={choice.key}>
+            <FilterLink href={choice.href} active={choice.active}>
               {choice.label}
             </FilterLink>
           </li>

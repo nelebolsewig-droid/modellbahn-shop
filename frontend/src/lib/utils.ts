@@ -16,3 +16,11 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
+
+/**
+ * Text for an uppercase label: "ß" becomes the capital "ẞ". CSS uppercase turns "Maßstab"
+ * into "MASSSTAB" with three S, which reads as a typo; with ẞ it is "MAẞSTAB".
+ */
+export function caps(text: string): string {
+  return text.replaceAll("ß", "ẞ");
+}

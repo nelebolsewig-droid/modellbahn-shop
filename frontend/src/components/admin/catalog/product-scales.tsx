@@ -42,6 +42,7 @@ import {
 } from "@/lib/validation/catalog";
 
 import { useProductCommand } from "./use-product";
+import { caps } from "@/lib/utils";
 
 type Props = { product: ProductOut; references: ReferencesOut };
 
@@ -84,7 +85,7 @@ export function ProductScales({ product, references }: Props) {
       )}
       {missing.length > 0 ? (
         <div className="mt-6 border-t border-line pt-5">
-          <p className="label-caps text-ink-tertiary">Maßstab hinzufügen</p>
+          <p className="label-caps text-ink-tertiary">{caps("Maßstab hinzufügen")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {missing.map((scale) => (
               <Button

@@ -11,11 +11,14 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+import type { KitPartOut } from './kitPartOut';
 import type { StoreVariantOut } from './storeVariantOut';
 
 export interface StoreScaleOut {
   code: string;
   height_mm: number | null;
+  /** What one kit holds (the bill of materials); empty while it has none. */
+  kit_parts?: KitPartOut[];
   length_mm: number | null;
   name: string;
   ratio: string;

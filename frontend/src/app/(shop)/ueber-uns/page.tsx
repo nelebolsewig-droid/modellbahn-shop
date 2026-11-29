@@ -22,7 +22,7 @@ const MILESTONES = [
 const FACTS = [
   { term: "Fertigung", details: "Handarbeit, limitierte Auflagen" },
   { term: "Werkstoffe", details: "Polystyrol · Polyurethan · Weißmetall" },
-  { term: "Schiene", details: "Spur 0 · H0 · TT · N" },
+  { term: "Schiene", details: "Maßstab 0 · H0 · TT · N" },
   { term: "Straße", details: "1:87 · 1:43, Vorbilder der 1930er bis 1980er" },
   { term: "Herkunft", details: "Hergestellt in Deutschland" },
 ] as const;
@@ -80,7 +80,7 @@ export default async function AboutPage() {
             </h2>
             <p className="mt-4">
               Unser Sortiment reicht von Automodellen der 1930er- bis 1980er-Jahre in 1:87 und 1:43 über
-              Schienenfahrzeuge in Spur 0, H0, TT und N bis zu Plastikbausätzen und Zubehör für Modellbahn und
+              Schienenfahrzeuge in den Maßstäben 0, H0, TT und N bis zu Plastikbausätzen und Zubehör für Modellbahn und
               Modellauto. Und wenn es dein Modell noch nicht gibt: Wir fertigen es als{" "}
               <TextLink href="/sonderanfertigung">Sonderanfertigung</TextLink>.
             </p>

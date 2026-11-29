@@ -38,6 +38,9 @@ _IN_USE: Final[Mapping[str, Callable[[], ManufacturingError]]] = {
     "fk_print_job_lines_part_id_technology_parts": PartInUseError,
     "fk_part_stock_part_id_parts": PartInUseError,
     "fk_part_ledger_part_id_parts": PartInUseError,
+    "fk_parts_photo_asset_id_assets": lambda: InvalidFieldError(
+        "asset_id", "unknown", "no such image"
+    ),
 }
 
 

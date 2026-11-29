@@ -31,7 +31,8 @@ export function formatProductNumber(value: number): string {
 
 /** "Fertigmodell, Gelb": the finish, and the colour where the model comes in several. */
 export function finishLabel(finish: string, color: string): string {
-  return color === "" ? finish : `${finish}, ${color}`;
+  // A decal has no finish to name; then only its colour, if any.
+  return [finish, color].filter((part) => part !== "").join(", ");
 }
 
 /** The technical line of a scale: ["H0", "1:87", "Gleis 16,5 mm"]; ["1:24"] for a road scale. */

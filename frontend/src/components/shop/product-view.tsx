@@ -8,22 +8,24 @@ import { BuyBar } from "@/components/shop/buy-bar";
 import { ColorDot } from "@/components/ui/color-dot";
 import { OptionGroup, OptionPill } from "@/components/ui/option-pill";
 import { ProductStage, type StageItem } from "@/components/ui/product-stage";
+import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { ScaleTile } from "@/components/ui/scale-tile";
 import { SpecLine } from "@/components/ui/spec-line";
 import { useGetProductAvailability } from "@/lib/api/generated/store-inventory/store-inventory";
-import type { StoreGalleryItemOut, StoreProductOut, StoreScaleOut } from "@/lib/api/generated/model";
+import type { KitPartOut, StoreGalleryItemOut, StoreProductOut, StoreScaleOut } from "@/lib/api/generated/model";
 import { sameColor } from "@/lib/catalog/colors";
 import {
   dimensionsLine,
   finishLabel,
   formatGrams,
-  formatMillimetres,
+  scaleSpec,
   formatPrice,
   formatProductNumber,
 } from "@/lib/catalog/format";
+import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { scaleLabel } from "@/lib/catalog/scales";
-import { cn } from "@/lib/utils";
+import { caps, cn } from "@/lib/utils";
 
 /** The price on a scale's tile: that of the chosen finish, else the lowest, "ab" only if prices differ. */
 function scaleNote(scale: StoreScaleOut, selection: Selection): string {
@@ -35,6 +37,9 @@ function scaleNote(scale: StoreScaleOut, selection: Selection): string {
   const lowest = Math.min(...prices);
   return prices.some((cents) => cents !== lowest) ? `ab ${formatPrice(lowest)}` : formatPrice(lowest);
 }
+
+/** The finish code of a kit (Bausatz): only a kit lists its parts. */
+const KIT_FINISH = "unpainted";
 
 /** The chosen scale, finish and colour ("" for a kit or a model in one colour). */
 type Selection = { scale: string; finish: string; color: string };
@@ -86,7 +91,9 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
   // Only what this scale is made in: a finish the workshop doesn't make here isn't shown.
   const finishes = product.finishes.filter((f) => scale?.variants.some((v) => v.finish_code === f.code));
   const colors = scale?.variants.filter((v) => v.finish_code === variant?.finish_code && v.color !== "") ?? [];
-  const finishName = finish ? finishLabel(finish.name, variant?.color ?? "") : null;
+  // Decals are no kit and no finished model: their finish is never named.
+  const decal = product.category_path[0]?.slug === DECALS_SLUG;
+  const finishName = finish && !decal ? finishLabel(finish.name, variant?.color ?? "") : null;
   const items = useMemo(() => galleryFor(product.gallery, selection), [product.gallery, selection]);
   // Stock changes by the minute, so it is fetched live; the page itself stays cached.
   const availability = useGetProductAvailability(product.slug, { query: { refetchOnWindowFocus: true } });
@@ -95,6 +102,9 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
   const buyBlock = useRef<HTMLDivElement>(null);
   const title = scale ? [product.name, scale.name, ...(finishName ? [finishName] : [])].join(" · ") : product.name;
   const variantAvailability = availability.data?.items.find((item) => item.variant_id === variant?.id);
+  // A kit shows what comes in the box: the parts of its bill of materials, with their photos.
+  const kitParts = !decal && variant?.finish_code === KIT_FINISH ? (scale?.kit_parts ?? []) : [];
+  const pieceCount = kitParts.reduce((sum, part) => sum + part.quantity, 0);
 
   // Keep finish and colour where the new choice has them, otherwise take the next best.
   function chooseScale(code: string) {
@@ -110,7 +120,7 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
         key={`${selection.scale}-${selection.finish}-${selection.color}`}
         items={items}
         aspect="4/5"
-        finishes={finishes.map((f) => f.name)}
+        finishes={decal ? [] : finishes.map((f) => f.name)}
       />
 
       <div className="lg:sticky lg:top-8">
@@ -132,7 +142,7 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
           <div className="mt-10 space-y-8">
             <div>
               <p className="label-caps text-ink-tertiary" aria-hidden="true">
-                Maßstab
+                {caps("Maßstab")}
               </p>
               <RadioGroup
                 aria-label="Maßstab"
@@ -145,17 +155,14 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
                     key={option.code}
                     value={option.code}
                     name={option.name}
-                    spec={[
-                      ...(option.name === option.ratio ? [] : [option.ratio]),
-                      option.track_gauge_mm === null ? "ohne Gleis" : `Gleis ${formatMillimetres(option.track_gauge_mm)}`,
-                    ]}
+                    spec={scaleSpec(option).slice(1)}
                     note={scaleNote(option, selection)}
                   />
                 ))}
               </RadioGroup>
             </div>
 
-            {finishes.length > 1 ? (
+            {decal ? null : finishes.length > 1 ? (
               <OptionGroup
                 label="Ausführung"
                 aside={finish?.name}
@@ -239,13 +246,66 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
                   <dd>{formatGrams(scale.weight_g)}</dd>
                 </>
               ) : null}
+              {kitParts.length > 0 ? (
+                <>
+                  <dt className="text-ink-tertiary">Lieferumfang</dt>
+                  <dd>
+                    <a href="#lieferumfang" className="underline-offset-4 hover:underline">
+                      {pieceCount === 1 ? "1 Teil" : `${pieceCount} Teile`}, unlackiert
+                    </a>
+                  </dd>
+                </>
+              ) : null}
             </dl>
           </div>
         ) : null}
       </div>
       </div>
+      {kitParts.length > 0 && scale ? <KitContents parts={kitParts} scaleName={scale.name} /> : null}
       {/* Room for the buy bar on the phone, so it never covers the end of the page. */}
       <div aria-hidden="true" className="h-20 lg:hidden" />
     </>
+  );
+}
+
+/**
+ * "Lieferumfang": every part of the kit on its own, rendered from its STL in grey resin,
+ * with how many of it come in the box. Parts without a photo yet are named only.
+ */
+function KitContents({ parts, scaleName }: { parts: readonly KitPartOut[]; scaleName: string }) {
+  return (
+    <section id="lieferumfang" aria-labelledby="lieferumfang-titel" className="mt-16 scroll-mt-24 border-t border-line pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="lieferumfang-titel" className="text-heading">
+          Lieferumfang
+        </h2>
+        <p className="text-small text-ink-tertiary">Bausatz in {scaleName}, unlackiert, ohne Kleber und Farbe</p>
+      </div>
+      <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {parts.map((part, index) => (
+          <li key={`${part.name}-${index}`} className="group">
+            <div className="relative aspect-square overflow-hidden rounded-md bg-stage shadow-[inset_0_-24px_32px_-28px_rgb(0_0_0_/_0.18)] transition-transform duration-300 group-hover:-translate-y-0.5">
+              {part.image ? (
+                <div className="absolute inset-4 drop-shadow-[0_10px_8px_rgb(0_0_0_/_0.16)]">
+                  <ResponsivePicture
+                    image={part.image}
+                    alt={part.name}
+                    sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 45vw"
+                  />
+                </div>
+              ) : (
+                <p className="absolute inset-0 flex items-center justify-center px-3 text-center text-hint text-ink-tertiary">
+                  Foto folgt
+                </p>
+              )}
+            </div>
+            <p className="mt-2 text-small hyphens-auto break-words">
+              {part.quantity > 1 ? <span className="tabular-nums">{part.quantity} × </span> : null}
+              {part.name}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

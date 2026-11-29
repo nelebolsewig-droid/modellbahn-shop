@@ -14,6 +14,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from modellbahn.modules.catalog.application.ports import (
     Article,
+    KitLine,
     PiecesOfProduct,
     ProductCursor,
     ProductOrder,
@@ -48,6 +49,7 @@ from modellbahn.modules.inventory.contracts.stock import (
     count_units_of_variants,
     remove_unsold_units,
 )
+from modellbahn.modules.manufacturing.contracts.parts import load_kit_contents
 from modellbahn.modules.marketplace.contracts.listings import (
     count_live_listings,
     remove_listings,
@@ -422,6 +424,23 @@ class SqlImages:
         return await load_images(self._uow, asset_ids, public_base_url=self._public_base_url)
 
 
+class SqlKits:
+    """The manufacturing module's bills of materials, inside this unit of work's transaction."""
+
+    def __init__(self, uow: UnitOfWork) -> None:
+        self._uow = uow
+
+    async def contents(self, product_scale_ids: Collection[UUID]) -> dict[UUID, list[KitLine]]:
+        found = await load_kit_contents(self._uow, product_scale_ids)
+        return {
+            product_scale_id: [
+                KitLine(name=line.name, quantity=line.quantity, photo_asset_id=line.photo_asset_id)
+                for line in lines
+            ]
+            for product_scale_id, lines in found.items()
+        }
+
+
 class SqlNeighbours:
     """Sales, inventory and marketplace facades, inside this unit of work's transaction."""
 
@@ -458,6 +477,7 @@ class SqlCatalogUnitOfWork(UnitOfWork):
     categories: SqlCategoryRepository
     references: SqlReferenceData
     images: SqlImages
+    kits: SqlKits
     neighbours: SqlNeighbours
 
     def __init__(
@@ -472,6 +492,7 @@ class SqlCatalogUnitOfWork(UnitOfWork):
         self.categories = SqlCategoryRepository(session)
         self.references = SqlReferenceData(session)
         self.images = SqlImages(self, self._public_base_url)
+        self.kits = SqlKits(self)
         self.neighbours = SqlNeighbours(self)
 
 

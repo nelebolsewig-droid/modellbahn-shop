@@ -191,6 +191,23 @@ class Images(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class KitLine:
+    """A part in a kit as the shop shows it: so many of it, with its photo if any."""
+
+    name: str
+    quantity: int
+    photo_asset_id: UUID | None
+
+
+class Kits(Protocol):
+    """The workshop's bills of materials, as far as a product page shows what a kit holds."""
+
+    async def contents(self, product_scale_ids: Collection[UUID]) -> dict[UUID, list[KitLine]]:
+        """Per product in a scale, its kit's parts; scales without a list are left out."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
 class PiecesOfProduct:
     unsold: int
     """Pieces in the warehouse that never left the shop: they go with the product."""
@@ -235,6 +252,9 @@ class CatalogUnitOfWork(Protocol):
 
     @property
     def images(self) -> Images: ...
+
+    @property
+    def kits(self) -> Kits: ...
 
     @property
     def neighbours(self) -> Neighbours: ...

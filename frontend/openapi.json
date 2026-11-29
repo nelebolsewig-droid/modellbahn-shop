@@ -3550,6 +3550,36 @@
         "title": "InvoiceOut",
         "type": "object"
       },
+      "KitPartOut": {
+        "description": "A part in the kit: so many of it, with its photo rendered from the STL if there is one.",
+        "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "quantity",
+          "image"
+        ],
+        "title": "KitPartOut",
+        "type": "object"
+      },
       "LabelFormat": {
         "enum": [
           "pdf",
@@ -6034,6 +6064,19 @@
             "title": "Parts Per Plate",
             "type": "integer"
           },
+          "photo_asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The part rendered from its STL; the shop shows it in a kit's contents.",
+            "title": "Photo Asset Id"
+          },
           "plate_minutes": {
             "anyOf": [
               {
@@ -6086,10 +6129,34 @@
           "active",
           "bom_count",
           "job_count",
+          "photo_asset_id",
           "created_at",
           "updated_at"
         ],
         "title": "PartOut",
+        "type": "object"
+      },
+      "PartPhotoIn": {
+        "additionalProperties": false,
+        "description": "An uploaded image of the part, or ``null`` to take its photo away.",
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "title": "PartPhotoIn",
         "type": "object"
       },
       "PartPlaceOut": {
@@ -6219,6 +6286,19 @@
             "title": "Parts Per Plate",
             "type": "integer"
           },
+          "photo_asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The part rendered from its STL; the shop shows it in a kit's contents.",
+            "title": "Photo Asset Id"
+          },
           "plate_minutes": {
             "anyOf": [
               {
@@ -6279,6 +6359,7 @@
           "active",
           "bom_count",
           "job_count",
+          "photo_asset_id",
           "created_at",
           "updated_at",
           "uses",
@@ -11879,6 +11960,14 @@
               }
             ],
             "title": "Height Mm"
+          },
+          "kit_parts": {
+            "description": "What one kit holds (the bill of materials); empty while it has none.",
+            "items": {
+              "$ref": "#/components/schemas/KitPartOut"
+            },
+            "title": "Kit Parts",
+            "type": "array"
           },
           "length_mm": {
             "anyOf": [
@@ -20434,6 +20523,114 @@
           }
         ],
         "summary": "Change a part (all of its details but scale and technology)",
+        "tags": [
+          "admin-manufacturing"
+        ]
+      }
+    },
+    "/api/v1/admin/manufacturing/parts/{part_id}/photo": {
+      "put": {
+        "operationId": "setPartPhoto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartPhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found. Problem codes: `part_not_found`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Set the part's photo (rendered from its STL in the browser) or take it away",
         "tags": [
           "admin-manufacturing"
         ]

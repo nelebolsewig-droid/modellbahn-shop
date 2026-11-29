@@ -705,6 +705,7 @@ class StoreProductCardOut(BaseModel):
     # Scales with at least one variant for sale, in display order.
     scale_codes: list[str]
     # Finishes for sale (kit, finished model), in display order; shown on the photo.
+    # Empty for decals, which are neither.
     finish_codes: list[str]
     price_from_cents: int | None
     # False when every variant left after the filters costs the same: no "ab" before it.
@@ -725,8 +726,12 @@ class StoreProductPageOut(BaseModel):
         finish_order: list[str],
         scale_code: str | None = None,
         finish_code: str | None = None,
+        decal_category_ids: frozenset[UUID] = frozenset(),
     ) -> Self:
-        """Cards of a page; with a scale (and finish), the price is that of the choice."""
+        """Cards of a page; with a scale (and finish), the price is that of the choice.
+
+        A decal shows no finish: it is no kit, even if its variants are kept as one.
+        """
         items: list[StoreProductCardOut] = []
         for card in page.items:
             product = card.product
@@ -738,7 +743,8 @@ class StoreProductPageOut(BaseModel):
                 if scale_code is None or s.scale_code == scale_code
                 for v in s.variants
             ] or product.variants
-            finishes = {v.finish_code for v in variants if v.active}
+            decal = product.primary_category_id in decal_category_ids
+            finishes = set() if decal else {v.finish_code for v in variants if v.active}
             priced = [v for v in variants if finish_code is None or v.finish_code == finish_code]
             prices = {v.price_cents for v in priced or variants if v.active}
             items.append(
@@ -767,6 +773,14 @@ class StoreVariantOut(BaseModel):
     compare_at_price_cents: int | None
 
 
+class KitPartOut(BaseModel):
+    """A part in the kit: so many of it, with its photo rendered from the STL if there is one."""
+
+    name: str
+    quantity: int
+    image: ImageOut | None
+
+
 class StoreScaleOut(BaseModel):
     code: str
     name: str
@@ -777,6 +791,10 @@ class StoreScaleOut(BaseModel):
     height_mm: float | None
     weight_g: int | None
     variants: list[StoreVariantOut]
+    kit_parts: list[KitPartOut] = Field(
+        default_factory=list,
+        description="What one kit holds (the bill of materials); empty while it has none.",
+    )
 
 
 class StoreGalleryItemOut(BaseModel):
@@ -833,6 +851,14 @@ class StoreProductOut(BaseModel):
                     width_mm=_float(product_scale.width_mm),
                     height_mm=_float(product_scale.height_mm),
                     weight_g=product_scale.weight_g,
+                    kit_parts=[
+                        KitPartOut(
+                            name=line.name,
+                            quantity=line.quantity,
+                            image=_kit_photo(found.images, line.photo_asset_id),
+                        )
+                        for line in found.kits.get(scale.code, [])
+                    ],
                     variants=[
                         StoreVariantOut(
                             id=v.id,
@@ -888,3 +914,8 @@ class PublishedOut(BaseModel):
     """The drafts that went into the shop; the others still lack something."""
 
     published: list[PublishedProductOut]
+
+
+def _kit_photo(images: dict[UUID, ImageView], asset_id: UUID | None) -> ImageOut | None:
+    view = None if asset_id is None else images.get(asset_id)
+    return None if view is None else ImageOut.from_view(view)

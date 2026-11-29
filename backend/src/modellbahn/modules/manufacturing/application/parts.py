@@ -240,6 +240,15 @@ class PartService:
             (entry,) = await _entries(uow, [part])
         return entry
 
+    async def set_photo(self, part_id: UUID, asset_id: UUID | None) -> PartEntry:
+        """The part's photo, rendered from its STL in the browser and uploaded as an image."""
+        async with self._uow() as uow:
+            part = await _part(uow, part_id, for_update=True)
+            part.set_photo(asset_id, self._clock.now())
+            await commit(uow)
+            (entry,) = await _entries(uow, [part])
+        return entry
+
     async def delete(self, part_id: UUID) -> None:
         """Only a part no kit needs and no plate carried; any other can be archived."""
         async with self._uow() as uow:

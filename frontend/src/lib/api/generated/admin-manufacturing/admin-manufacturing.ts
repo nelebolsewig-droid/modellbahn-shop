@@ -44,6 +44,7 @@ import type {
   PartIn,
   PartListOut,
   PartOut,
+  PartPhotoIn,
   PartRecordOut,
   PrintJobCompleteIn,
   PrintJobCreateIn,
@@ -988,6 +989,94 @@ export const useUpdatePart = <TError = ErrorType<Problem | ValidationProblem>,
         TContext
       > => {
       return useMutation(getUpdatePartMutationOptions(options), queryClient);
+    }
+    export const getSetPartPhotoUrl = (partId: string,) => {
+
+
+
+
+  return `/api/v1/admin/manufacturing/parts/${partId}/photo`
+}
+
+/**
+ * @summary Set the part's photo (rendered from its STL in the browser) or take it away
+ */
+export const setPartPhoto = async (partId: string,
+    partPhotoIn: PartPhotoIn, options?: Parameters<typeof apiFetch>[1]): Promise<PartOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<PartOut>(getSetPartPhotoUrl(partId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partPhotoIn)
+  }
+);}
+
+
+
+
+
+export const getSetPartPhotoMutationKey = () => ['setPartPhoto'] as const;
+
+export const getSetPartPhotoMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPartPhoto>>, TError,SetPartPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setPartPhoto>>, TError,SetPartPhotoMutationVariables, TContext> => {
+
+const mutationKey = getSetPartPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setPartPhoto>>, SetPartPhotoMutationVariables> = (props) => {
+          const {partId,data} = props ?? {};
+
+          return  setPartPhoto(partId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetPartPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof setPartPhoto>>>
+    export type SetPartPhotoMutationBody = PartPhotoIn
+    export type SetPartPhotoMutationError = ErrorType<Problem | ValidationProblem>
+    export type SetPartPhotoMutationVariables = {partId: string;data: PartPhotoIn}
+
+    /**
+ * @summary Set the part's photo (rendered from its STL in the browser) or take it away
+ */
+export const useSetPartPhoto = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPartPhoto>>, TError,SetPartPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setPartPhoto>>,
+        TError,
+        SetPartPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetPartPhotoMutationOptions(options), queryClient);
     }
     export const getListPrintJobsUrl = (params?: ListPrintJobsParams,) => {
   const normalizedParams = new URLSearchParams();

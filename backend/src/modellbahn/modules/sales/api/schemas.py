@@ -208,7 +208,7 @@ class CartLineOut(BaseModel):
             scale_code=variant.scale_code,
             scale_name=variant.scale_name,
             finish_code=variant.finish_code,
-            finish_name=variant.finish_name,
+            finish_name=variant.shown_finish_name,
             color=variant.color,
             sku=variant.sku,
             quantity=item.quantity,

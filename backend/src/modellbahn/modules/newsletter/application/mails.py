@@ -70,7 +70,7 @@ def issue_mail(
         sections.append(
             MailSection(
                 heading="Passt zu deiner Sammlung",
-                intro="Ausgesucht nach deiner Spur und den Modellen, die du schon hast:",
+                intro="Ausgesucht nach deinem Maßstab und den Modellen, die du schon hast:",
                 cards=suggestion_cards,
             )
         )

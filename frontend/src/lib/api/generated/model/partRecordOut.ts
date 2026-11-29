@@ -36,6 +36,8 @@ export interface PartRecordOut {
   notes: string;
   part_number: string;
   parts_per_plate: number;
+  /** The part rendered from its STL; the shop shows it in a kit's contents. */
+  photo_asset_id: string | null;
   /** A full plate of this part. */
   plate_minutes: number | null;
   scale_code: string;

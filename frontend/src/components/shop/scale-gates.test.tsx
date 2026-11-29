@@ -12,21 +12,22 @@ const SCALES: NavigationScaleOut[] = [
 ];
 
 describe("ScaleGates", () => {
-  it("leads into each scale with models, with ratio, track and a measured metre", () => {
+  it("leads into each scale with models, with ratio, track (rail scales only) and a measured metre", () => {
     render(<ScaleGates scales={SCALES} />);
-    const h0 = screen.getByRole("link", { name: "H0 · 1:87, 12 Modelle" });
+    const h0 = screen.getByRole("link", { name: "H0 · 1:87, 12 Produkte" });
     expect(h0).toHaveAttribute("href", "/katalog/h0");
     expect(h0).toHaveTextContent("Gleis 16,5 mm");
     expect(h0).toHaveTextContent("1 m ≙ 11,5 mm");
-    const road = screen.getByRole("link", { name: "1:24, 1 Modell" });
+    const road = screen.getByRole("link", { name: "1:24, 1 Produkt" });
     expect(road).toHaveAttribute("href", "/katalog/124");
-    expect(road).toHaveTextContent("ohne Gleis");
+    // A road scale says nothing about track (Nele, 29.11.2026).
+    expect(road).not.toHaveTextContent("Gleis");
     expect(road).toHaveTextContent("1 m ≙ 41,7 mm");
   });
 
   it("names the scales that have no models yet", () => {
     render(<ScaleGates scales={SCALES} />);
     expect(screen.queryByRole("link", { name: /^Z/ })).toBeNull();
-    expect(screen.getByText("Noch ohne Modelle: Z · 1:220")).toBeInTheDocument();
+    expect(screen.getByText("Noch ohne Produkte: Z · 1:220")).toBeInTheDocument();
   });
 });
