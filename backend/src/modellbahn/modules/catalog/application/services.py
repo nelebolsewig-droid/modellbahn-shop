@@ -7,7 +7,7 @@ so two people editing the same product cannot overwrite each other unnoticed.
 
 from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import Final
 from uuid import UUID
 
@@ -543,6 +543,8 @@ class CatalogService:
         compare_at_price_cents: int | None = None,
         allow_backorder: bool = True,
         lead_time_weeks: tuple[int, int] | None = None,
+        preorder: bool | None = None,
+        available_from: date | None = None,
         active: bool = True,
     ) -> ProductDetails:
         async def change(
@@ -555,6 +557,8 @@ class CatalogService:
                 compare_at_price_cents=compare_at_price_cents,
                 allow_backorder=allow_backorder,
                 lead_time_weeks=lead_time_weeks,
+                preorder=preorder,
+                available_from=available_from,
                 active=active,
             )
             # Drawn before the checks: a refused variant leaves a gap, which is harmless.
@@ -573,6 +577,8 @@ class CatalogService:
         compare_at_price_cents: Maybe[int | None] = UNSET,
         allow_backorder: Maybe[bool] = UNSET,
         lead_time_weeks: Maybe[tuple[int, int] | None] = UNSET,
+        preorder: Maybe[bool] = UNSET,
+        available_from: Maybe[date | None] = UNSET,
         active: Maybe[bool] = UNSET,
         color: Maybe[str] = UNSET,
     ) -> ProductDetails:
@@ -587,6 +593,8 @@ class CatalogService:
                 compare_at_price_cents=compare_at_price_cents,
                 allow_backorder=allow_backorder,
                 lead_time_weeks=lead_time_weeks,
+                preorder=preorder,
+                available_from=available_from,
                 active=active,
                 color=color,
                 colored=finish.colored,

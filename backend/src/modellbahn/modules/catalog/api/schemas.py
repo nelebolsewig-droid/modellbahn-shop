@@ -3,7 +3,7 @@
 Prices are cents (gross). Lengths are millimetres with one decimal, sent as numbers.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Self
 from uuid import UUID
@@ -319,6 +319,13 @@ class VariantOut(BaseModel):
         description="Its own lead time; null follows the shop's (`/catalog/production`)."
     )
     lead_time_max_weeks: int | None
+    preorder: bool = Field(
+        default=False,
+        description='Pre-order beyond the stock: the shop says "Vorbestellen" (ADR 0041).',
+    )
+    available_from: date | None = Field(
+        default=None, description="Expected shipping day of a pre-order; null shows weeks."
+    )
     active: bool
 
     @classmethod
@@ -334,6 +341,8 @@ class VariantOut(BaseModel):
             allow_backorder=variant.allow_backorder,
             lead_time_min_weeks=variant.lead_time_min_weeks,
             lead_time_max_weeks=variant.lead_time_max_weeks,
+            preorder=variant.preorder,
+            available_from=variant.available_from,
             active=variant.active,
         )
 
@@ -565,6 +574,12 @@ class VariantCreateIn(_Request):
     lead_time_max_weeks: LeadTimeWeeks | None = Field(
         default=None, description="Defaults to the minimum."
     )
+    preorder: bool | None = Field(
+        default=None, description="Pre-order (ADR 0041); left out: only a decal is one."
+    )
+    available_from: date | None = Field(
+        default=None, description="Expected shipping day of a pre-order."
+    )
     active: bool = True
 
     def lead_time_weeks(self) -> tuple[int, int] | None:
@@ -580,6 +595,10 @@ class VariantPatchIn(_Request):
     allow_backorder: bool | None = None
     lead_time_min_weeks: LeadTimeWeeks | None = None
     lead_time_max_weeks: LeadTimeWeeks | None = None
+    preorder: bool | None = None
+    available_from: date | None = Field(
+        default=None, description="null removes the date; the shop then shows weeks."
+    )
     active: bool | None = None
     color: Color | None = Field(default=None, description="Empty removes the colour.")
 

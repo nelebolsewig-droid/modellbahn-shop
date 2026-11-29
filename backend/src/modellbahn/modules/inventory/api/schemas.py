@@ -1,6 +1,6 @@
 """Request and response bodies of the inventory API (snake_case JSON)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 from uuid import UUID
@@ -1408,6 +1408,12 @@ class VariantAvailabilityOut(BaseModel):
     free_units: int
     lead_time_min_weeks: int | None = Field(description="Set for variants made to order.")
     lead_time_max_weeks: int | None
+    preorder: bool = Field(
+        default=False, description='Beyond the stock a pre-order, "Vorbestellen" (ADR 0041).'
+    )
+    available_from: date | None = Field(
+        default=None, description="Expected shipping day of a pre-order."
+    )
 
     @classmethod
     def from_availability(cls, item: VariantAvailability) -> Self:
@@ -1418,6 +1424,8 @@ class VariantAvailabilityOut(BaseModel):
             free_units=item.free_units,
             lead_time_min_weeks=lead_time[0] if lead_time else None,
             lead_time_max_weeks=lead_time[1] if lead_time else None,
+            preorder=item.preorder,
+            available_from=item.available_from,
         )
 
 

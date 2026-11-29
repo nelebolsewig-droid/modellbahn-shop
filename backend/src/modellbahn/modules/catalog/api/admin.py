@@ -582,6 +582,8 @@ async def add_variant(
         compare_at_price_cents=body.compare_at_price_cents,
         allow_backorder=body.allow_backorder,
         lead_time_weeks=body.lead_time_weeks(),
+        preorder=body.preorder,
+        available_from=body.available_from,
         active=body.active,
     )
     return _product(details, response)
@@ -621,6 +623,8 @@ async def update_variant(
             if {"lead_time_min_weeks", "lead_time_max_weeks"} & body.model_fields_set
             else UNSET
         ),
+        preorder=_given(body, "preorder"),
+        available_from=_given(body, "available_from", nullable=True),
         active=_given(body, "active"),
         color=_given(body, "color"),
     )

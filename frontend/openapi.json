@@ -1418,6 +1418,19 @@
             "title": "Available",
             "type": "boolean"
           },
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected shipping day of a pre-order.",
+            "title": "Available From"
+          },
           "color": {
             "description": "Empty for a kit or a finished model in one colour.",
             "title": "Color",
@@ -1491,6 +1504,12 @@
             "minimum": 0.0,
             "title": "Line Total Cents",
             "type": "integer"
+          },
+          "preorder": {
+            "default": false,
+            "description": "Beyond the stock a pre-order, \"Vorbestellen\" (ADR 0041).",
+            "title": "Preorder",
+            "type": "boolean"
           },
           "product_name": {
             "title": "Product Name",
@@ -13312,6 +13331,19 @@
             "$ref": "#/components/schemas/Availability",
             "description": "`in_stock`: ships at once; `made_to_order`: printed for the customer; `unavailable`: not for sale right now."
           },
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected shipping day of a pre-order.",
+            "title": "Available From"
+          },
           "free_units": {
             "title": "Free Units",
             "type": "integer"
@@ -13338,6 +13370,12 @@
             ],
             "description": "Set for variants made to order.",
             "title": "Lead Time Min Weeks"
+          },
+          "preorder": {
+            "default": false,
+            "description": "Beyond the stock a pre-order, \"Vorbestellen\" (ADR 0041).",
+            "title": "Preorder",
+            "type": "boolean"
           },
           "variant_id": {
             "format": "uuid",
@@ -13368,6 +13406,19 @@
             "description": "Made again (ADR 0029).",
             "title": "Allow Backorder",
             "type": "boolean"
+          },
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected shipping day of a pre-order.",
+            "title": "Available From"
           },
           "color": {
             "default": "",
@@ -13436,6 +13487,18 @@
             "description": "Its own lead time; left out follows the shop's.",
             "title": "Lead Time Min Weeks"
           },
+          "preorder": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pre-order (ADR 0041); left out: only a decal is one.",
+            "title": "Preorder"
+          },
           "price_cents": {
             "examples": [
               4990
@@ -13486,6 +13549,19 @@
             "description": "Made again: sold beyond the stock, the workshop makes the rest within the lead time (ADR 0029); otherwise sold out when the shelves are empty.",
             "title": "Allow Backorder",
             "type": "boolean"
+          },
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected shipping day of a pre-order; null shows weeks.",
+            "title": "Available From"
           },
           "color": {
             "description": "Empty for a kit or a finished model in one colour.",
@@ -13542,6 +13618,12 @@
             "description": "Its own lead time; null follows the shop's (`/catalog/production`).",
             "title": "Lead Time Min Weeks"
           },
+          "preorder": {
+            "default": false,
+            "description": "Pre-order beyond the stock: the shop says \"Vorbestellen\" (ADR 0041).",
+            "title": "Preorder",
+            "type": "boolean"
+          },
           "price_cents": {
             "title": "Price Cents",
             "type": "integer"
@@ -13595,6 +13677,19 @@
               }
             ],
             "title": "Allow Backorder"
+          },
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null removes the date; the shop then shows weeks.",
+            "title": "Available From"
           },
           "color": {
             "anyOf": [
@@ -13659,6 +13754,17 @@
               }
             ],
             "title": "Lead Time Min Weeks"
+          },
+          "preorder": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preorder"
           },
           "price_cents": {
             "anyOf": [

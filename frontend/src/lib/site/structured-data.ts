@@ -1,6 +1,7 @@
 import type { ImageOut, ImprintOut, StoreProductOut, VariantAvailabilityOut } from "@/lib/api/generated/model";
 import { fetchStore } from "@/lib/api/server";
 import { catalogPath, scaleLabel } from "@/lib/catalog/scales";
+import { isAhead } from "@/lib/sales/availability";
 
 /*
  * Search engine data (ADR 0051): schema.org JSON-LD for product pages and the shop,
@@ -39,6 +40,9 @@ export function schemaAvailability(info: VariantAvailabilityOut | undefined): st
   }
   if (info.free_units > 0) {
     return "https://schema.org/InStock";
+  }
+  if (info.preorder && info.lead_time_min_weeks !== null) {
+    return "https://schema.org/PreOrder";
   }
   return info.lead_time_min_weeks !== null ? "https://schema.org/MadeToOrder" : "https://schema.org/OutOfStock";
 }
@@ -144,7 +148,9 @@ export type FeedItem = {
   additionalImages: string[];
   price: string;
   salePrice: string | null;
-  availability: "in_stock" | "out_of_stock";
+  availability: "in_stock" | "out_of_stock" | "preorder";
+  /** For a pre-order: the day it is expected (Google needs it with "preorder"). */
+  availabilityDate: string | null;
   minHandlingDays: number | null;
   maxHandlingDays: number | null;
   productType: string;
@@ -167,6 +173,8 @@ export function feedItems(
       const info = availability.find((a) => a.variant_id === variant.id);
       const madeToOrder = !!info && info.free_units === 0 && info.lead_time_min_weeks !== null;
       const soldOut = !!info && info.free_units === 0 && info.lead_time_min_weeks === null;
+      // A dated pre-order is "preorder" with its day; one without a date sells like made to order.
+      const preorderDate = madeToOrder && info.preorder && info.available_from && isAhead(info.available_from) ? info.available_from : null;
       const label = [scaleLabel(scale), finishName(variant.finish_code), variant.color].filter(Boolean).join(", ");
       const onSale = variant.compare_at_price_cents !== null && variant.compare_at_price_cents > variant.price_cents;
       return {
@@ -179,10 +187,12 @@ export function feedItems(
         additionalImages: moreImages.slice(0, 9),
         price: `${euro(onSale ? variant.compare_at_price_cents! : variant.price_cents)} EUR`,
         salePrice: onSale ? `${euro(variant.price_cents)} EUR` : null,
-        availability: soldOut ? "out_of_stock" : "in_stock",
+        availability: soldOut ? "out_of_stock" : preorderDate ? "preorder" : "in_stock",
+        availabilityDate: preorderDate ? `${preorderDate}T00:00:00+01:00` : null,
         // Made to order: in stock with Google's handling time, in working days.
-        minHandlingDays: madeToOrder ? info.lead_time_min_weeks! * 5 : null,
-        maxHandlingDays: madeToOrder && info.lead_time_max_weeks !== null ? info.lead_time_max_weeks * 5 : null,
+        minHandlingDays: madeToOrder && !preorderDate ? info.lead_time_min_weeks! * 5 : null,
+        maxHandlingDays:
+          madeToOrder && !preorderDate && info.lead_time_max_weeks !== null ? info.lead_time_max_weeks * 5 : null,
         productType: ["Modelle", scaleLabel(scale), ...product.category_path.map((c) => c.name)].join(" > "),
       };
     }),
@@ -207,6 +217,7 @@ export function feedXml(items: readonly FeedItem[], base: string, shopName: stri
       tag("image_link", item.imageLink),
       ...item.additionalImages.map((url) => tag("additional_image_link", url)),
       tag("availability", item.availability),
+      tag("availability_date", item.availabilityDate),
       tag("price", item.price),
       tag("sale_price", item.salePrice),
       tag("brand", brand),

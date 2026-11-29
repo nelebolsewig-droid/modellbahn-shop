@@ -204,7 +204,7 @@ describe("ProductView", () => {
 
     expect(await screen.findByText("Nur noch 2 Stück")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Fertigmodell" }));
-    expect(screen.getByText("Fertigung nach Bestellung")).toBeInTheDocument();
+    expect(screen.getByText("Auf Wunsch gefertigt")).toBeInTheDocument();
     expect(screen.getByText("Lieferzeit 4–6 Wochen")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "In den Warenkorb" })).toBeEnabled();
   });
@@ -214,7 +214,7 @@ describe("ProductView", () => {
     renderWithQueryClient(<ProductView product={PRODUCT} />);
 
     const note = (await screen.findByText("Nur noch 3 Stück sofort lieferbar")).closest("p");
-    expect(note).toHaveTextContent("Nur noch 3 Stück sofort lieferbar– weitere fertigen wir für dich (Lieferzeit 2–4 Wochen)");
+    expect(note).toHaveTextContent("Nur noch 3 Stück sofort lieferbar– weitere auf Wunsch gefertigt (Lieferzeit 2–4 Wochen)");
   });
 
   it("does not sell what is neither on the shelf nor made to order", async () => {

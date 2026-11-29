@@ -19,10 +19,13 @@
 export interface VariantPatchIn {
   active?: boolean | null;
   allow_backorder?: boolean | null;
+  /** null removes the date; the shop then shows weeks. */
+  available_from?: string | null;
   /** Empty removes the colour. */
   color?: string | null;
   compare_at_price_cents?: number | null;
   lead_time_max_weeks?: number | null;
   lead_time_min_weeks?: number | null;
+  preorder?: boolean | null;
   price_cents?: number | null;
 }

@@ -16,6 +16,8 @@ export interface VariantOut {
   active: boolean;
   /** Made again: sold beyond the stock, the workshop makes the rest within the lead time (ADR 0029); otherwise sold out when the shelves are empty. */
   allow_backorder: boolean;
+  /** Expected shipping day of a pre-order; null shows weeks. */
+  available_from?: string | null;
   /** Empty for a kit or a finished model in one colour. */
   color: string;
   compare_at_price_cents: number | null;
@@ -25,6 +27,8 @@ export interface VariantOut {
   lead_time_max_weeks: number | null;
   /** Its own lead time; null follows the shop's (`/catalog/production`). */
   lead_time_min_weeks: number | null;
+  /** Pre-order beyond the stock: the shop says "Vorbestellen" (ADR 0041). */
+  preorder?: boolean;
   price_cents: number;
   sku: string;
 }

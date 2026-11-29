@@ -568,6 +568,39 @@ class TestShop:
             "insufficient_stock",
         )
 
+    async def test_a_pre_order_says_so_with_its_date(
+        self,
+        client: AsyncClient,
+        staff_client: AsyncClient,
+        product: ProductDetails,
+    ) -> None:
+        unpainted = variant_id(product, "H0", "unpainted")
+        response = await staff_client.patch(
+            f"/api/v1/admin/variants/{unpainted}",
+            json={"allow_backorder": True, "preorder": True, "available_from": "2099-03-01"},
+        )
+        assert response.status_code == 200, response.text
+        variants = [v for s in response.json()["scales"] for v in s["variants"]]
+        changed = next(v for v in variants if v["id"] == str(unpainted))
+        assert (changed["preorder"], changed["available_from"]) == (True, "2099-03-01")
+        response = await client.get(f"{SHOP}/products/{product.product.slug}/availability")
+        found = {item["variant_id"]: item for item in response.json()["items"]}
+        item = found[str(unpainted)]
+        # Far ahead: the weeks until then, capped at a year.
+        assert (item["availability"], item["preorder"], item["available_from"]) == (
+            "made_to_order",
+            True,
+            "2099-03-01",
+        )
+        assert (item["lead_time_min_weeks"], item["lead_time_max_weeks"]) == (52, 52)
+        response = await staff_client.patch(
+            f"/api/v1/admin/variants/{unpainted}", json={"available_from": None}
+        )
+        assert response.status_code == 200, response.text
+        response = await client.get(f"{SHOP}/products/{product.product.slug}/availability")
+        item = {i["variant_id"]: i for i in response.json()["items"]}[str(unpainted)]
+        assert (item["preorder"], item["available_from"]) == (True, None)
+
     async def test_the_article_list_for_the_till(
         self, staff_client: AsyncClient, catalog: CatalogService, product: ProductDetails
     ) -> None:

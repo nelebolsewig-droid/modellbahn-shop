@@ -20,7 +20,7 @@ import { formatClock, formatLongDate } from "@/lib/format";
 import { errorMessage } from "@/lib/i18n/problems";
 import { cn } from "@/lib/utils";
 
-/** A paid order with pieces made for the customer („Fertigung nach Bestellung“, ADR 0029). */
+/** A paid order with pieces made for the customer („Auf Wunsch gefertigt“, ADR 0029). */
 export function madeToOrder(order: AdminOrderOut): boolean {
   return order.status === "paid" && (order.lead_time_min_weeks ?? null) !== null;
 }

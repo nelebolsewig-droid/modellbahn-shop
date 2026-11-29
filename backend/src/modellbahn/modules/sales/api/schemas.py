@@ -189,6 +189,12 @@ class CartLineOut(BaseModel):
     free_units: int = Field(description="Units of the variant on the shelves right now.")
     lead_time_min_weeks: int | None = Field(description="Set for variants made to order.")
     lead_time_max_weeks: int | None
+    preorder: bool = Field(
+        default=False, description='Beyond the stock a pre-order, "Vorbestellen" (ADR 0041).'
+    )
+    available_from: date | None = Field(
+        default=None, description="Expected shipping day of a pre-order."
+    )
     image: LineImageOut | None
 
     @classmethod
@@ -214,6 +220,8 @@ class CartLineOut(BaseModel):
             free_units=item.free_units,
             lead_time_min_weeks=lead_time[0] if lead_time else None,
             lead_time_max_weeks=lead_time[1] if lead_time else None,
+            preorder=variant.preorder,
+            available_from=variant.available_from,
             image=LineImageOut.from_view(item.image),
         )
 
