@@ -1,7 +1,5 @@
 "use client";
 
-import type { Route } from "next";
-import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { startFilm } from "./film-driver";
@@ -21,13 +19,6 @@ const PARTS = [
   { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: -17, y: -33, r: -10 },
 ] as const;
 
-const PROGRAMME = [
-  { tone: "p-a", title: "Schienenfahrzeuge", text: "Kranwagen wie der EDK 6 und weitere Fahrzeuge für die Anlage.", href: "/katalog" },
-  { tone: "p-b", title: "Autokrane", text: "Filigrane Ausleger, Stützen und Kabinen.", href: "/katalog" },
-  { tone: "p-c", title: "Lkw", text: "Nutzfahrzeuge in Kleinserie, von Hand lackiert und montiert.", href: "/katalog" },
-  { tone: "p-d", title: "Sonderanfertigung", text: "Dein Vorbild, vom Einzelstück bis zur Kleinserie.", href: "/sonderanfertigung" },
-] as const satisfies readonly { tone: string; title: string; text: string; href: Route }[];
-
 const CALLOUTS = [
   { side: "to-r", title: "Knickausleger", text: "141,5 mm lang", style: { left: "44%", width: "36%", top: "14%" } },
   { side: "to-r", title: "Führerhaus", text: "53,0 × 41,0 mm", style: { left: "3%", width: "25%", top: "66%" } },
@@ -36,8 +27,8 @@ const CALLOUTS = [
 
 /**
  * The start page as a scroll film (ADR 0030): the EDK 6 grows, takes itself apart into
- * its seven assemblies, the programme runs past sideways and the crane shrinks from
- * gauge 0 to N beside a ruler. `actions` are the calls to action under the headline.
+ * its seven assemblies and the crane shrinks from gauge 0 to N beside a ruler. The
+ * chapters are short on purpose: the start page should not scroll for ever. `actions` are the calls to action under the headline.
  *
  * The pictures are renderings of the workshop's own print files. They are decorative
  * plain <img>: the layers must stay pixel-identical to lie exactly on top of each other.
@@ -140,27 +131,6 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
         </div>
       </section>
 
-      <section className="pin f-seitwaerts" data-film="seitwaerts" aria-label="Unser Programm">
-        <div className="stage">
-          <div className="ghost" data-film="ghost" aria-hidden="true">
-            Lkw · Autokrane · Schienenfahrzeuge · Sonderanfertigung
-          </div>
-          <div className="track" data-film="track">
-            {PROGRAMME.map((entry, index) => (
-              <Link key={entry.title} className={`panel ${entry.tone}`} href={entry.href}>
-                <span className="no" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{entry.title}</h3>
-                  <p>{entry.text}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="pin f-massstab" data-film="massstab" aria-labelledby="film-massstab">
         <div className="stage">
           <div className="scale-copy">
@@ -194,24 +164,6 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
             />
             <div className="floor" aria-hidden="true" />
           </div>
-        </div>
-      </section>
-
-      <section className="f-schluss" data-film="schluss" aria-label="Zu den Modellen">
-        <div className="belt" data-film="beltA" aria-hidden="true">
-          Kleinserie · Handarbeit · seit 1992 · Kleinserie · Handarbeit · seit 1992 ·
-        </div>
-        <div className="belt out" data-film="beltB" aria-hidden="true">
-          N · TT · H0 · 0 · N · TT · H0 · 0 · N · TT · H0 · 0 ·
-        </div>
-        <div className="close rise">
-          <p>Das war ein Kran. Die anderen Modelle warten schon, und wenn dein Vorbild fehlt, bauen wir es.</p>
-          <Link className="cta" href="/katalog">
-            Zu den Modellen
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
         </div>
       </section>
     </div>

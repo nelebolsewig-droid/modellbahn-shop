@@ -1,4 +1,4 @@
-import { Arimo, Bricolage_Grotesque, Geist, Geist_Mono, Tinos } from "next/font/google";
+import { Arimo, Archivo, Geist, Geist_Mono, Tinos } from "next/font/google";
 
 // Self-hosted by next/font at build time: no request to Google from the visitor's browser.
 
@@ -19,9 +19,9 @@ export const monoFont = Geist_Mono({
 });
 
 /** Headings: heavy and tight (see globals.css, ADR 0030). */
-export const displayFont = Bricolage_Grotesque({
+export const displayFont = Archivo({
   subsets: ["latin"],
-  variable: "--font-bricolage",
+  variable: "--font-archivo",
   display: "swap",
 });
 
