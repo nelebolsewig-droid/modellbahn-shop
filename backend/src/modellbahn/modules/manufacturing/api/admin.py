@@ -27,6 +27,7 @@ from modellbahn.modules.manufacturing.api.schemas import (
     PartIn,
     PartListOut,
     PartOut,
+    PartPhotoIn,
     PartRecordOut,
     PrinterCreateIn,
     PrinterIn,
@@ -264,6 +265,18 @@ async def update_part(
     part_id: UUID, body: PartIn, _: ProductionPlanner, service: PartServiceDep
 ) -> PartOut:
     return PartOut.from_entry(await service.change(part_id, body.details(), active=body.active))
+
+
+@router.put(
+    "/parts/{part_id}/photo",
+    operation_id="setPartPhoto",
+    summary="Set the part's photo (rendered from its STL in the browser) or take it away",
+    responses=problems({**STAFF_ACCESS, **_PART_NOT_FOUND}),
+)
+async def set_part_photo(
+    part_id: UUID, body: PartPhotoIn, _: ProductionPlanner, service: PartServiceDep
+) -> PartOut:
+    return PartOut.from_entry(await service.set_photo(part_id, body.asset_id))
 
 
 @router.delete(

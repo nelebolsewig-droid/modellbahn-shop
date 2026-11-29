@@ -455,7 +455,7 @@ function GalleryTile({
             </Select>
           </label>
           <label>
-            <span className="block text-hint text-ink-tertiary">Spur</span>
+            <span className="block text-hint text-ink-tertiary">Maßstab</span>
             <Select
               value={entry.scale_code ?? ""}
               onChange={(event) => onEdit(index, { scale_code: event.target.value || null })}

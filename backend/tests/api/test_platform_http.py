@@ -439,6 +439,10 @@ EXPECTED_OPERATIONS = {
     ("GET", "/api/v1/admin/manufacturing/parts/{part_id}"): ("getPart", "admin-manufacturing"),
     ("POST", "/api/v1/admin/manufacturing/parts"): ("createPart", "admin-manufacturing"),
     ("PUT", "/api/v1/admin/manufacturing/parts/{part_id}"): ("updatePart", "admin-manufacturing"),
+    ("PUT", "/api/v1/admin/manufacturing/parts/{part_id}/photo"): (
+        "setPartPhoto",
+        "admin-manufacturing",
+    ),
     ("DELETE", "/api/v1/admin/manufacturing/parts/{part_id}"): (
         "deletePart",
         "admin-manufacturing",

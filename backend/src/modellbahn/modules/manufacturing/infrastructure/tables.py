@@ -45,6 +45,7 @@ from modellbahn.modules.manufacturing.domain.model import (
     PrintJobStatus,
     Technology,
 )
+from modellbahn.modules.media.contracts.images import IMAGE_REFERENCE
 from modellbahn.platform.db import StrEnumType, metadata
 
 SCHEMA = "manufacturing"
@@ -148,6 +149,8 @@ parts = Table(
     Column("active", Boolean, nullable=False, server_default=text("true")),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
+    # Rendered from the part's STL in the Stellwerk; a kit's contents in the shop show it.
+    Column("photo_asset_id", Uuid, ForeignKey(IMAGE_REFERENCE[0], ondelete="SET NULL")),
     ForeignKeyConstraint(
         ["material_id", "technology"],
         [materials.c.id, materials.c.technology],

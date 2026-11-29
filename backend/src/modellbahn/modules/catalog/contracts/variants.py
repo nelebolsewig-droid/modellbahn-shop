@@ -14,6 +14,7 @@ from sqlalchemy import ColumnElement, case, func, select
 
 from modellbahn.modules.catalog.domain.model import ProductStatus, preorder_lead_time
 from modellbahn.modules.catalog.infrastructure.tables import (
+    categories,
     finishes,
     product_media,
     product_scales,
@@ -38,6 +39,9 @@ VARIANT_REFERENCE: Final = "catalog.variants.id"
 """Target for another module's foreign key to a variant (``RESTRICT``: a variant with
 stock cannot be deleted). Importing it also puts the catalogue tables on the shared
 metadata, which SQLAlchemy needs to resolve the key."""
+
+
+_DECALS_SLUG: Final = "decals"
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,12 +81,19 @@ class SaleVariant:
     available_from: date | None = None
     """When a pre-order is expected to ship; ``lead_time_weeks`` then counts the weeks
     until that day."""
+    decal: bool = False
+    """In the decals' branch: no kit and no finished model, so its finish is never named."""
+
+    @property
+    def shown_finish_name(self) -> str:
+        """The finish as the shop names it: empty for a decal."""
+        return "" if self.decal else self.finish_name
 
     @property
     def variant_name(self) -> str:
-        """``H0 · Fertigmodell, Gelb``: the variant without the product's name."""
-        finish = f"{self.finish_name}, {self.color}" if self.color else self.finish_name
-        return f"{self.scale_name} · {finish}"
+        """``H0 · Fertigmodell, Gelb``: the variant without the product name; ``H0`` for a decal."""
+        finish = ", ".join(part for part in (self.shown_finish_name, self.color) if part)
+        return f"{self.scale_name} · {finish}" if finish else self.scale_name
 
     @property
     def title(self) -> str:
@@ -146,6 +157,7 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
                 products.c.slug,
                 products.c.name,
                 products.c.status,
+                products.c.primary_category_id,
             )
             .join(finishes, finishes.c.code == variants.c.finish_code)
             .join(product_scales, product_scales.c.id == variants.c.product_scale_id)
@@ -172,6 +184,7 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
         galleries[media.product_id].append(
             _Photo(media.position, media.asset_id, media.scale_code, media.finish_code, media.color)
         )
+    decal_ids = await _decal_category_ids(uow)
     today = datetime.now(UTC).date()
     return [
         SaleVariant(
@@ -206,9 +219,30 @@ async def _load(uow: UnitOfWork, condition: ColumnElement[bool]) -> list[SaleVar
             own_lead_time=row.own_lead_time,
             preorder=row.preorder,
             available_from=row.available_from,
+            decal=row.primary_category_id in decal_ids,
         )
         for row in rows
     ]
+
+
+async def _decal_category_ids(uow: UnitOfWork) -> frozenset[UUID]:
+    """The decals' root category and everything below it."""
+    rows = (
+        await uow.session.execute(
+            select(categories.c.id, categories.c.parent_id, categories.c.slug)
+        )
+    ).all()
+    children: defaultdict[UUID | None, list[UUID]] = defaultdict(list)
+    for row in rows:
+        children[row.parent_id].append(row.id)
+    pending = [row.id for row in rows if row.slug == _DECALS_SLUG]
+    found: set[UUID] = set()
+    while pending:
+        current = pending.pop()
+        if current not in found:
+            found.add(current)
+            pending.extend(children[current])
+    return frozenset(found)
 
 
 async def load_shop_lead_time(uow: UnitOfWork) -> tuple[int, int]:

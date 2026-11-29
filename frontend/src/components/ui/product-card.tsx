@@ -11,7 +11,6 @@ import { SpecLine } from "./spec-line";
 type ProductCardProps = {
   href: Route;
   name: string;
-  summary: string;
   /** Scales for sale, by name, e.g. ["H0", "1:24"]. */
   scales: readonly string[];
   priceFromCents: number | null;
@@ -26,11 +25,13 @@ type ProductCardProps = {
   priority?: boolean;
 };
 
-/** A model in the catalogue. The whole card is the link; there is no button on it. */
+/**
+ * A product in the catalogue. The whole card is the link; there is no button on it. Only
+ * the name in bold, no summary below it: that only repeated name, scale and finish.
+ */
 export function ProductCard({
   href,
   name,
-  summary,
   scales,
   priceFromCents,
   priceVaries = true,
@@ -73,7 +74,6 @@ export function ProductCard({
           </p>
         ) : null}
       </div>
-      {summary ? <p className="mt-2 line-clamp-2 text-small text-ink-tertiary">{summary}</p> : null}
     </Link>
   );
 }

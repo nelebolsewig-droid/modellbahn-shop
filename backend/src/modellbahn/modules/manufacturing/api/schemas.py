@@ -398,6 +398,9 @@ class PartOut(PartRefOut):
     active: bool
     bom_count: int = Field(description="Kits whose bill of materials names it.")
     job_count: int = Field(description="Plates it was or is on.")
+    photo_asset_id: UUID | None = Field(
+        description="The part rendered from its STL; the shop shows it in a kit's contents."
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -428,6 +431,7 @@ class PartOut(PartRefOut):
             active=part.active,
             bom_count=entry.usage.boms,
             job_count=entry.usage.jobs,
+            photo_asset_id=part.photo_asset_id,
             created_at=part.created_at,
             updated_at=part.updated_at,
         )
@@ -467,6 +471,12 @@ class PartRecordOut(PartOut):
             ],
             jobs=_jobs_out(record.jobs, record.printers, record.parts),
         )
+
+
+class PartPhotoIn(_Request):
+    """An uploaded image of the part, or ``null`` to take its photo away."""
+
+    asset_id: UUID | None
 
 
 class PartIn(_Request):

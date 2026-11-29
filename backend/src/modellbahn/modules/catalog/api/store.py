@@ -91,6 +91,7 @@ async def list_products(
         finish_order=[f.code for f in references.finishes],
         scale_code=scale,
         finish_code=finish,
+        decal_category_ids=await service.decal_category_ids(),
     )
 
 

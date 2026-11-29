@@ -7,6 +7,7 @@ import {
   CatalogSort,
   CategoryTree,
   EpochFilter,
+  epochLine,
   FinishSwitch,
   LabelFilter,
   ScaleSwitch,
@@ -26,6 +27,7 @@ import { RememberScale } from "@/lib/catalog/last-scale";
 import { loadNavigation } from "@/lib/catalog/store-data";
 import { firstParam } from "@/lib/search-params";
 import { finishName } from "@/components/ui/photo-mark";
+import { caps } from "@/lib/utils";
 
 const PAGE_SIZE = "24";
 
@@ -92,7 +94,7 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
   });
   const items = page?.items ?? [];
   const trail = decals ? fullTrail.slice(1) : fullTrail;
-  const thing = decals ? "Decals" : "Modelle";
+  const thing = decals ? "Decals" : "Produkte";
   const scaleNames = new Map(navigation.scales.map((s) => [s.code, s.name]));
   const filtered = Boolean(
     location.suche || location.epoche || location.category || location.ausfuehrung || location.label,
@@ -104,8 +106,8 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
       <nav aria-label="Brotkrumen">
         <ol className="flex flex-wrap items-center gap-2 text-hint text-ink-tertiary">
           <li>
-            <Link href={decals ? "/decals" : "/katalog"} className="hover:text-ink">
-              {thing}
+            <Link href="/katalog" className="hover:text-ink">
+              Produkte
             </Link>
           </li>
           <li className="flex items-center gap-2">
@@ -130,7 +132,7 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
 
       <header className="mt-8 grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <div>
-          <p className="label-caps text-ink-tertiary">Maßstab {scaleLabel(scale)}</p>
+          <p className="label-caps text-ink-tertiary">{caps(`Maßstab ${scaleLabel(scale)}`)}</p>
           <h1 className="mt-4 text-title hyphens-auto break-words sm:text-display">{category && trail.length > 0 ? category.name : `Alle ${thing} in ${scale.name}`}</h1>
         </div>
         {/* Against the largest scale of the shop, so the tape shows how big this one is. */}
@@ -141,7 +143,7 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
       </header>
       <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
         <ScaleSwitch location={location} scales={navigation.scales} categories={side.categories} />
-        {decals ? null : <FinishSwitch location={location} />}
+        <FinishSwitch location={location} decals={decals} />
       </div>
 
       <div className="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
@@ -155,7 +157,7 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
                   category?.name ?? "Alle Kategorien",
                   FINISH_FILTERS.find((entry) => entry.param === location.ausfuehrung)?.label,
                   location.label && labelName(location.label),
-                  location.epoche && `Epoche ${location.epoche}`,
+                  location.epoche && epochLine(navigation.epochs, location.epoche),
                   location.suche && `„${location.suche}“`,
                 ]
                   .filter(Boolean)
@@ -180,7 +182,7 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
             <EmptyState title={filtered ? "Nichts gefunden" : "Kommt bald"}>
               <p>
                 {filtered
-                  ? `Zu dieser Auswahl gibt es in ${scale.name} noch ${decals ? "keine Decals" : "kein Modell"}.`
+                  ? `Zu dieser Auswahl gibt es in ${scale.name} noch ${decals ? "keine Decals" : "kein Produkt"}.`
                   : `Die ersten ${thing} in ${scale.name} werden gerade fotografiert.`}
               </p>
               {filtered ? (
@@ -200,7 +202,6 @@ export async function ScaleCatalog({ scaleSlug: scaleParam, categorySlug, search
                     <ProductCard
                       href={`/produkte/${item.slug}?massstab=${scaleSlug(scale.code)}` as Route}
                       name={item.name}
-                      summary={item.summary}
                       scales={item.scale_codes.map((code) => scaleNames.get(code) ?? code)}
                       priceFromCents={item.price_from_cents}
                       priceVaries={item.price_varies}

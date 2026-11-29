@@ -427,6 +427,13 @@ class Part:
     active: bool
     created_at: datetime
     updated_at: datetime
+    photo_asset_id: UUID | None = None
+    """The part on its own, rendered from its STL: the shop shows it in a kit's contents."""
+
+    def set_photo(self, asset_id: UUID | None, now: datetime) -> None:
+        """A new photo of the part, or none."""
+        self.photo_asset_id = asset_id
+        self.updated_at = now
 
     @classmethod
     def create(

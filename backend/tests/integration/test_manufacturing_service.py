@@ -317,6 +317,14 @@ class TestMaterialsAndParts:
         assert (use.product_scale.product_name, use.quantity) == ("Stellwerk Altenau", 1)
         assert record.entry.usage.boms == 1
 
+    async def test_a_part_photo_must_be_an_uploaded_image(self, part_service: PartService) -> None:
+        roof = await resin_part(part_service, "DACH")
+        with pytest.raises(InvalidFieldError) as caught:
+            await part_service.set_photo(roof, UUID(int=7))
+        assert (caught.value.field, caught.value.code) == ("asset_id", "unknown")
+        entry = await part_service.set_photo(roof, None)
+        assert entry.part.photo_asset_id is None
+
     async def test_a_parts_record_names_the_other_parts_on_its_plates(
         self,
         printer_service: PrinterService,

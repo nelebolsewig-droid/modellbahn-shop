@@ -6,7 +6,7 @@ so two people editing the same product cannot overwrite each other unnoticed.
 """
 
 from collections.abc import Awaitable, Callable, Collection
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Final
 from uuid import UUID
@@ -17,6 +17,7 @@ from modellbahn.modules.catalog.application.cursors import decode_cursor, encode
 from modellbahn.modules.catalog.application.ports import (
     Article,
     CatalogUnitOfWork,
+    KitLine,
     ProductCursor,
     ProductOrder,
     ProductQuery,
@@ -90,6 +91,10 @@ _UNIQUE_RULES: Final[dict[str, type[Exception]]] = {
     "uq_product_scales_product_id_scale_code": ScaleAlreadyAddedError,
     "uq_variants_product_scale_id_finish_code_color": VariantAlreadyExistsError,
 }
+
+
+DECALS_SLUG: Final = "decals"
+"""The root category of the decals (the shop lists them beside the models)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +183,8 @@ class StoreProduct:
     images: dict[UUID, ImageView]
     category_path: list[Category]
     references: References
+    kits: dict[str, list[KitLine]] = field(default_factory=dict)
+    """What one kit holds, per scale code: the bill of materials, part photos in ``images``."""
 
 
 class CatalogService:
@@ -192,6 +199,13 @@ class CatalogService:
     async def references(self) -> References:
         async with self._uow() as uow:
             return await _references(uow)
+
+    async def decal_category_ids(self) -> frozenset[UUID]:
+        """The decals' branch: decals are sold as they are, never as a kit or finished model."""
+        async with self._uow() as uow:
+            everything = await uow.categories.all()
+        root = next((c for c in everything if c.slug == DECALS_SLUG), None)
+        return frozenset() if root is None else _subtree(everything, root.id)
 
     async def production(self) -> ProductionSettings:
         """The shop's lead time for pieces made again (ADR 0029)."""
@@ -822,13 +836,23 @@ class CatalogService:
             product = await uow.products.get_by_slug(slug)
             if product is None or not product.is_active:
                 raise ProductNotFoundError
-            images = await uow.images.load([entry.asset_id for entry in product.media])
+            contents = await uow.kits.contents([scale.id for scale in product.scales])
+            kits = {
+                scale.scale_code: contents[scale.id]
+                for scale in product.scales
+                if scale.id in contents
+            }
+            photos = {line.photo_asset_id for lines in kits.values() for line in lines}
+            images = await uow.images.load(
+                [entry.asset_id for entry in product.media] + [p for p in photos if p is not None]
+            )
             everything = {c.id: c for c in await uow.categories.all()}
             return StoreProduct(
                 product=product,
                 images={asset_id: image for asset_id, image in images.items() if image.is_ready},
                 category_path=_path(everything, product.primary_category_id),
                 references=await _references(uow),
+                kits=kits,
             )
 
 

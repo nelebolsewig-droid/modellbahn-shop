@@ -3,7 +3,7 @@
 import { Indicator, Item, Root } from "@radix-ui/react-radio-group";
 import type { ComponentProps, ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
+import { caps, cn } from "@/lib/utils";
 
 type OptionGroupProps = Omit<ComponentProps<typeof Root>, "orientation"> & {
   /** Visible caption above the pills; also the group's accessible name. */
@@ -21,7 +21,7 @@ export function OptionGroup({ label, aside, className, children, ...props }: Opt
     <div className={className}>
       <div className="flex items-baseline justify-between gap-4">
         <p className="label-caps text-ink-tertiary" aria-hidden="true">
-          {label}
+          {caps(label)}
         </p>
         {aside ? <p className="text-hint text-ink-tertiary">{aside}</p> : null}
       </div>

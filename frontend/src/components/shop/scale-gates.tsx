@@ -3,11 +3,11 @@ import Link from "next/link";
 import { ScaleRule } from "@/components/ui/scale-rule";
 import { SpecLine } from "@/components/ui/spec-line";
 import type { NavigationScaleOut } from "@/lib/api/generated/model";
-import { formatMillimetres } from "@/lib/catalog/format";
+import { scaleSpec } from "@/lib/catalog/format";
 import { catalogPath, millimetresPerMetre, scaleLabel } from "@/lib/catalog/scales";
 
 function models(count: number): string {
-  return count === 1 ? "1 Modell" : `${count} Modelle`;
+  return count === 1 ? "1 Produkt" : `${count} Produkte`;
 }
 
 /**
@@ -35,17 +35,13 @@ export function ScaleGates({ scales }: { scales: readonly NavigationScaleOut[] }
                   <span className="text-display leading-none font-display font-extrabold tracking-[-0.03em]">{scale.name}</span>
                   <span className="mt-1 text-hint text-ink-tertiary">{models(scale.product_count)}</span>
                 </span>
-                <SpecLine
-                  values={[
-                    ...(scale.name === scale.ratio ? [] : [scale.ratio]),
-                    scale.track_gauge_mm === null ? "ohne Gleis" : `Gleis ${formatMillimetres(scale.track_gauge_mm)}`,
-                  ]}
-                  size="small"
-                  className="mt-4"
-                />
+                {/* Road scales have no track, so their tile names only the ratio, if anything. */}
+                {scaleSpec(scale).length > 1 ? (
+                  <SpecLine values={scaleSpec(scale).slice(1)} size="small" className="mt-4" />
+                ) : null}
                 <ScaleRule ratioDenominator={scale.ratio_denominator} longestMillimetres={longest} className="mt-auto pt-8" />
                 <span className="mt-4 text-small font-medium text-accent group-hover:underline group-hover:underline-offset-4">
-                  Zu den Modellen in {scale.name} →
+                  Zu den Produkten in {scale.name} →
                 </span>
               </Link>
             </li>
@@ -53,12 +49,12 @@ export function ScaleGates({ scales }: { scales: readonly NavigationScaleOut[] }
         </ul>
       ) : (
         <p className="rounded-lg bg-stage px-8 py-16 text-center text-ink-secondary">
-          Die ersten Modelle werden gerade fotografiert.
+          Die ersten Produkte werden gerade fotografiert.
         </p>
       )}
       {waiting.length > 0 ? (
         <p className="mt-8 text-small text-ink-tertiary">
-          Noch ohne Modelle: {waiting.map((scale) => scaleLabel(scale)).join(" · ")}
+          Noch ohne Produkte: {waiting.map((scale) => scaleLabel(scale)).join(" · ")}
         </p>
       ) : null}
     </div>

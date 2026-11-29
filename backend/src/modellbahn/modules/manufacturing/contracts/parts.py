@@ -33,6 +33,7 @@ from modellbahn.platform.uow import UnitOfWork
 __all__ = [
     "PART_REFERENCE",
     "PRINT_JOB_LINE_REFERENCE",
+    "KitContent",
     "KitPart",
     "PartInfo",
     "PrintJobInfo",
@@ -40,6 +41,7 @@ __all__ = [
     "Technology",
     "WorkshopState",
     "load_bill_of_materials",
+    "load_kit_contents",
     "load_kit_material_costs",
     "load_part_by_number",
     "load_parts",
@@ -80,6 +82,15 @@ class KitPart:
 
     part: PartInfo
     quantity: int
+
+
+@dataclass(frozen=True, slots=True)
+class KitContent:
+    """One line of a kit as the shop shows it: so many of a part, with its photo if any."""
+
+    name: str
+    quantity: int
+    photo_asset_id: UUID | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +161,32 @@ async def load_bill_of_materials(uow: UnitOfWork, product_scale_id: UUID) -> lis
         .order_by(bom_lines.c.position)
     )
     return [KitPart(part=_part_info(row), quantity=int(row.quantity)) for row in rows]
+
+
+async def load_kit_contents(
+    uow: UnitOfWork, product_scale_ids: Collection[UUID]
+) -> dict[UUID, list[KitContent]]:
+    """What comes in one kit, per product in a scale, in the list's order.
+
+    A product scale without a bill of materials is left out.
+    """
+    ids = list(set(product_scale_ids))
+    if not ids:
+        return {}
+    rows = await uow.session.execute(
+        select(
+            bom_lines.c.product_scale_id, bom_lines.c.quantity, parts.c.name, parts.c.photo_asset_id
+        )
+        .join(parts, parts.c.id == bom_lines.c.part_id)
+        .where(bom_lines.c.product_scale_id.in_(ids))
+        .order_by(bom_lines.c.product_scale_id, bom_lines.c.position)
+    )
+    contents: defaultdict[UUID, list[KitContent]] = defaultdict(list)
+    for row in rows:
+        contents[row.product_scale_id].append(
+            KitContent(name=row.name, quantity=int(row.quantity), photo_asset_id=row.photo_asset_id)
+        )
+    return dict(contents)
 
 
 async def load_kit_material_costs(
