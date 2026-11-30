@@ -42,8 +42,6 @@ export function startFilm(root: HTMLElement): () => void {
   const calls = all(".call");
   const items = [...one("partList").children];
   const gauge = [...one("gauge").children];
-  const numerals = all(".panel .no");
-  const rising = all(".rise");
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("film-still");
@@ -129,16 +127,6 @@ export function startFilm(root: HTMLElement): () => void {
     }
     one("count").textContent = `${loose} von ${layers.length} Baugruppen gelöst`;
 
-    // 3 · Programm: scrolling down moves the panels sideways.
-    const p3 = progress(one("seitwaerts"));
-    const track = one("track");
-    const overhang = Math.max(0, track.scrollWidth - window.innerWidth);
-    track.style.transform = `translateX(${-overhang * ease(p3)}px)`;
-    one("ghost").style.transform = `translateX(${lerp(10, -60, p3)}%)`;
-    for (const [index, numeral] of numerals.entries()) {
-      numeral.style.transform = `translateX(${lerp(60, -60, clamp(p3 * 1.2 - index * 0.08, 0, 1))}px)`;
-    }
-
     // 4 · Maßstab: the denominator runs from 45 to 160 and rests at each gauge.
     const p4 = progress(one("massstab"));
     const segment = clamp(p4 * 3, 0, 2.9999);
@@ -157,15 +145,6 @@ export function startFilm(root: HTMLElement): () => void {
       if (Math.abs(scale - denominator) < Math.abs((SCALES[nearest] ?? 45) - denominator)) nearest = index;
     }
     for (const [index, chip] of gauge.entries()) chip.classList.toggle("on", index === nearest);
-
-    // 5 · Schluss: two belts of type run against each other.
-    const closing = one("schluss").getBoundingClientRect();
-    const p5 = clamp((viewport - closing.top) / (viewport + closing.height), 0, 1);
-    one("beltA").style.transform = `translateX(${lerp(4, -38, p5)}%)`;
-    one("beltB").style.transform = `translateX(${lerp(-42, 0, p5)}%)`;
-    for (const element of rising) {
-      if (element.getBoundingClientRect().top < viewport * 0.88) element.classList.add("seen");
-    }
   }
 
   let queued = 0;

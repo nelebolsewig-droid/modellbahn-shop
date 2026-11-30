@@ -193,7 +193,7 @@
   /* The font files come from next/font (src/app/fonts.ts), which sets these variables. */
   --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  --font-display: var(--font-bricolage), var(--font-geist), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-archivo), var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   /* The wordmark "adp-Modelle": Times New Roman and Arial where the device has them, Tinos and Arimo (same metrics) elsewhere. */
   --font-wordmark-serif: "Times New Roman", var(--font-tinos), Times, serif;
   --font-wordmark-sans: Arial, var(--font-arimo), Helvetica, sans-serif;

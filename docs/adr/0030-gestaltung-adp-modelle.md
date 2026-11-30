@@ -42,7 +42,7 @@ Daraus abgeleitet, damit jede Schrift 4,5 : 1 erreicht:
 
 ### Schrift
 
-- Überschriften in **Bricolage Grotesque**, Gewicht 800, eng gesetzt (`font-display`;
+- Überschriften in **Archivo** (seit 29.11.2026, vorher Bricolage Grotesque), Gewicht 800, eng gesetzt (`font-display`;
   `display-xl`, `display`, `title`, `heading` und alle `h1`–`h3`).
 - Fließtext und Bedienelemente bleiben Geist, Maßzahlen Geist Mono.
 - Große Zahlen (Maßstab-Kacheln, Kennzahlen) stehen ebenfalls in der Display-Schrift.

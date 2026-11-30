@@ -1494,7 +1494,7 @@ Scroll-Film um ein realistisch gerendertes Modell.
    Haarlinien, Maßlinien und abgeschrägte Ecken statt weicher Schatten.
 4. **Eine Hauptaktion in Mandarin.** Der primäre Knopf ist Mandarin mit Espresso-Schrift,
    beim Überfahren Terrakotta mit weißer Schrift. Aktive Optionen sind Espresso.
-5. **Kräftige Überschriften.** Bricolage Grotesque in Gewicht 800, eng gesetzt; Fließtext in
+5. **Kräftige Überschriften.** Archivo in Gewicht 800, eng gesetzt; Fließtext in
    Geist, Maßzahlen in Geist Mono mit tabellarischen Ziffern.
 6. **Präzise auch bei Barrierefreiheit.** Jede Schrift erreicht mindestens 4,5 : 1 auf ihrem
    Grund. Haarlinien sind Zierde und nie der einzige Hinweis auf einen Zustand.
@@ -1534,7 +1534,7 @@ keine Hex-Werte.
 
 | Schriftstil | Größe / Zeile | Gewicht | Einsatz |
 | --- | --- | --- | --- |
-| `display-xl` | 80 / 84 px | 800, Bricolage Grotesque | einmal pro Seite |
+| `display-xl` | 80 / 84 px | 800, Archivo | einmal pro Seite |
 | `display` | 56 / 60 px | 800 | Seitentitel |
 | `title` | 40 / 46 px | 800 | Abschnittstitel |
 | `heading` | 28 / 34 px | 800 | Überschriften im Text |
@@ -1581,7 +1581,7 @@ Gruppe. Der Fokusring in `accent` erscheint nur bei Tastaturbedienung.
   Rahmen und Fokus 3 : 1). Wer eine Farbe so ändert, dass Text unlesbar wird, bricht den Build.
 - Das Stellwerk nutzt dieselben Tokens mit `data-density="werkstatt"`: Knöpfe, Pills und
   Felder eine Stufe kompakter.
-- Geist, Geist Mono, Bricolage Grotesque sowie Tinos und Arimo (Ersatz für die Wortmarke) werden
+- Geist, Geist Mono, Archivo sowie Tinos und Arimo (Ersatz für die Wortmarke) werden
   über `next/font` selbst gehostet; Besucher laden nichts von Google.
 - Tailwinds eigene Farbpalette ist abgeschaltet (`--color-*: initial`); eine Komponente kann
   keine Farbe außerhalb des Designsystems wählen.
