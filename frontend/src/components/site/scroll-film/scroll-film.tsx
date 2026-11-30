@@ -61,6 +61,8 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
               fetchPriority="high"
               alt="Eisenbahndrehkran EDK 6 mit mandarinfarbenem Führerhaus und dunklem Gitterausleger auf einem Stück Schottergleis; beim Scrollen zerlegt er sich in seine sieben Baugruppen"
             />
+            {/* Behind the assemblies: the axis shows only in the gaps between them. */}
+            <div className="axis" data-film="axis" aria-hidden="true" />
             {PARTS.map((part) => (
               <img
                 key={part.file}
@@ -73,10 +75,9 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
                 alt=""
               />
             ))}
-            <div className="axis" data-film="axis" aria-hidden="true" />
             {PARTS.map((part, index) => (
               <div key={part.file} className="tag" aria-hidden="true">
-                <b style={{ left: `${part.tag[0]}%`, top: `${part.tag[1]}%` }}>{index + 1}</b>
+                <b style={{ left: `${part.tag[0]}%`, top: `${part.tag[1]}%` }}>{PARTS.length - index}</b>
               </div>
             ))}
           </div>
@@ -90,7 +91,8 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
               Ein Kran.
             </h2>
             <ol data-film="partList">
-              {PARTS.map((part) => (
+              {/* From the top of the crane down: the order in which the assemblies come off. */}
+              {PARTS.toReversed().map((part) => (
                 <li key={part.file}>
                   <b>{part.name}</b>
                   <span>{part.size}</span>

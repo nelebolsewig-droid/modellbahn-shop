@@ -100,7 +100,8 @@ export function startFilm(root: HTMLElement): () => void {
         tag.style.transform = move;
         tag.style.opacity = String(span(t, 0.6, 1));
       }
-      items[index]?.classList.toggle("on", t > 0.5);
+      // The list runs from the top of the crane down, the layers from the bottom up.
+      items[order]?.classList.toggle("on", t > 0.5);
       // The track sinks away under the bogies.
       if (index === 0) base.style.transform = `translateY(${12 * t}%)`;
     }
