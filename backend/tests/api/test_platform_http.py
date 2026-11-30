@@ -317,6 +317,7 @@ EXPECTED_OPERATIONS = {
         "store-inventory",
     ),
     ("GET", "/api/v1/store/fairs"): ("listFairs", "store-site"),
+    ("GET", "/api/v1/store/projects"): ("listProjects", "store-site"),
     ("GET", "/api/v1/store/fairs/calendar.ics"): ("getFairCalendar", "store-site"),
     ("GET", "/api/v1/store/fairs/{fair_id}/calendar.ics"): ("getFairEvent", "store-site"),
     ("POST", "/api/v1/store/fair-news/subscriptions"): ("subscribeFairNews", "store-site"),
@@ -332,6 +333,10 @@ EXPECTED_OPERATIONS = {
     ("PUT", "/api/v1/admin/fairs/{fair_id}/image"): ("setFairImage", "admin-site"),
     ("GET", "/api/v1/admin/fair-news"): ("getFairNewsCounts", "admin-site"),
     ("GET", "/api/v1/admin/visits"): ("listVisits", "admin-site"),
+    ("GET", "/api/v1/admin/projects"): ("listAdminProjects", "admin-site"),
+    ("POST", "/api/v1/admin/projects"): ("createProject", "admin-site"),
+    ("PUT", "/api/v1/admin/projects/{project_id}"): ("updateProject", "admin-site"),
+    ("DELETE", "/api/v1/admin/projects/{project_id}"): ("deleteProject", "admin-site"),
     ("GET", "/api/v1/admin/marketplace/ebay"): ("getEbayStatus", "admin-marketplace"),
     ("POST", "/api/v1/admin/marketplace/ebay/connect"): ("connectEbay", "admin-marketplace"),
     ("POST", "/api/v1/admin/marketplace/ebay/disconnect"): (
