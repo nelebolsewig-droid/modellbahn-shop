@@ -10,6 +10,7 @@ from modellbahn.modules.site.domain.errors import (
     FairNotAnnounceableError,
     FairNotFoundError,
     InvalidFieldError,
+    ProjectNotFoundError,
     SubscriptionTokenInvalidError,
 )
 from modellbahn.platform.errors import (
@@ -39,6 +40,9 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     ),
     FairNotAnnounceableError: lambda error: ConflictError(
         f"The fair cannot be announced: {error.reason}.", code=f"fair_{error.reason}"
+    ),
+    ProjectNotFoundError: lambda _: NotFoundError(
+        "The project does not exist.", code="project_not_found"
     ),
     SubscriptionTokenInvalidError: lambda _: BadRequestError(
         "The link is unknown, used or expired.", code="fair_news_token_invalid"

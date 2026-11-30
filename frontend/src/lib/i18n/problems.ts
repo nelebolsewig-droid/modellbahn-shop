@@ -82,6 +82,8 @@ export const PROBLEM_MESSAGES: Messages = {
   no_bill_of_materials:
     "Für dieses Modell gibt es noch keine Stückliste. Lege sie im Katalog beim Modell an.",
 
+  // Projects (/projekte)
+  project_not_found: "Dieses Projekt gibt es nicht (mehr).",
   // Fairs and the fair news
   fair_not_found: "Diese Messe gibt es nicht (mehr).",
   fair_image_not_found:

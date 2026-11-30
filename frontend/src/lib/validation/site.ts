@@ -94,3 +94,33 @@ export const fairNewsSchema = z.object({
 });
 
 export type FairNewsValues = z.input<typeof fairNewsSchema>;
+
+export const projectSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Bitte gib den Namen des Modells ein.")
+    .refine((value) => codePoints(value) <= 120, { error: "Der Name darf höchstens 120 Zeichen lang sein." }),
+  scales: z.string().refine(
+    (value) => {
+      const scales = splitScales(value);
+      return scales.length <= 8 && scales.every((scale) => codePoints(scale) <= 10);
+    },
+    { error: "Höchstens 8 Maßstäbe, jeder höchstens 10 Zeichen." },
+  ),
+  stage: z.enum(["idee", "konstruktion", "probedruck", "bald"]),
+  note: bounded(400, "Die Beschreibung darf höchstens 400 Zeichen lang sein."),
+  timing: bounded(60, "Der Zeitraum darf höchstens 60 Zeichen lang sein."),
+});
+
+export type ProjectValues = z.input<typeof projectSchema>;
+
+export const EMPTY_PROJECT: ProjectValues = { name: "", scales: "", stage: "idee", note: "", timing: "" };
+
+/** "H0, TT" or "H0 · TT" as the list the API takes. */
+export function splitScales(value: string): string[] {
+  return value
+    .split(/[,;·/]/)
+    .map((scale) => scale.trim())
+    .filter(Boolean);
+}

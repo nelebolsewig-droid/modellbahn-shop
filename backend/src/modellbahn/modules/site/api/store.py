@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from modellbahn.modules.site.api.deps import (
     FairServiceDep,
     ImprintDep,
+    ProjectServiceDep,
     PublicBaseUrlDep,
     SubscriptionServiceDep,
     VisitServiceDep,
@@ -17,6 +18,8 @@ from modellbahn.modules.site.api.schemas import (
     FairCalendarOut,
     FairOut,
     ImprintOut,
+    ProjectListOut,
+    ProjectOut,
     SubscriptionIn,
     TokenIn,
 )
@@ -29,6 +32,17 @@ FAIRS_CACHE_CONTROL: Final = "public, max-age=60"
 IMPRINT_CACHE_CONTROL: Final = "public, max-age=300"
 CALENDAR_MEDIA_TYPE: Final = "text/calendar; charset=utf-8"
 _CALENDAR_CONTENT: Final = {"text/calendar": {"schema": {"type": "string"}}}
+
+
+@router.get(
+    "/projects",
+    operation_id="listProjects",
+    summary="What the workshop is building next, the most advanced first",
+    responses=problems(unsafe=False, validated=False),
+)
+async def list_projects(response: Response, service: ProjectServiceDep) -> ProjectListOut:
+    response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
+    return ProjectListOut(items=[ProjectOut.from_project(p) for p in await service.all()])
 
 
 @router.get(

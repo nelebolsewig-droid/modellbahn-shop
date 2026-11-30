@@ -22,6 +22,7 @@ describe("Stellwerk sections", () => {
         "Lager",
         "Fertigung",
         "Messen",
+        "Projekte",
         "Newsletter",
         "eBay",
         "Einstellungen",
@@ -33,6 +34,7 @@ describe("Stellwerk sections", () => {
         "Verkäufe",
         "Fertigung",
         "Messen",
+        "Projekte",
         "Newsletter",
         "eBay",
         "Einstellungen",
@@ -56,6 +58,7 @@ describe("Stellwerk sections", () => {
     ["/admin/einstellungen/ebay", "settings"],
     ["/admin/ebay", "ebay"],
     ["/admin/messen", "fairs"],
+    ["/admin/projekte", "projects"],
     ["/admin/newsletter", "newsletter"],
     ["/admin/anmelden", null],
   ] as const)("files %s under %s", (pathname, key) => {
