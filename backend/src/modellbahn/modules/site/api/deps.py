@@ -6,6 +6,7 @@ from fastapi import Depends, Request
 
 from modellbahn.modules.identity.contracts.auth import StaffMember, StaffRole, require_staff
 from modellbahn.modules.site.application.fairs import FairService
+from modellbahn.modules.site.application.projects import ProjectService
 from modellbahn.modules.site.application.subscriptions import SubscriptionService
 from modellbahn.modules.site.application.visits import VisitService
 from modellbahn.platform.config import Settings
@@ -29,6 +30,10 @@ def get_visit_service(request: Request) -> VisitService:
     return app_state(request, "visit_service", VisitService)
 
 
+def get_project_service(request: Request) -> ProjectService:
+    return app_state(request, "project_service", ProjectService)
+
+
 def get_imprint(request: Request) -> Imprint:
     return app_state(request, "imprint", Imprint)
 
@@ -45,6 +50,7 @@ limit_fair_news = rate_limit(FAIR_NEWS_RATE_LIMITER)
 FairServiceDep = Annotated[FairService, Depends(get_fair_service)]
 SubscriptionServiceDep = Annotated[SubscriptionService, Depends(get_subscription_service)]
 VisitServiceDep = Annotated[VisitService, Depends(get_visit_service)]
+ProjectServiceDep = Annotated[ProjectService, Depends(get_project_service)]
 ImprintDep = Annotated[Imprint, Depends(get_imprint)]
 PublicBaseUrlDep = Annotated[str, Depends(get_public_base_url)]
 
@@ -52,3 +58,5 @@ PublicBaseUrlDep = Annotated[str, Depends(get_public_base_url)]
 FairEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
 # The visitor counts are the office's business, like the fairs.
 VisitViewer = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
+# The projects are shop content like the fairs.
+ProjectEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]

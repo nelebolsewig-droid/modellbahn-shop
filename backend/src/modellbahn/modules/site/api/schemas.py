@@ -23,6 +23,16 @@ from modellbahn.modules.site.domain.model import (
     Fair,
     FairDetails,
 )
+from modellbahn.modules.site.domain.projects import (
+    PROJECT_NAME_MAX_LENGTH,
+    PROJECT_NOTE_MAX_LENGTH,
+    PROJECT_TIMING_MAX_LENGTH,
+    SCALE_MAX_LENGTH,
+    SCALES_MAX,
+    Project,
+    ProjectDetails,
+    ProjectStage,
+)
 from modellbahn.platform.imprint import Imprint
 
 
@@ -261,3 +271,55 @@ class ImprintOut(BaseModel):
             complete=imprint.is_complete,
             site_url=site_url,
         )
+
+
+# --- Projects -------------------------------------------------------------------------
+
+
+class ProjectIn(_Request):
+    name: str = Field(max_length=PROJECT_NAME_MAX_LENGTH)
+    scales: list[str] = Field(
+        default_factory=list,
+        max_length=SCALES_MAX,
+        description=f"Planned scales, e.g. H0, TT (each at most {SCALE_MAX_LENGTH} characters).",
+    )
+    stage: ProjectStage
+    note: str = Field(default="", max_length=PROJECT_NOTE_MAX_LENGTH)
+    timing: str = Field(
+        default="", max_length=PROJECT_TIMING_MAX_LENGTH, description="E.g. Frühjahr 2027."
+    )
+
+    def details(self) -> ProjectDetails:
+        return ProjectDetails(
+            name=self.name,
+            scales=self.scales,
+            stage=self.stage,
+            note=self.note,
+            timing=self.timing,
+        )
+
+
+class ProjectOut(BaseModel):
+    id: UUID
+    name: str
+    scales: list[str]
+    stage: ProjectStage
+    note: str
+    timing: str
+
+    @classmethod
+    def from_project(cls, project: Project) -> Self:
+        return cls(
+            id=project.id,
+            name=project.name,
+            scales=project.scales,
+            stage=project.stage,
+            note=project.note,
+            timing=project.timing,
+        )
+
+
+class ProjectListOut(BaseModel):
+    """The projects, the most advanced first."""
+
+    items: list[ProjectOut]

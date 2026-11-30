@@ -8,6 +8,7 @@ from uuid import UUID
 
 from modellbahn.modules.media.contracts.images import ImageView
 from modellbahn.modules.site.domain.model import Fair, Mailing, Subscription, VisitDay
+from modellbahn.modules.site.domain.projects import Project
 from modellbahn.platform.events import DomainEvent
 
 
@@ -59,6 +60,16 @@ class VisitRepository(Protocol):
     async def between(self, first: date, last: date) -> Sequence[VisitDay]: ...
 
 
+class ProjectRepository(Protocol):
+    async def all(self) -> Sequence[Project]: ...
+    async def get(self, project_id: UUID) -> Project | None: ...
+    async def insert(self, project: Project) -> None: ...
+    async def replace(self, project: Project) -> None: ...
+    async def delete(self, project_id: UUID) -> bool:
+        """Remove the project; False if there was none."""
+        ...
+
+
 class Images(Protocol):
     """The images of the media module, for the photos of the fairs."""
 
@@ -76,6 +87,9 @@ class SiteUnitOfWork(Protocol):
 
     @property
     def visits(self) -> VisitRepository: ...
+
+    @property
+    def projects(self) -> ProjectRepository: ...
 
     @property
     def images(self) -> Images: ...

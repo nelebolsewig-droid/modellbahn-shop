@@ -6,6 +6,7 @@ Repositories only read and stage changes; committing is the unit of work's job.
 from collections.abc import Collection, Sequence
 from datetime import date, datetime
 from functools import partial
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, exists, func, select, update
@@ -20,10 +21,12 @@ from modellbahn.modules.site.domain.model import (
     SubscriptionStatus,
     VisitDay,
 )
+from modellbahn.modules.site.domain.projects import Project, ProjectStage
 from modellbahn.modules.site.infrastructure.mapping import start_mappers
 from modellbahn.modules.site.infrastructure.tables import (
     fairs,
     mailings,
+    projects,
     subscriptions,
     visit_days,
     visit_marks,
@@ -194,6 +197,60 @@ class SqlVisitRepository:
         ]
 
 
+def _project(row: Any) -> Project:
+    return Project(
+        id=row.id,
+        name=row.name,
+        scales=list(row.scales),
+        stage=ProjectStage(row.stage),
+        note=row.note,
+        timing=row.timing,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+def _project_values(project: Project) -> dict[str, Any]:
+    return {
+        "name": project.name,
+        "scales": project.scales,
+        "stage": project.stage.value,
+        "note": project.note,
+        "timing": project.timing,
+        "updated_at": project.updated_at,
+    }
+
+
+class SqlProjectRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def all(self) -> Sequence[Project]:
+        rows = await self._session.execute(select(projects))
+        return [_project(row) for row in rows]
+
+    async def get(self, project_id: UUID) -> Project | None:
+        rows = await self._session.execute(select(projects).where(projects.c.id == project_id))
+        row = rows.first()
+        return None if row is None else _project(row)
+
+    async def insert(self, project: Project) -> None:
+        await self._session.execute(
+            insert(projects).values(
+                id=project.id, created_at=project.created_at, **_project_values(project)
+            )
+        )
+
+    async def replace(self, project: Project) -> None:
+        await self._session.execute(
+            update(projects).where(projects.c.id == project.id).values(**_project_values(project))
+        )
+
+    async def delete(self, project_id: UUID) -> bool:
+        result = await self._session.execute(delete(projects).where(projects.c.id == project_id))
+        return bool(result.rowcount)  # type: ignore[attr-defined]
+
+
 class SqlImages:
     """The media module's image facade, inside this unit of work's transaction."""
 
@@ -211,6 +268,7 @@ class SqlSiteUnitOfWork(UnitOfWork):
     fairs: SqlFairRepository
     subscriptions: SqlSubscriptionRepository
     visits: SqlVisitRepository
+    projects: SqlProjectRepository
     images: SqlImages
 
     def __init__(
@@ -224,6 +282,7 @@ class SqlSiteUnitOfWork(UnitOfWork):
         self.fairs = SqlFairRepository(session)
         self.subscriptions = SqlSubscriptionRepository(session)
         self.visits = SqlVisitRepository(session)
+        self.projects = SqlProjectRepository(session)
         self.images = SqlImages(self, self._public_base_url)
 
 

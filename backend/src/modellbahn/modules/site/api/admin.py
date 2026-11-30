@@ -8,6 +8,8 @@ from fastapi import APIRouter, Query, Response, status
 from modellbahn.modules.site.api.deps import (
     FairEditor,
     FairServiceDep,
+    ProjectEditor,
+    ProjectServiceDep,
     SubscriptionServiceDep,
     VisitServiceDep,
     VisitViewer,
@@ -19,6 +21,9 @@ from modellbahn.modules.site.api.schemas import (
     AnnouncementOut,
     FairImageIn,
     FairIn,
+    ProjectIn,
+    ProjectListOut,
+    ProjectOut,
     SubscriptionCountsOut,
     VisitDayOut,
     VisitsOut,
@@ -140,3 +145,52 @@ async def list_visits(
     return VisitsOut(
         days=[VisitDayOut(day=r.day, visitors=r.visitors, page_views=r.page_views) for r in rows]
     )
+
+
+@router.get(
+    "/projects",
+    operation_id="listAdminProjects",
+    summary="The projects on /projekte, the most advanced first",
+    responses=problems(STAFF_ACCESS, unsafe=False, validated=False),
+)
+async def list_projects(_: ProjectEditor, service: ProjectServiceDep) -> ProjectListOut:
+    return ProjectListOut(items=[ProjectOut.from_project(p) for p in await service.all()])
+
+
+@router.post(
+    "/projects",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="createProject",
+    summary="Add a project",
+    responses=problems(STAFF_ACCESS),
+)
+async def create_project(
+    body: ProjectIn, _: ProjectEditor, service: ProjectServiceDep
+) -> ProjectOut:
+    return ProjectOut.from_project(await service.create(body.details()))
+
+
+@router.put(
+    "/projects/{project_id}",
+    operation_id="updateProject",
+    summary="Change a project (all of its details)",
+    responses=problems({**STAFF_ACCESS, 404: ["project_not_found"]}),
+)
+async def update_project(
+    project_id: UUID, body: ProjectIn, _: ProjectEditor, service: ProjectServiceDep
+) -> ProjectOut:
+    return ProjectOut.from_project(await service.change(project_id, body.details()))
+
+
+@router.delete(
+    "/projects/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="deleteProject",
+    summary="Remove a project",
+    responses=problems({**STAFF_ACCESS, 404: ["project_not_found"]}),
+)
+async def delete_project(
+    project_id: UUID, _: ProjectEditor, service: ProjectServiceDep
+) -> Response:
+    await service.delete(project_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

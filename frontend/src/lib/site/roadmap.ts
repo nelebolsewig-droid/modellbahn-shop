@@ -1,9 +1,11 @@
 /*
- * "Was ist in Planung": models the workshop is working on, as the shop shows them on
- * /projekte. Edited here; a new entry goes live with the next deploy.
+ * "Projekte": models the workshop is working on, as the shop shows them on /projekte.
+ * The staff keep them in the Stellwerk (/admin/projekte); the stations are fixed here.
  */
 
-export type RoadmapStage = "idee" | "konstruktion" | "probedruck" | "bald";
+import type { ProjectStage } from "@/lib/api/generated/model";
+
+export type RoadmapStage = ProjectStage;
 
 export const ROADMAP_STAGES: readonly {
   code: RoadmapStage;
@@ -26,25 +28,4 @@ export const ROADMAP_STAGES: readonly {
     text: "Erste Teile aus dem Drucker, Feinschliff",
   },
   { code: "bald", label: "Bald im Shop", text: "Fotos und Preise folgen" },
-];
-
-export type RoadmapEntry = {
-  name: string;
-  /** Scales it is planned in, e.g. ["H0", "TT"]. */
-  scales: readonly string[];
-  stage: RoadmapStage;
-  /** One sentence about the model. */
-  note?: string;
-  /** Rough timing, e.g. "Frühjahr 2027". */
-  when?: string;
-};
-
-/** Planned models, most advanced first. Empty: the page invites suggestions instead. */
-export const ROADMAP: readonly RoadmapEntry[] = [
-  {
-    name: "Eisenbahndrehkran EDK 6",
-    scales: ["H0"],
-    stage: "probedruck",
-    note: "Der Kran aus unserer Explosionszeichnung: Ausleger, Seilklappe und Drehgestelle mit echten Radsätzen.",
-  },
 ];

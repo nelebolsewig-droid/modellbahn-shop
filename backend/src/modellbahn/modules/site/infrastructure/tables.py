@@ -20,7 +20,7 @@ from sqlalchemy import (
     Uuid,
     text,
 )
-from sqlalchemy.dialects.postgresql import CITEXT
+from sqlalchemy.dialects.postgresql import ARRAY, CITEXT
 
 from modellbahn.modules.media.contracts.images import IMAGE_REFERENCE
 from modellbahn.modules.site.domain.model import SubscriptionStatus
@@ -115,5 +115,22 @@ visit_marks = Table(
     Column("day", Date, nullable=False),
     Column("mark", Text, nullable=False),
     PrimaryKeyConstraint("day", "mark"),
+    schema=SCHEMA,
+)
+
+# The projects on /projekte (migration 0041); the domain keeps them as plain rows.
+projects = Table(
+    "projects",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("name", Text, nullable=False),
+    Column("scales", ARRAY(Text), nullable=False),
+    Column("stage", Text, nullable=False),
+    Column("note", Text, nullable=False),
+    Column("timing", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("name <> ''", name="name"),
+    CheckConstraint("stage IN ('idee', 'konstruktion', 'probedruck', 'bald')", name="stage"),
     schema=SCHEMA,
 )

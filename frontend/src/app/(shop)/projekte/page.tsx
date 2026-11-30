@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/site/page-heading";
 import { Button } from "@/components/ui/button";
-import { ROADMAP, ROADMAP_STAGES } from "@/lib/site/roadmap";
+import { loadProjects } from "@/lib/site/projects";
+import { ROADMAP_STAGES } from "@/lib/site/roadmap";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
   description: "Diese Modelle entstehen gerade in der Werkstatt: von der Idee über den Probedruck bis in den Shop.",
 };
 
-export default function RoadmapPage() {
+export default async function RoadmapPage() {
   const order = ROADMAP_STAGES.map((stage) => stage.code);
-  const entries = [...ROADMAP].sort((a, b) => order.indexOf(b.stage) - order.indexOf(a.stage));
+  const entries = await loadProjects();
   return (
     <>
       <div className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-8 lg:pt-20 lg:pb-16">
@@ -58,14 +59,16 @@ export default function RoadmapPage() {
                 const reached = order.indexOf(entry.stage);
                 return (
                   <li
-                    key={entry.name}
+                    key={entry.id}
                     className="scroll-rise border border-line-strong bg-surface p-6 shadow-[6px_6px_0_var(--accent-subtle)] sm:p-8"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <h3 className="text-[1.35rem] leading-7">{entry.name}</h3>
-                      {entry.when ? <span className="text-small text-ink-tertiary">{entry.when}</span> : null}
+                      {entry.timing ? <span className="text-small text-ink-tertiary">{entry.timing}</span> : null}
                     </div>
-                    <p className="mt-2 text-small text-ink-secondary">{entry.scales.join(" · ")}</p>
+                    {entry.scales.length > 0 ? (
+                      <p className="mt-2 text-small text-ink-secondary">{entry.scales.join(" · ")}</p>
+                    ) : null}
                     {entry.note ? <p className="mt-3 text-ink-secondary">{entry.note}</p> : null}
                     <ol aria-label="Stand" className="mt-6 grid list-none grid-cols-4 gap-1 p-0">
                       {ROADMAP_STAGES.map((stage, index) => (

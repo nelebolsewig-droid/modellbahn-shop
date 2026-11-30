@@ -33,3 +33,7 @@ class FairNotAnnounceableError(SiteError):
 
 class SubscriptionTokenInvalidError(SiteError):
     """The confirmation link is unknown, already used or expired."""
+
+
+class ProjectNotFoundError(SiteError):
+    """No such project."""
