@@ -8,13 +8,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const span = (p: number, from: number, to: number) => clamp((p - from) / (to - from), 0, 1);
-const decimal = (value: number, digits: number) => value.toFixed(digits).replace(".", ",");
 
-/** Denominators of the gauges the crane shrinks through: 0, H0, TT, N. */
-const SCALES = [45, 87, 120, 160] as const;
-/** Height of the EDK 6 with its jib in H0 (1:87), in millimetres. */
-const HEIGHT_H0_MM = 188.4;
-const RULER_TOP_MM = (HEIGHT_H0_MM * 87) / 45;
 const PHONE_WIDTH = 820;
 
 /** How far a pinned chapter has been scrolled through, 0 to 1. */
@@ -26,7 +20,7 @@ function progress(element: HTMLElement): number {
 
 /**
  * Starts the film inside `root` and returns a function that stops it. With reduced
- * motion nothing is animated: the chapters are laid out as still, complete pages.
+ * motion nothing is animated: the stage is laid out as a still, complete page.
  */
 export function startFilm(root: HTMLElement): () => void {
   const one = (name: string) => {
@@ -39,37 +33,16 @@ export function startFilm(root: HTMLElement): () => void {
   const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 
   const layers = all(".layer");
-  const calls = all(".call");
+  const tags = all(".tag");
   const items = [...one("partList").children];
-  const gauge = [...one("gauge").children];
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("film-still");
     for (const item of items) item.classList.add("on");
-    gauge[1]?.classList.add("on");
-    one("ratio").textContent = "1:87";
-    one("mm").textContent = `${decimal(HEIGHT_H0_MM, 1)} mm`;
     return () => root.classList.remove("film-still");
   }
 
   root.classList.add("film-js");
-  let pxPerMm = 1;
-
-  /** The ruler: the crane in gauge 0 fills 92 % of the bench height. */
-  function drawRuler() {
-    const ruler = one("ruler");
-    pxPerMm = (one("bench").clientHeight * 0.92) / RULER_TOP_MM;
-    ruler.style.setProperty("--tick", `${pxPerMm * 10}px`);
-    ruler.replaceChildren(
-      ...Array.from({ length: 8 }, (_, index) => {
-        const label = document.createElement("span");
-        label.textContent = String(index * 50);
-        label.style.bottom = `${index * 50 * pxPerMm}px`;
-        return label;
-      }),
-    );
-  }
-
   function frame() {
     const viewport = window.innerHeight;
     const total = document.documentElement.scrollHeight - viewport;
@@ -79,72 +52,61 @@ export function startFilm(root: HTMLElement): () => void {
     bar.style.opacity = inFilm ? "1" : "0";
     bar.style.transform = `scaleX(${total > 0 ? clamp(window.scrollY / total, 0, 1) : 0})`;
 
-    // 1 · Auftakt: the word spreads and sinks, the crane grows, then the dimension lines draw.
-    const p1 = progress(one("auftakt"));
-    const grow = ease(span(p1, 0, 0.62));
+    // The crane stands whole beside the headline; from the first scroll on the headline
+    // makes way for the list of parts and one assembly after the other leaves the crane.
+    const p = progress(one("zerlegen"));
+    const phone = window.innerWidth < PHONE_WIDTH;
     const word = one("word");
-    word.style.transform = `translateY(${lerp(-62, -20, grow)}%) scale(${lerp(1, 1.9, grow)})`;
-    word.style.letterSpacing = `${lerp(-0.07, 0.22, grow)}em`;
-    word.style.opacity = String(1 - span(p1, 0.34, 0.6));
-    const grown = window.innerWidth < PHONE_WIDTH ? 0.98 : 1.34;
-    one("heroCrane").style.transform = `translateY(${lerp(2, -3, grow)}vh) scale(${lerp(0.8, grown, grow)})`;
-    for (const [index, call] of calls.entries()) {
-      const t = span(p1, 0.56 + index * 0.1, 0.7 + index * 0.1);
-      const hidden = 100 - t * 104;
-      call.style.opacity = String(t);
-      call.style.clipPath = call.classList.contains("to-r")
-        ? `inset(-60px ${hidden}% -10px -10px)`
-        : `inset(-60px -10px -10px ${hidden}%)`;
-    }
+    const spread = ease(span(p, 0, 0.3));
+    word.style.transform = `translateY(${lerp(-62, -40, spread)}%) scale(${lerp(1, 1.5, spread)})`;
+    word.style.opacity = String(1 - span(p, 0.04, 0.22));
+
     const copy = one("heroCopy");
-    const copyGone = span(p1, 0.08, 0.3);
-    copy.style.transform = `translateY(${lerp(0, -70, span(p1, 0, 0.35))}px)`;
+    const copyGone = span(p, 0.02, 0.12);
+    copy.style.transform = `translateY(${lerp(0, -50, copyGone)}px)`;
     copy.style.opacity = String(1 - copyGone);
     // A faded-out button must not be clickable or reachable by keyboard.
     copy.toggleAttribute("inert", copyGone >= 1);
-    one("hint").style.opacity = String(1 - span(p1, 0, 0.08));
+    one("hint").style.opacity = String(1 - span(p, 0, 0.05));
 
-    // 2 · Zerlegen: one assembly after the other leaves the crane.
-    const p2 = progress(one("zerlegen"));
-    const swap = span(p2, 0.02, 0.08);
+    // The list of parts comes in where the headline stood; beside it the crane moves over.
+    const parts = one("parts");
+    const listed = ease(span(p, 0.08, 0.22));
+    parts.style.opacity = String(listed);
+    parts.style.transform = `translateY(${lerp(40, 0, listed)}px)`;
+    const kit = one("kit");
+    const aside = phone ? 0 : (parts.offsetWidth + parts.offsetLeft - kit.offsetLeft - kit.offsetWidth) / 2;
+    const shrink = lerp(1, 0.86, span(p, 0.15, 0.9));
+    kit.style.transform = `translateX(${aside * (1 - listed)}px) scale(${shrink})`;
+
+    const swap = span(p, 0.03, 0.08);
     one("whole").style.opacity = String(1 - swap);
     const base = one("base");
     base.style.opacity = String(swap);
     const glow = one("glow");
-    glow.style.opacity = String(span(p2, 0.05, 0.5));
-    glow.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 1.15, span(p2, 0.05, 0.9))})`;
-    one("kit").style.transform = `scale(${lerp(1, 0.9, span(p2, 0.1, 0.9))})`;
+    glow.style.opacity = String(span(p, 0.08, 0.5));
+    glow.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 1.15, span(p, 0.08, 0.9))})`;
     let loose = 0;
     for (const [index, layer] of layers.entries()) {
       const order = layers.length - 1 - index; // the top assemblies leave first
-      const t = ease(span(p2, 0.1 + order * 0.105, 0.3 + order * 0.105));
+      const t = ease(span(p, 0.1 + order * 0.11, 0.3 + order * 0.11));
       if (t > 0.5) loose += 1;
-      const { x = "0", y = "0", r = "0" } = layer.dataset;
+      const { x = "0", y = "0" } = layer.dataset;
+      const move = `translate(${Number(x) * t}%, ${Number(y) * t}%)`;
       layer.style.opacity = String(swap);
-      layer.style.transform = `translate(${Number(x) * t}%, ${Number(y) * t}%) rotate(${Number(r) * t}deg)`;
-      items[index]?.classList.toggle("on", t > 0.5);
-      if (index === 0) base.style.transform = `translateY(${28 * t}%)`;
+      layer.style.transform = move;
+      const tag = tags[index];
+      if (tag) {
+        tag.style.transform = move;
+        tag.style.opacity = String(span(t, 0.6, 1));
+      }
+      // The list runs from the top of the crane down, the layers from the bottom up.
+      items[order]?.classList.toggle("on", t > 0.5);
+      // The track sinks away under the bogies.
+      if (index === 0) base.style.transform = `translateY(${12 * t}%)`;
     }
+    one("axis").style.transform = `scaleY(${span(p, 0.12, 0.9)})`;
     one("count").textContent = `${loose} von ${layers.length} Baugruppen gelöst`;
-
-    // 4 · Maßstab: the denominator runs from 45 to 160 and rests at each gauge.
-    const p4 = progress(one("massstab"));
-    const segment = clamp(p4 * 3, 0, 2.9999);
-    const step = Math.floor(segment);
-    const denominator =
-      p4 >= 1 ? 160 : lerp(SCALES[step] ?? 45, SCALES[step + 1] ?? 160, ease(span(segment - step, 0.25, 0.9)));
-    const mm = (HEIGHT_H0_MM * 87) / denominator;
-    const benchHeight = one("bench").clientHeight;
-    one("ratio").textContent = `1:${Math.round(denominator)}`;
-    one("mm").textContent = `${decimal(mm, 1)} mm`;
-    one("markLabel").textContent = `${Math.round(mm)} mm`;
-    one("benchCrane").style.transform = `scale(${(mm * pxPerMm) / benchHeight})`;
-    one("mark").style.transform = `translateY(${benchHeight - mm * pxPerMm}px)`;
-    let nearest = 0;
-    for (const [index, scale] of SCALES.entries()) {
-      if (Math.abs(scale - denominator) < Math.abs((SCALES[nearest] ?? 45) - denominator)) nearest = index;
-    }
-    for (const [index, chip] of gauge.entries()) chip.classList.toggle("on", index === nearest);
   }
 
   let queued = 0;
@@ -155,20 +117,14 @@ export function startFilm(root: HTMLElement): () => void {
       frame();
     });
   };
-  const remeasure = () => {
-    drawRuler();
-    request();
-  };
-
-  drawRuler();
   frame();
   window.addEventListener("scroll", request, { passive: true });
-  window.addEventListener("resize", remeasure);
-  window.addEventListener("load", remeasure);
+  window.addEventListener("resize", request);
+  window.addEventListener("load", request);
   return () => {
     window.removeEventListener("scroll", request);
-    window.removeEventListener("resize", remeasure);
-    window.removeEventListener("load", remeasure);
+    window.removeEventListener("resize", request);
+    window.removeEventListener("load", request);
     if (queued) cancelAnimationFrame(queued);
     root.classList.remove("film-js");
   };

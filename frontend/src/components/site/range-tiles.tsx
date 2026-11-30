@@ -102,13 +102,12 @@ export function RangeTiles({ navigation }: { navigation: NavigationOut | null })
         {navigation ? (
           <p className="mt-8 flex flex-wrap items-center gap-2 text-small">
             <span className="mr-2 text-ink-tertiary">Direkt zum Maßstab:</span>
-            {navigation.scales
-              .filter((scale) => scale.product_count > 0)
-              .map((scale) => (
-                <Link key={scale.code} href={catalogPath({ scale: scale.code })} className="scale-chip">
-                  {scale.name} <span>{scale.ratio}</span>
-                </Link>
-              ))}
+            {/* Every scale the workshop builds in, also one whose products are still to come. */}
+            {navigation.scales.map((scale) => (
+              <Link key={scale.code} href={catalogPath({ scale: scale.code })} className="scale-chip">
+                {scale.name} <span>{scale.ratio}</span>
+              </Link>
+            ))}
           </p>
         ) : null}
       </div>

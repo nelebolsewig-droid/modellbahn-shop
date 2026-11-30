@@ -8,27 +8,27 @@ import "./scroll-film.css";
 
 const IMAGES = "/startseite/edk6";
 
-/** The assemblies of the EDK 6 from bottom to top, with their size in H0 and where each flies to (% of the picture, degrees). */
+/**
+ * The assemblies of the EDK 6 from bottom to top, with their size in H0. `x`/`y` is where
+ * each one moves to in the exploded view (% of the picture): the stack lifts straight up
+ * along the crane's axis, the jib slides out along the track. `tag` is where its number
+ * sits in the picture (%).
+ */
 const PARTS = [
-  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: -7, y: 20, r: -4 },
-  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 9, y: 24, r: 5 },
-  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: 10, r: 0 },
-  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 2, y: -2, r: 0 },
-  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: -9, y: -17, r: -3 },
-  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 15, y: -13, r: 4 },
-  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: -17, y: -33, r: -10 },
-] as const;
-
-const CALLOUTS = [
-  { side: "to-r", title: "Knickausleger", text: "141,5 mm lang", style: { left: "44%", width: "36%", top: "14%" } },
-  { side: "to-r", title: "Führerhaus", text: "53,0 × 41,0 mm", style: { left: "3%", width: "25%", top: "66%" } },
-  { side: "to-l", title: "Unterwagen", text: "96,9 mm · H0 1:87", style: { left: "51%", width: "34%", top: "80%" } },
+  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: 5, tag: [14, 72] },
+  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: 5, tag: [50, 75] },
+  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -4, tag: [54, 70] },
+  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -14, tag: [45, 68] },
+  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -27, tag: [18, 60] },
+  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -8, tag: [55, 44] },
+  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -38, tag: [40, 54] },
 ] as const;
 
 /**
- * The start page as a scroll film (ADR 0030): the EDK 6 grows, takes itself apart into
- * its seven assemblies and the crane shrinks from gauge 0 to N beside a ruler. The
- * chapters are short on purpose: the start page should not scroll for ever. `actions` are the calls to action under the headline.
+ * The start of the start page as a scroll film (ADR 0030), one pinned stage: the EDK 6
+ * stands whole beside the headline and, from the first scroll on, takes itself apart
+ * into its seven assemblies while the list of parts takes the headline's place.
+ * `actions` are the calls to action under the headline.
  *
  * The pictures are renderings of the workshop's own print files. They are decorative
  * plain <img>: the layers must stay pixel-identical to lie exactly on top of each other.
@@ -43,28 +43,62 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
     <div ref={root} className="film">
       <div className="progress" data-film="progress" aria-hidden="true" />
 
-      <section className="pin f-auftakt" data-film="auftakt">
+      <section className="pin f-zerlegen" data-film="zerlegen" aria-labelledby="film-zerlegen">
         <div className="stage">
           <div className="word" data-film="word" aria-hidden="true">
             EDK 6
           </div>
           <div className="frame-marks" aria-hidden="true" />
-          <div className="hero-crane" data-film="heroCrane">
+          <div className="kit" data-film="kit">
+            <div className="glow" data-film="glow" aria-hidden="true" />
+            <img className="base" data-film="base" src={`${IMAGES}/gleis.webp`} width={1000} height={1000} alt="" />
             <img
+              className="whole"
+              data-film="whole"
               src={`${IMAGES}/szene.webp`}
               width={1000}
               height={1000}
               fetchPriority="high"
-              alt="Eisenbahndrehkran EDK 6 mit mandarinfarbenem Führerhaus und dunklem Gitterausleger auf einem Stück Schottergleis"
+              alt="Eisenbahndrehkran EDK 6 mit mandarinfarbenem Führerhaus und dunklem Gitterausleger auf einem Stück Schottergleis; beim Scrollen zerlegt er sich in seine sieben Baugruppen"
             />
-            {CALLOUTS.map((callout) => (
-              <div key={callout.title} className={`call ${callout.side}`} style={callout.style} aria-hidden="true">
-                <span>
-                  <b>{callout.title}</b>
-                  {callout.text}
-                </span>
+            {/* Behind the assemblies: the axis shows only in the gaps between them. */}
+            <div className="axis" data-film="axis" aria-hidden="true" />
+            {PARTS.map((part) => (
+              <img
+                key={part.file}
+                className="layer"
+                data-x={part.x}
+                data-y={part.y}
+                src={`${IMAGES}/${part.file}.webp`}
+                width={1000}
+                height={1000}
+                alt=""
+              />
+            ))}
+            {PARTS.map((part, index) => (
+              <div key={part.file} className="tag" aria-hidden="true">
+                <b style={{ left: `${part.tag[0]}%`, top: `${part.tag[1]}%` }}>{PARTS.length - index}</b>
               </div>
             ))}
+          </div>
+          <div className="parts" data-film="parts">
+            <p className="count" data-film="count" aria-hidden="true">
+              0 von 7 Baugruppen gelöst
+            </p>
+            <h2 id="film-zerlegen">
+              Sieben Teile.
+              <br />
+              Ein Kran.
+            </h2>
+            <ol data-film="partList">
+              {/* From the top of the crane down: the order in which the assemblies come off. */}
+              {PARTS.toReversed().map((part) => (
+                <li key={part.file}>
+                  <b>{part.name}</b>
+                  <span>{part.size}</span>
+                </li>
+              ))}
+            </ol>
           </div>
           <div className="hero-copy" data-film="heroCopy">
             <p className="eyebrow">Seit 1992 · Handarbeit aus Deutschland</p>
@@ -78,91 +112,6 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
           <div className="hint" data-film="hint" aria-hidden="true">
             <i />
             Scrollen
-          </div>
-        </div>
-      </section>
-
-      <section className="pin f-zerlegen" data-film="zerlegen" aria-labelledby="film-zerlegen">
-        <div className="stage">
-          <div className="kit" data-film="kit">
-            <div className="glow" data-film="glow" aria-hidden="true" />
-            <img className="base" data-film="base" src={`${IMAGES}/gleis.webp`} width={1000} height={1000} alt="" loading="lazy" />
-            <img
-              className="whole"
-              data-film="whole"
-              src={`${IMAGES}/szene.webp`}
-              width={1000}
-              height={1000}
-              alt="Der EDK 6, der sich beim Scrollen in seine sieben Baugruppen zerlegt"
-            />
-            {PARTS.map((part) => (
-              <img
-                key={part.file}
-                className="layer"
-                data-x={part.x}
-                data-y={part.y}
-                data-r={part.r}
-                src={`${IMAGES}/${part.file}.webp`}
-                width={1000}
-                height={1000}
-                alt=""
-                loading="lazy"
-              />
-            ))}
-          </div>
-          <div className="parts">
-            <p className="count" data-film="count" aria-hidden="true">
-              0 von 7 Baugruppen gelöst
-            </p>
-            <h2 id="film-zerlegen">
-              Sieben Teile.
-              <br />
-              Ein Kran.
-            </h2>
-            <ol data-film="partList">
-              {PARTS.map((part) => (
-                <li key={part.file}>
-                  <b>{part.name}</b>
-                  <span>{part.size}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section className="pin f-massstab" data-film="massstab" aria-labelledby="film-massstab">
-        <div className="stage">
-          <div className="scale-copy">
-            <p className="eyebrow">Derselbe Kran, vier Baugrößen</p>
-            <h2 id="film-massstab">Scroll ihn kleiner.</h2>
-            <p className="ratio" data-film="ratio" aria-hidden="true">
-              1:45
-            </p>
-            <p className="readout" aria-hidden="true">
-              Auslegerhöhe <b data-film="mm">364,2 mm</b>
-            </p>
-            <ul className="gauge" data-film="gauge">
-              <li>Maßstab 0 · 1:45</li>
-              <li>Maßstab H0 · 1:87</li>
-              <li>Maßstab TT · 1:120</li>
-              <li>Maßstab N · 1:160</li>
-            </ul>
-          </div>
-          <div className="bench" data-film="bench">
-            <div className="ruler" data-film="ruler" aria-hidden="true" />
-            <div className="mark" data-film="mark" aria-hidden="true">
-              <b data-film="markLabel">364 mm</b>
-            </div>
-            <img
-              data-film="benchCrane"
-              src={`${IMAGES}/kran.webp`}
-              width={1000}
-              height={1028}
-              alt="Der EDK 6 neben einem Lineal: von Maßstab 0 mit 364 mm Höhe bis Maßstab N mit 102 mm"
-              loading="lazy"
-            />
-            <div className="floor" aria-hidden="true" />
           </div>
         </div>
       </section>
