@@ -605,8 +605,8 @@ def payment_reminder_mail(order: Order, *, bank: BankAccount, base_url: str) -> 
             "deiner Zahlung gekreuzt. Eine Überweisung braucht manchmal ein, zwei Werktage; "
             "sobald das Geld da ist, melden wir uns bei dir.",
             "Und falls du es dir anders überlegt hast, ist das auch völlig in Ordnung. Du "
-            "musst nichts weiter tun, die Bestellung wird nach der Frist einfach wieder "
-            "freigegeben.",
+            "musst nichts weiter tun: Ohne Zahlung wird die Bestellung nach der Frist "
+            "automatisch storniert.",
         ),
     )
 
