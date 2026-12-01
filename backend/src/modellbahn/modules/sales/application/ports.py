@@ -83,6 +83,10 @@ class OrderRepository(Protocol):
         """Guest orders placed with ``email`` (any letter case), locked for adoption."""
         ...
 
+    async def payment_reminder_ids(self, now: datetime, limit: int) -> list[UUID]:
+        """Orders waiting seven days for their bank transfer and not reminded yet."""
+        ...
+
     async def overdue_ids(self, now: datetime, limit: int) -> list[UUID]:
         """Orders still waiting for their payment after their deadline, the oldest first.
 

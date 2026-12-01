@@ -37,6 +37,7 @@ from modellbahn.modules.sales.domain.events import (
     OrderPlaced,
     OrderRefunded,
     OrderShipped,
+    PaymentReminderDue,
 )
 from modellbahn.platform.bank import iban_is_valid, normalise_iban
 from modellbahn.platform.events import DomainEvent
@@ -50,6 +51,9 @@ BANK_TRANSFER: Final = "bank_transfer"
 """The ``provider`` of a payment in advance: the staff book it once the money is in (ADR 0022)."""
 BANK_TRANSFER_TIMEOUT: Final = timedelta(days=10)
 """How long an order paid in advance waits for the transfer before it is given up."""
+PAYMENT_REMINDER_AFTER: Final = timedelta(days=7)
+"""When a customer whose transfer has not come in gets a friendly reminder (three days
+before the order is given up)."""
 ADDRESS_BOOK_MAX_SIZE: Final = 20
 VAT_PERCENT: Final = 19
 EMAIL_MAX_LENGTH: Final = 254
@@ -604,6 +608,8 @@ class Order:
     """When the first plate for one of its pieces went on a printer (ADR 0034)."""
     finishing_started_at: datetime | None = None
     """When the staff pressed „Lackierung & Montage“ (ADR 0046)."""
+    payment_reminded_at: datetime | None = None
+    """When the customer was last reminded of the bank transfer still to come."""
     lines: list[OrderLine] = field(default_factory=list)
     payments: list[Payment] = field(default_factory=list)
 
@@ -899,6 +905,27 @@ class Order:
         """The bank transfer this order waits for, if it waits for one."""
         payment = self.pending_payment
         return payment if payment is not None and payment.by_transfer else None
+
+    def needs_payment_reminder(self, now: datetime) -> bool:
+        """Seven days without the transfer and not reminded yet: time for a reminder."""
+        return (
+            self.status is OrderStatus.PENDING_PAYMENT
+            and self.awaited_transfer is not None
+            and self.payment_reminded_at is None
+            and now >= self.placed_at + PAYMENT_REMINDER_AFTER
+            and not self.is_overdue(now)
+        )
+
+    def remind_payment(self, now: datetime) -> PaymentReminderDue:
+        """The customer is reminded of the transfer (by the shop's job, or by hand)."""
+        if self.status is not OrderStatus.PENDING_PAYMENT or self.awaited_transfer is None:
+            msg = f"an order that is {self.status} waits for no transfer"
+            raise InvalidOrderStateError(msg)
+        self.payment_reminded_at = now
+        self.updated_at = now
+        return PaymentReminderDue(
+            aggregate_id=self.id, occurred_at=now, number=self.number, total_cents=self.total_cents
+        )
 
     def confirm_bank_transfer(self, now: datetime) -> list[DomainEvent]:
         """The transfer is in the shop's account: the order is paid and binding."""

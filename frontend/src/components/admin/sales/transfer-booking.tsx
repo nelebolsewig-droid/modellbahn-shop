@@ -13,7 +13,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { confirmBankTransfer } from "@/lib/api/generated/admin-sales/admin-sales";
+import {
+  confirmBankTransfer,
+  remindOrderPayment,
+} from "@/lib/api/generated/admin-sales/admin-sales";
 import type { AdminOrderOut, PaymentOut } from "@/lib/api/generated/model";
 import type { ApiProblem } from "@/lib/api/problem";
 import { formatPrice } from "@/lib/catalog/format";
@@ -57,7 +60,14 @@ export function TransferBooking({
       onBooked(updated);
     },
   });
+  const remind = useMutation<AdminOrderOut, ApiProblem>({
+    mutationFn: () => remindOrderPayment(order.id),
+    onSuccess: onBooked,
+  });
   const due = order.payment_due_at ? new Date(order.payment_due_at) : null;
+  const reminded = order.payment_reminded_at
+    ? new Date(order.payment_reminded_at)
+    : null;
   const amount = formatPrice(order.totals.total_cents);
 
   return (
@@ -84,7 +94,18 @@ export function TransferBooking({
             </dd>
           </div>
         ) : null}
+        <div className="flex justify-between gap-4 py-2">
+          <dt className="text-ink-tertiary">Zahlungserinnerung</dt>
+          <dd className="tabular-nums">
+            {reminded
+              ? `gesendet am ${formatLongDate(reminded)}, ${formatClock(reminded)} Uhr`
+              : "noch nicht (kommt automatisch nach 7 Tagen)"}
+          </dd>
+        </div>
       </dl>
+      <FormError
+        message={remind.isError ? errorMessage(remind.error) : undefined}
+      />
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -94,11 +115,27 @@ export function TransferBooking({
           }
         }}
       >
-        <DialogTrigger asChild>
-          <Button type="button" size="sm">
-            Überweisung eingegangen
+        <div className="flex flex-wrap gap-3">
+          <DialogTrigger asChild>
+            <Button type="button" size="sm">
+              Überweisung eingegangen
+            </Button>
+          </DialogTrigger>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => remind.mutate()}
+            disabled={remind.isPending}
+            aria-busy={remind.isPending || undefined}
+          >
+            {remind.isPending
+              ? "Wird gesendet …"
+              : reminded
+                ? "Erneut erinnern"
+                : "Erinnerung senden"}
           </Button>
-        </DialogTrigger>
+        </div>
         <DialogContent>
           <DialogTitle>
             {amount} für {order.number} eingegangen?

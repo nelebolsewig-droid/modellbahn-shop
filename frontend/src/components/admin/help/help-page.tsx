@@ -73,6 +73,16 @@ const TASKS: readonly Task[] = [
     page: 11,
   },
   {
+    question: "Eine Vorkasse ist noch nicht bezahlt.",
+    steps: [
+      "Nach 7 Tagen schickt der Shop von selbst eine Zahlungserinnerung (tagsüber).",
+      "Früher oder nochmal: Bestellung öffnen → „Erinnerung senden“.",
+      "Nach 10 Tagen ohne Zahlung storniert der Shop die Bestellung automatisch.",
+    ],
+    href: "/admin/bestellungen",
+    page: 11,
+  },
+  {
     question: "Fertig gebaut: wie kommen die Stücke zur Bestellung?",
     steps: [
       "Bestellungen → Liste → „Zu fertigen“ zeigt, was fehlt.",

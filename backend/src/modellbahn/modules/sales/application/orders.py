@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import structlog
 
@@ -37,6 +38,9 @@ from modellbahn.platform.clock import Clock
 _logger = structlog.get_logger(__name__)
 
 OVERDUE_BATCH_SIZE = 100
+REMINDER_HOURS = (8, 20)
+"""Payment reminders go out between 8 and 20 o'clock, shop time."""
+SHOP_TIME_ZONE = ZoneInfo("Europe/Berlin")
 REPAYMENT_LIST_SIZE = 100
 
 
@@ -300,6 +304,37 @@ class OrderService:
             await uow.commit()
         _logger.info("sales.withdrawal.cancelled_order", order=order.number)
         return "cancelled"
+
+    async def remind_payment(self, order_id: UUID) -> OrderDetails:
+        """The staff remind the customer of the transfer by hand („Erinnerung senden“)."""
+        async with self._uow() as uow:
+            order = await self._locked(uow, order_id)
+            uow.publish(order.remind_payment(self._clock.now()))
+            await uow.commit()
+            _logger.info("sales.order.payment_reminded", order=order.number, by_hand=True)
+            return await order_details(uow, order)
+
+    async def remind_unpaid(self) -> int:
+        """Remind customers whose transfer has not come in after seven days (a periodic job).
+
+        Only in the daytime, so the mail is not the first thing at night.
+        """
+        now = self._clock.now()
+        if not REMINDER_HOURS[0] <= now.astimezone(SHOP_TIME_ZONE).hour < REMINDER_HOURS[1]:
+            return 0
+        async with self._uow() as uow:
+            ids = await uow.orders.payment_reminder_ids(now, OVERDUE_BATCH_SIZE)
+        reminded = 0
+        for order_id in ids:
+            async with self._uow() as uow:
+                order = await uow.orders.get(order_id, for_update=True)
+                if order is None or not order.needs_payment_reminder(self._clock.now()):
+                    continue
+                uow.publish(order.remind_payment(self._clock.now()))
+                await uow.commit()
+                reminded += 1
+                _logger.info("sales.order.payment_reminded", order=order.number, by_hand=False)
+        return reminded
 
     async def cancel_overdue(self) -> int:
         """Give up orders whose payment did not come in by their deadline (a periodic job)."""

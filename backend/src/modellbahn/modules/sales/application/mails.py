@@ -540,11 +540,8 @@ def refund_reminder_mail(
     )
 
 
-def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> MailContent:
-    """How to pay in advance: account, amount, reference and deadline (ADR 0022)."""
-    due = order.payment_due_at
-    deadline = f" bis {_local_time(due)}" if due is not None else ""
-    rows = [
+def _transfer_rows(order: Order, bank: BankAccount) -> list[MailRow]:
+    return [
         MailRow("Empfänger", bank.holder),
         MailRow("IBAN", bank.iban_grouped),
         *([MailRow("BIC", bank.bic)] if bank.bic else []),
@@ -552,6 +549,19 @@ def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> Mai
         MailRow("Betrag", format_euro(order.total_cents), strong=True),
         MailRow("Verwendungszweck", order.number, strong=True),
     ]
+
+
+def _girocode_action(order: Order, base_url: str) -> MailAction:
+    return MailAction(
+        label="Überweisung mit GiroCode", url=f"{status_link(base_url, order)}/bezahlen"
+    )
+
+
+def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> MailContent:
+    """How to pay in advance: account, amount, reference and deadline (ADR 0022)."""
+    due = order.payment_due_at
+    deadline = f" bis {_local_time(due)}" if due is not None else ""
+    rows = _transfer_rows(order, bank)
     return MailContent(
         subject=f"So bezahlst du deine Bestellung {order.number} per Überweisung",
         greeting=_greeting(order),
@@ -561,14 +571,41 @@ def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> Mai
             "Bestellnummer an; so ordnen wir deine Zahlung sicher zu.",
         ),
         rows=rows,
-        action=MailAction(
-            label="Überweisung mit GiroCode", url=f"{status_link(base_url, order)}/bezahlen"
-        ),
+        action=_girocode_action(order, base_url),
         closing=(
             "Auf der Seite hinter dem Knopf steht ein GiroCode, den deine Banking-App scannen "
             "kann; dann sind alle Angaben schon ausgefüllt.",
             "Sobald das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket "
             "fertig. Kommt bis zum Ende der Frist nichts an, stornieren wir die Bestellung.",
+        ),
+    )
+
+
+def payment_reminder_mail(order: Order, *, bank: BankAccount, base_url: str) -> MailContent:
+    """A friendly reminder: the transfer for an order paid in advance has not come in."""
+    due = order.payment_due_at
+    deadline = (
+        f"Damit wir deine Bestellung nicht stornieren müssen, überweise den Betrag bitte bis "
+        f"{_local_time(due)}."
+        if due is not None
+        else "Bitte überweise den Betrag bald, damit wir deine Bestellung nicht stornieren müssen."
+    )
+    return MailContent(
+        subject=f"Erinnerung: Deine Überweisung für {order.number} fehlt noch",
+        greeting=_greeting(order),
+        paragraphs=(
+            f"vielen Dank noch einmal für deine Bestellung {order.number}. Bei uns ist bisher "
+            "keine Überweisung dafür angekommen; vielleicht ist sie im Alltag untergegangen.",
+            deadline,
+        ),
+        rows=_transfer_rows(order, bank),
+        action=_girocode_action(order, base_url),
+        closing=(
+            "Hast du schon überwiesen? Dann ist alles gut und diese E-Mail hat sich mit deiner "
+            "Zahlung gekreuzt; eine Überweisung braucht oft ein, zwei Werktage. Sobald das Geld "
+            "da ist, bekommst du eine Bestätigung.",
+            "Möchtest du die Bestellung doch nicht mehr? Dann musst du nichts tun: Ohne Zahlung "
+            "wird sie nach Ablauf der Frist automatisch storniert.",
         ),
     )
 
