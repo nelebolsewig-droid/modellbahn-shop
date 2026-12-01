@@ -69,8 +69,8 @@ async function activeModels(signal?: AbortSignal): Promise<ProductListItemOut[]>
 
 /**
  * Heute: what the day asks for, as four counts (to pack, to make, unpaid, models with an
- * empty shelf). A tap on a count lists what is behind it. Below it the printers and the
- * live feed, beside them the visitors, at the foot the next fair. A packer sees the counts a packer can act on.
+ * empty shelf). A tap on a count lists what is behind it. Below it the printers, beside
+ * them the visitors and the live feed, at the foot the next fair. A packer sees the counts a packer can act on.
  */
 function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () => void }) {
   const office = OFFICE_ROLES.has(staff.role);
@@ -191,12 +191,13 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
         ))}
       </div>
 
-      {/* The wide side carries the work (tasks, printers, live feed), the narrow side the
-          figures; the next fair closes the page across the full width. Every block keeps
-          the same distance (1.25rem) to its neighbours. */}
-      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <div className="grid min-w-0 gap-5">
-          <section aria-live="polite" className="bg-surface px-5 pt-5 pb-2 sm:px-6">
+      {/* The wide side carries the work (tasks, printers), the narrow side what is good to
+          know (visitors, system, live feed); the next fair closes the page across the full
+          width. Every block keeps the same distance (1.25rem) to its neighbours, and both
+          sides end on one line: the task list or the feed grows into what is left. */}
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section aria-live="polite" className="flex-1 bg-surface px-5 pt-5 pb-2 sm:px-6">
             {selected === "ship" ? (
               <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
                 {[...ready].reverse().map((order) => (
@@ -242,13 +243,15 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
 
           </section>
           <HallGlance now={now} />
-          {/* The browser gave up on the live feed. If the session has ended,
-              re-checking it sends the page to the login; otherwise the feed retries. */}
-          <EventFeed onStreamClosed={onStreamClosed} />
         </div>
-        <div className="grid min-w-0 gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {office ? <VisitorsGlance /> : null}
           <SystemStatus />
+          {/* The browser gave up on the live feed. If the session has ended,
+              re-checking it sends the page to the login; otherwise the feed retries. */}
+          <div className="flex-1 [&>section]:h-full">
+            <EventFeed onStreamClosed={onStreamClosed} />
+          </div>
         </div>
       </div>
 
