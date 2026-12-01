@@ -14,14 +14,14 @@ export const metadata: Metadata = {
 };
 
 const MILESTONES = [
-  { year: "1992", text: "Die ersten Fahrzeugmodelle entstehen – vom Flugzeug bis zur Lokomotive." },
-  { year: "1998", text: "Polystyrol, Polyurethan und Weißmetall werden unsere Werkstoffe." },
-  { year: "Heute", text: "Dazu 3D-Druck und Lasercutting für Sonderanfertigungen nach deinen Wünschen." },
+  { year: "1992", text: "Die ersten Modelle entstehen, vom Flugzeug bis zur Lok." },
+  { year: "1998", text: "Wir bauen aus Polystyrol, Polyurethan und Weißmetall." },
+  { year: "Heute", text: "Heute drucken wir in Resin und schneiden mit dem Laser, gern auch nach deinen Wünschen." },
 ] as const;
 
 const FACTS = [
   { term: "Fertigung", details: "Handarbeit, limitierte Auflagen" },
-  { term: "Werkstoffe", details: "Polystyrol · Polyurethan · Weißmetall" },
+  { term: "Werkstoffe", details: "Resin · Polystyrol · Polyurethan · Weißmetall" },
   { term: "Schiene", details: "Maßstab 0 · H0 · TT · N" },
   { term: "Straße", details: "1:87 · 1:43, Vorbilder der 1930er bis 1980er" },
   { term: "Herkunft", details: "Hergestellt in Deutschland" },
@@ -35,8 +35,8 @@ export default async function AboutPage() {
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
       <PageHeading caption="Werkstatt" title="Über uns">
         <p>
-          Seit 1992 fertigt {SHOP_NAME} Fahrzeugmodelle für Sammler und Modellbau-Begeisterte – immer in limitierter
-          Auflage und mit einem Blick fürs Detail, der bei Massenware verloren geht.
+          Seit 1992 baut {SHOP_NAME} Fahrzeugmodelle für alle, die gern genau hinschauen. Immer in kleiner Auflage
+          und mit mehr Liebe zum Detail, als in jedes Massenprodukt passt.
         </p>
       </PageHeading>
 
@@ -69,9 +69,9 @@ export default async function AboutPage() {
               Sorgfalt statt Fließband
             </h2>
             <p className="mt-4">
-              Jedes Modell entsteht bei uns in Handarbeit. Seit 1998 arbeiten wir hauptsächlich mit Polystyrol,
-              Polyurethan und Weißmetall – hergestellt in Deutschland. Manche Modelle bauen wir erst, wenn du sie
-              bestellst; wie lange das dauert, steht vorher am Artikel.
+              Jedes Modell geht bei uns durch viele Hände, bevor es zu dir kommt: drucken, säubern, prüfen,
+              einpacken. Manches bauen wir erst, wenn du bestellst. Wie lange das dauert, siehst du vorher am
+              Artikel.
             </p>
           </section>
           <section aria-labelledby="sortiment">
@@ -79,9 +79,8 @@ export default async function AboutPage() {
               Vom Autokran bis zur Straßenbahn
             </h2>
             <p className="mt-4">
-              Unser Sortiment reicht von Automodellen der 1930er- bis 1980er-Jahre in 1:87 und 1:43 über
-              Schienenfahrzeuge in den Maßstäben 0, H0, TT und N bis zu Plastikbausätzen und Zubehör für Modellbahn und
-              Modellauto. Und wenn es dein Modell noch nicht gibt: Wir fertigen es als{" "}
+              Bei uns findest du Autos, Lkw und Krane der 1930er bis 1980er in 1:87 und 1:43, Schienenfahrzeuge in
+              0, H0, TT und N, dazu Bausätze, Decals und Zubehör. Und fehlt dein Wunschmodell, bauen wir es dir als{" "}
               <TextLink href="/sonderanfertigung">Sonderanfertigung</TextLink>.
             </p>
           </section>
@@ -90,9 +89,8 @@ export default async function AboutPage() {
               Was uns antreibt
             </h2>
             <p className="mt-4">
-              Derselbe Enthusiasmus, den du mitbringst: die Freude an präzise nachgebildeten Details, an Fahrzeugen
-              mit Geschichte und an Handwerk, das man in der Hand spürt. Ob du schon lange sammelst oder gerade
-              erst einsteigst – bei uns findest du Modelle, die mit Sorgfalt entstanden sind.
+              Wahrscheinlich dasselbe wie dich: Freude an kleinen Details, an Fahrzeugen mit Geschichte und an Dingen,
+              die man gern in die Hand nimmt. Ob du seit Jahren sammelst oder gerade anfängst: Schön, dass du da bist.
             </p>
           </section>
         </div>

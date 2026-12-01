@@ -52,10 +52,10 @@ function tilesOf(navigation: NavigationOut | null): Tile[] {
     });
   return [
     ...kinds,
-    { title: "Decals", text: "Beschriftungen als Nassschiebebild.", href: "/decals" },
+    { title: "Decals", text: "Schriftzüge und Zeichen zum Aufschieben.", href: "/decals" },
     ...categories,
     { title: "Sonderanfertigung", text: "Dein Vorbild, ab einem Stück.", href: "/sonderanfertigung", tone: "deep" },
-    { title: "In Planung", text: "Was als Nächstes kommt.", href: "/projekte" },
+    { title: "In Planung", text: "Schau, was gerade auf der Werkbank liegt.", href: "/projekte" },
     { title: "So entsteht ein Modell", text: "Vom Druck bis zum Lack.", href: "/so-entsteht-ein-modell" },
   ];
 }

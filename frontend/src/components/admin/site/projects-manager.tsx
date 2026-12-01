@@ -62,8 +62,8 @@ export function ProjectsManager() {
           </p>
         ) : projects.data.length === 0 ? (
           <p className="text-small text-ink-secondary">
-            Noch kein Projekt eingetragen. Der Shop zeigt dann „Die nächsten
-            Modelle verraten wir in Kürze“. Leg rechts das erste an.
+            Noch kein Projekt eingetragen. Der Shop zeigt dann „Was als Nächstes
+            kommt, verraten wir bald.“ Leg rechts das erste an.
           </p>
         ) : (
           <ul className="divide-y divide-line">

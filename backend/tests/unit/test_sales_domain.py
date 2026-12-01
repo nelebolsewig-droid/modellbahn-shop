@@ -1,6 +1,7 @@
 """The sales model without a database: money, addresses, cart, order life cycle, address book."""
 
 import re
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID, uuid4
@@ -732,6 +733,18 @@ class TestMails:
             )
         assert made.lead_time_weeks == (2, 4)
         assert mails.weeks_text((1, 1)) == "1 Woche"
+
+    def test_a_kit_is_not_painted_in_the_mails(self) -> None:
+        kit = replace(item(), finish_code="unpainted", title="Stellwerk Altenau · H0 · Bausatz")
+        order, _ = placed(kit)
+        assert not mails.has_painted(order.lines)
+        making = mails.making_mail(
+            order, titles=[kit.title], base_url="https://shop.test", painted=False
+        )
+        assert "lackiert" not in " ".join(making.paragraphs)
+        assert "vollständig" in making.paragraphs[1]
+        painted, _ = placed()
+        assert mails.has_painted(painted.lines)
 
     def test_without_a_fair_the_mails_stay_as_they_were(self) -> None:
         order, _ = placed()

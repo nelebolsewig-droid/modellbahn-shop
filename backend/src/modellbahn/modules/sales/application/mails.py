@@ -1,11 +1,12 @@
 """The German e-mails of the sales module (content only; the layout is in ``platform.mail``)."""
 
+from collections.abc import Iterable
 from datetime import date, datetime
 from typing import Final
 from zoneinfo import ZoneInfo
 
 from modellbahn.modules.sales.application.ports import DigestFacts
-from modellbahn.modules.sales.domain.model import CancelReason, Order
+from modellbahn.modules.sales.domain.model import CancelReason, Order, OrderLine
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.site.contracts.next_fair import NextFair
 from modellbahn.platform.bank import BankAccount
@@ -173,8 +174,22 @@ def delay_mail(order: Order, *, titles: list[str], base_url: str) -> MailContent
     )
 
 
+PAINTED_FINISH: Final = "painted"
+"""The finish that is painted and assembled (Fertigmodell); kits and decals are not."""
+
+
+def has_painted(lines: Iterable[OrderLine]) -> bool:
+    """Whether any of these lines gets paint and assembly in the workshop."""
+    return any(line.finish_code == PAINTED_FINISH for line in lines)
+
+
 def making_mail(
-    order: Order, *, titles: list[str], base_url: str, by_hand: bool = False
+    order: Order,
+    *,
+    titles: list[str],
+    base_url: str,
+    by_hand: bool = False,
+    painted: bool = True,
 ) -> MailContent:
     """Once, when the first plate for the customer's pieces goes on a printer (ADR 0034) or
     the staff press „In Fertigung“ (ADR 0046)."""
@@ -196,8 +211,13 @@ def making_mail(
                 else f"gute Nachricht: In unserer Werkstatt läuft gerade der Drucker für dich. "
                 f"Wir fertigen {made}."
             ),
-            f"Danach wird geschliffen, gebaut und geprüft. {when} Auf der Seite deiner "
-            "Bestellung siehst du jederzeit, wo sie gerade steht.",
+            (
+                "Danach wird geschliffen, lackiert, zusammengebaut und geprüft."
+                if painted
+                else "Danach säubern wir die Teile, härten sie nach und schauen, ob alles "
+                "vollständig ist."
+            )
+            + f" {when} Auf der Seite deiner Bestellung siehst du jederzeit, wo sie gerade steht.",
         ),
         action=MailAction(label="Bestellung verfolgen", url=status_link(base_url, order)),
         closing=("Viele Grüße aus der Werkstatt!",),

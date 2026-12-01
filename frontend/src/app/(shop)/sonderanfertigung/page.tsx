@@ -38,7 +38,7 @@ function Technique({ title, drawing, items }: TechniqueProps) {
 }
 
 const STEPS = [
-  { title: "Schreib uns", text: "Maßstab, Fotos oder Zeichnung vom Vorbild und die Stückzahl – je mehr wir wissen, desto besser." },
+  { title: "Schreib uns", text: "Schick uns Maßstab, Stückzahl und Fotos oder eine Zeichnung vom Vorbild. Je mehr wir wissen, desto besser." },
   { title: "Dein Angebot", text: "Wir sagen dir, was sich umsetzen lässt, in welchem Material und was es kostet." },
   { title: "Fertigung", text: "Wir drucken, schneiden und prüfen dein Teil und schicken es dir zu." },
 ] as const;
@@ -52,8 +52,8 @@ export default async function CustomWorkPage() {
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
       <PageHeading caption="Service" title="Sonderanfertigung">
         <p>
-          Ein Modell, das es nirgends gibt? Ein Bauteil, das fehlt? Mit 3D-Druck und Lasercutting fertigen wir
-          präzise Einzelstücke und Kleinserien – ganz nach deinen Vorstellungen.
+          Ein Modell, das es nirgends gibt? Ein Bauteil, das fehlt? Wir drucken oder lasern es dir, als
+          Einzelstück oder kleine Serie.
         </p>
       </PageHeading>
 
@@ -62,18 +62,18 @@ export default async function CustomWorkPage() {
           title="3D-Druck"
           drawing={<PrintScene />}
           items={[
-            ["Prototypen und Einzelstücke", "Vom ersten Muster bis zum maßgeschneiderten Teil für deine Anlage."],
-            ["Kleinserien", "Hochwertige, detailgenaue Teile in geringer Stückzahl."],
-            ["Materialvielfalt", "Von Kunststoffen über Metalle bis zu Spezialmaterialien."],
+            ["Prototypen und Einzelstücke", "Vom ersten Probedruck bis zum Teil, das genau auf deine Anlage passt."],
+            ["Kleinserien", "Ob ein Teil oder zwanzig: Wir drucken genau so viele, wie du brauchst."],
+            ["Das passende Material", "Wir überlegen mit dir, welches Material am besten passt."],
           ]}
         />
         <Technique
           title="Lasercutting"
           drawing={<LaserScene />}
           items={[
-            ["Präzisionsschnitt", "Holz, Acryl und weitere Materialien, sauber auf den Zehntelmillimeter."],
+            ["Präzisionsschnitt", "Holz, Acryl und mehr, auf den Zehntelmillimeter genau."],
             ["Gravuren", "Schilder, Geschenke und Dekorationen mit deinem Motiv."],
-            ["Materialkombinationen", "Verschiedene Werkstoffe in einem Werkstück."],
+            ["Gemischt", "Holz, Acryl und Druckteile in einem Stück."],
           ]}
         />
       </div>
@@ -102,7 +102,7 @@ export default async function CustomWorkPage() {
             <h2 id="anfrage" className="text-heading">
               Erzähl uns von deinem Projekt
             </h2>
-            <p className="mt-2 text-on-selected/80">Wir machen dir gern ein unverbindliches Angebot.</p>
+            <p className="mt-2 text-on-selected/80">Wir schauen es uns an und schicken dir ein unverbindliches Angebot.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {mail ? (

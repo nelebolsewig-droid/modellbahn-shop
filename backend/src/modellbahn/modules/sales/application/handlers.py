@@ -225,14 +225,18 @@ class SalesHandlers:
             return
         async with self._uow() as uow:
             waiting = set((await uow.inventory.pick_progress(order.id)).waiting_variant_ids)
-        titles = [line.title for line in order.lines if line.variant_id in waiting]
-        if not titles and event.by_hand:
+        made = [line for line in order.lines if line.variant_id in waiting]
+        if not made and event.by_hand:
             # Pressed by hand: the staff know what they make, even if the books don't yet.
-            titles = [line.title for line in order.lines]
-        if not titles:
+            made = list(order.lines)
+        if not made:
             return
         content = mails.making_mail(
-            order, titles=titles, base_url=self._base_url, by_hand=event.by_hand
+            order,
+            titles=[line.title for line in made],
+            base_url=self._base_url,
+            by_hand=event.by_hand,
+            painted=mails.has_painted(made),
         )
         await self._send(event, order, content)
 
@@ -240,6 +244,9 @@ class SalesHandlers:
         """Tell the customer their model is being painted and assembled now."""
         order = await self._order(event)
         if order is None or order.status is not OrderStatus.PAID:
+            return
+        if not mails.has_painted(order.lines):
+            # Kits and decals get no paint: no mail that says otherwise.
             return
         content = mails.finishing_mail(order, base_url=self._base_url)
         await self._send(event, order, content)

@@ -291,7 +291,7 @@ class _Page:
         c.drawString(LEFT + 7 * mm, top - 7.5 * mm, "Vielen Dank für deine Bestellung!")
         contact = sender.email or sender.phone
         text = (
-            "Jedes Modell ist bei uns in Handarbeit gedruckt, lackiert und montiert. "
+            "Jedes Stück entsteht bei uns in Handarbeit in der Werkstatt. "
             "Fehlt etwas oder kam etwas beschädigt an? "
             + (f"Schreib uns an {contact}, wir kümmern uns." if contact else "Melde dich bei uns.")
         )
