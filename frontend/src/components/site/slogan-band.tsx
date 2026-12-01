@@ -3,8 +3,8 @@ import Link from "next/link";
 
 // What sets the workshop apart, from its own website (Über uns, Sonderanfertigung).
 const TRAITS = [
-  { title: "Kleinserie statt Fließband", text: "Handarbeit in limitierter Auflage.", href: "/ueber-uns" },
-  { title: "Gefertigt, wenn du bestellst", text: "Lieferzeit steht vor dem Kauf am Modell.", href: "/der-weg-zum-perfekten-modell" },
+  { title: "Kleinserie statt Fließband", text: "Von Hand gemacht, in kleiner Auflage.", href: "/ueber-uns" },
+  { title: "Gefertigt, wenn du bestellst", text: "Wie lange es dauert, siehst du schon vor dem Kauf.", href: "/der-weg-zum-perfekten-modell" },
   { title: "Dein eigenes Modell", text: "3D-Druck und Lasercutting ab einem Stück.", href: "/sonderanfertigung" },
 ] as const satisfies readonly { title: string; text: string; href: Route }[];
 

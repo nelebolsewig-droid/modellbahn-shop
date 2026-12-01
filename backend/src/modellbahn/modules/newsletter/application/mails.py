@@ -62,7 +62,7 @@ def issue_mail(
         sections.append(
             MailSection(
                 heading="Neu in der Werkstatt",
-                intro="Frisch gedruckt, lackiert und ab sofort im Shop:",
+                intro="Frisch aus der Werkstatt und ab sofort im Shop:",
                 cards=new_cards,
             )
         )

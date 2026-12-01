@@ -47,7 +47,7 @@ export default async function RoadmapPage() {
           {entries.length === 0 ? (
             <div className="scroll-rise border border-line-strong bg-surface p-8 shadow-[8px_8px_0_var(--accent-subtle)] sm:p-12">
               <p className="label-caps text-accent">Gerade auf der Werkbank</p>
-              <p className="mt-4 text-heading">Die nächsten Modelle verraten wir in Kürze.</p>
+              <p className="mt-4 text-heading">Was als Nächstes kommt, verraten wir bald.</p>
               <p className="mt-3 max-w-xl text-ink-secondary">
                 Du hast ein Vorbild, das unbedingt dazugehört? Schreib uns: Viele unserer Modelle sind aus Wünschen
                 entstanden.

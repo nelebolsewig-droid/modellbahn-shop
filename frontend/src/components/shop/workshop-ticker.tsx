@@ -2,7 +2,9 @@ import type { OrderOut } from "@/lib/api/generated/model";
 import { formatClock, formatLongDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Eingeplant", "Im Drucker", "Lackieren und Montage", "Verpacken"] as const;
+const PAINTED_STEPS = ["Eingeplant", "Im Drucker", "Lackieren und Montage", "Verpacken"] as const;
+/** Kits and decals get no paint: their pieces go from the printer straight to packing. */
+const KIT_STEPS = ["Eingeplant", "Im Drucker", "Verpacken"] as const;
 
 /**
  * Werkstatt-Ticker (ADR 0034): for a paid order whose pieces are made for the customer,
@@ -15,7 +17,9 @@ export function WorkshopTicker({ order, className }: { order: OrderOut; classNam
   if (order.status !== "paid" || (!madeToOrder && started === null)) {
     return null;
   }
-  const finishing = order.finishing_started_at ? new Date(order.finishing_started_at) : null;
+  const painted = order.lines.some((line) => line.finish_code === "painted");
+  const steps = painted ? PAINTED_STEPS : KIT_STEPS;
+  const finishing = painted && order.finishing_started_at ? new Date(order.finishing_started_at) : null;
   const current = finishing !== null ? 2 : started === null ? 0 : 1;
   return (
     <section aria-labelledby="werkstatt" className={cn("border border-line bg-surface", className)}>
@@ -42,8 +46,8 @@ export function WorkshopTicker({ order, className }: { order: OrderOut; classNam
             <>Deine Teile stehen auf dem Druckplan. Der Drucker legt bald los.</>
           )}
         </p>
-        <ol className="mt-5 grid grid-cols-4 gap-1.5" aria-label="Fortschritt in der Werkstatt">
-          {STEPS.map((step, index) => (
+        <ol className={cn("mt-5 grid gap-1.5", painted ? "grid-cols-4" : "grid-cols-3")} aria-label="Fortschritt in der Werkstatt">
+          {steps.map((step, index) => (
             <li key={step} aria-current={index === current ? "step" : undefined} className="min-w-0">
               <span
                 aria-hidden="true"
