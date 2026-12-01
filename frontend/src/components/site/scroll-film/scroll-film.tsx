@@ -10,9 +10,8 @@ const IMAGES = "/startseite/edk6";
 
 /**
  * The assemblies of the EDK 6 from bottom to top, with their size in H0. `x`/`y` is where
- * each one ends up in the exploded view (% of the picture): the stack opens from the bottom
- * up along the crane's axis, the jib rides with the assembly `rides` and slides out along
- * the track. `tag` is where its number
+ * each one moves to in the exploded view (% of the picture): the stack lifts straight up
+ * along the crane's axis, the jib slides out along the track. `tag` is where its number
  * sits in the picture (%).
  */
 const PARTS = [
@@ -21,14 +20,14 @@ const PARTS = [
   { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -4, tag: [54, 70] },
   { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -14, tag: [45, 68] },
   { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -27, tag: [18, 60] },
-  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -8, rides: 3, tag: [55, 44] },
+  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -8, tag: [55, 44] },
   { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -38, tag: [40, 54] },
 ] as const;
 
 /**
  * The start of the start page as a scroll film (ADR 0030), one pinned stage: the EDK 6
- * stands beside the headline, comes closer with the first scroll, then moves down and opens
- * from the bottom up into its seven assemblies while the list of parts takes the headline's place.
+ * stands beside the headline, comes closer with the first scroll, then moves down and takes
+ * itself apart from the top down into its seven assemblies while the list of parts takes the headline's place.
  * `actions` are the calls to action under the headline.
  *
  * The pictures are renderings of the workshop's own print files. They are decorative
@@ -70,7 +69,6 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
                 className="layer"
                 data-x={part.x}
                 data-y={part.y}
-                data-rides={"rides" in part ? part.rides : undefined}
                 src={`${IMAGES}/${part.file}.webp`}
                 width={1000}
                 height={1000}
@@ -93,7 +91,7 @@ export function ScrollFilm({ actions }: { actions: ReactNode }) {
               Ein Kran.
             </h2>
             <ol data-film="partList">
-              {/* From the top of the crane down; the assemblies come off from the bottom up. */}
+              {/* From the top of the crane down: the order in which the assemblies come off. */}
               {PARTS.toReversed().map((part) => (
                 <li key={part.file}>
                   <b>{part.name}</b>

@@ -56,7 +56,7 @@ export function startFilm(root: HTMLElement): () => void {
 
     // First the crane comes in: it grows towards the viewer while the word spreads
     // behind it. Only then (`p`) the headline makes way for the list of parts and the
-    // crane opens assembly by assembly, bottom up.
+    // crane opens assembly by assembly, from the top down.
     const scrolled = progress(one("zerlegen"));
     const arrive = ease(span(scrolled, 0, ARRIVAL));
     const p = span(scrolled, ARRIVAL, 1);
@@ -93,30 +93,13 @@ export function startFilm(root: HTMLElement): () => void {
     const glow = one("glow");
     glow.style.opacity = String(span(p, 0.08, 0.5));
     glow.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 1.15, span(p, 0.08, 0.9))})`;
-    // The crane opens from the bottom up: first the bogies drop onto the sinking track,
-    // then one gap after the other opens upwards. Whatever sits above a gap rides up
-    // with it, so every assembly of the stack is the sum of the gaps below it.
     let loose = 0;
-    let lifted = 0; // how far the stack has risen up to this layer, in % of the picture
-    let below = 0; // where the stack layer below ends up
-    const risen: number[] = [];
     for (const [index, layer] of layers.entries()) {
-      const t = ease(span(p, 0.1 + index * 0.11, 0.3 + index * 0.11));
+      const order = layers.length - 1 - index; // the top assemblies leave first
+      const t = ease(span(p, 0.1 + order * 0.11, 0.3 + order * 0.11));
       if (t > 0.5) loose += 1;
-      const x = Number(layer.dataset.x ?? 0);
-      const y = Number(layer.dataset.y ?? 0);
-      const rides = layer.dataset.rides;
-      let dy = y * t; // the bogies only drop
-      if (rides !== undefined) {
-        // The jib rides up with the assembly it is hinged to, then slides out along the track.
-        dy = Math.max(y, risen[Number(rides)] ?? 0);
-      } else if (y < 0) {
-        lifted += (y - below) * t;
-        below = y;
-        dy = lifted;
-      }
-      risen.push(dy);
-      const move = `translate(${x * t}%, ${dy}%)`;
+      const { x = "0", y = "0" } = layer.dataset;
+      const move = `translate(${Number(x) * t}%, ${Number(y) * t}%)`;
       layer.style.opacity = String(swap);
       layer.style.transform = move;
       const tag = tags[index];
@@ -125,7 +108,7 @@ export function startFilm(root: HTMLElement): () => void {
         tag.style.opacity = String(span(t, 0.6, 1));
       }
       // The list runs from the top of the crane down, the layers from the bottom up.
-      items[layers.length - 1 - index]?.classList.toggle("on", t > 0.5);
+      items[order]?.classList.toggle("on", t > 0.5);
       // The track sinks away under the bogies.
       if (index === 0) base.style.transform = `translateY(${12 * t}%)`;
     }
