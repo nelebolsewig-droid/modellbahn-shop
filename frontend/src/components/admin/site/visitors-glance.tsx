@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 const DAYS = 30;
 
 /**
- * Besucher: today's visitors big, beside it yesterday and the 30-day average, below the
- * last 30 days as bars (today's in orange). Counted without cookies (ADR 0043).
+ * Besucher, a small panel for the narrow side: today, yesterday and the 30-day average,
+ * below it the last 30 days as bars (today's in orange). Counted without cookies (ADR 0043).
  */
 export function VisitorsGlance() {
   const visits = useListVisits(
@@ -39,57 +39,21 @@ export function VisitorsGlance() {
         </p>
       ) : (
         <>
-          <dl className="mt-3 grid grid-cols-[auto_1fr_1fr] items-end gap-x-5">
-            <div>
-              <dt className="label-caps text-ink-secondary">Heute</dt>
-              <dd className="font-display text-[3rem] leading-[0.85] font-extrabold tracking-[-0.05em] tabular-nums">
-                {today ? today.visitors : "–"}
-              </dd>
-            </div>
-            <Figure label="Gestern" value={yesterday?.visitors} />
-            <Figure
-              label="Ø 30 Tage"
-              value={visits.data ? average : undefined}
-            />
-          </dl>
-          <p className="mt-2 text-small text-ink-secondary">
-            {today
-              ? `${today.page_views} Seitenaufrufe heute`
-              : "Wird geladen …"}
+          <p className="mt-3 text-small text-ink-secondary tabular-nums">
+            <b className="mr-1.5 font-display text-[2rem] leading-none font-extrabold tracking-[-0.04em] text-ink">
+              {today ? today.visitors : "–"}
+            </b>
+            heute · {yesterday?.visitors ?? "–"} gestern · Ø {visits.data ? average : "–"}
+            {today ? ` · ${today.page_views} Seitenaufrufe` : null}
           </p>
-          <ol
-            aria-label="Besucher der letzten 30 Tage"
-            className="mt-4 flex h-16 items-end gap-[3px] [perspective:400px]"
-          >
+          <ol aria-label="Besucher der letzten 30 Tage" className="mt-4 flex h-14 items-end gap-[3px]">
             {days.map((day, index) => (
-              <Bar
-                key={day.day}
-                day={day}
-                height={day.visitors / peak}
-                current={index === days.length - 1}
-              />
+              <Bar key={day.day} day={day} height={day.visitors / peak} current={index === days.length - 1} />
             ))}
           </ol>
         </>
       )}
     </section>
-  );
-}
-
-function Figure({
-  label,
-  value,
-}: {
-  label: string;
-  value: number | undefined;
-}) {
-  return (
-    <div>
-      <dt className="label-caps text-ink-secondary">{label}</dt>
-      <dd className="font-mono text-[1.375rem] font-medium tabular-nums">
-        {value ?? "–"}
-      </dd>
-    </div>
   );
 }
 
@@ -109,8 +73,8 @@ function Bar({
       <span
         aria-hidden="true"
         className={cn(
-          "block w-full origin-bottom shadow-[inset_0_1px_0_rgb(255_255_255/0.35),2px_0_0_rgb(0_0_0/0.08)] transition-transform duration-200 ease-out hover:[transform:rotateX(-8deg)_scaleY(1.06)] motion-reduce:transition-none",
-          current ? "bg-action" : "bg-sunken hover:bg-accent-subtle",
+          "block w-full",
+          current ? "bg-action" : "bg-sunken",
         )}
         style={{ height: `${Math.max(4, Math.round(height * 100))}%` }}
       />

@@ -69,8 +69,8 @@ async function activeModels(signal?: AbortSignal): Promise<ProductListItemOut[]>
 
 /**
  * Heute: what the day asks for, as four counts (to pack, to make, unpaid, models with an
- * empty shelf). A tap on a count lists what is behind it. Beside it the printers and the
- * next fair, below it the live feed. A packer sees the counts a packer can act on.
+ * empty shelf). A tap on a count lists what is behind it. Below it the printers, beside
+ * them the visitors and the live feed, at the foot the next fair. A packer sees the counts a packer can act on.
  */
 function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () => void }) {
   const office = OFFICE_ROLES.has(staff.role);
@@ -146,10 +146,10 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="label-caps text-ink-secondary">{formatWeekdayDate(now)}</p>
-          <h1 className="mt-3 text-title break-words sm:text-display xl:text-[4rem] xl:leading-none">
+          <h1 className="mt-2 text-title break-words sm:text-display">
             {greetingFor(now)}, {staff.display_name}.
           </h1>
-          <p className="mt-3 text-[1.125rem] text-ink-secondary">{dayLine(stepsLoading ? null : steps.length, ready.length)}</p>
+          <p className="mt-2 text-ink-secondary">{dayLine(stepsLoading ? null : steps.length, ready.length)}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {office ? (
@@ -168,7 +168,7 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
       <div
         role="group"
         aria-label="Was heute ansteht"
-        className={cn("mt-8 grid grid-cols-2 gap-3 sm:gap-4", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
+        className={cn("mt-5 grid grid-cols-2 gap-5", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
       >
         {tiles.map((tile) => (
           <button
@@ -178,12 +178,12 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
             onClick={() => setChosen(tile.key)}
             className={cn(
               CUT,
-              "flex min-h-[6.5rem] cursor-pointer flex-col justify-between gap-2 px-4 pt-3.5 pb-3 sm:min-h-[7.5rem] sm:px-5 sm:pt-4 sm:pb-3.5 text-left text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+              "flex min-h-[5.5rem] cursor-pointer flex-col justify-between gap-1.5 px-4 pt-3 pb-2.5 sm:min-h-[6rem] sm:px-5 text-left text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
               tile.key === selected ? "bg-action" : "bg-surface hover:bg-sunken",
             )}
           >
             <span className="label-caps">{tile.label}</span>
-            <span className="font-display text-[2.5rem] leading-[0.8] sm:text-[3.25rem] font-extrabold tracking-[-0.05em] tabular-nums">
+            <span className="font-display text-[2.25rem] leading-[0.8] sm:text-[2.75rem] font-extrabold tracking-[-0.05em] tabular-nums">
               {tile.count}
             </span>
             <span className="text-small">{tile.hint}</span>
@@ -191,65 +191,71 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
         ))}
       </div>
 
-      <div className="mt-7 grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <section aria-live="polite" className="bg-surface px-5 pt-5 pb-2 sm:px-6">
-          {selected === "ship" ? (
-            <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
-              {[...ready].reverse().map((order) => (
-                <OrderTask key={order.id} order={order} now={now} action="Packen" primary />
-              ))}
-            </TaskList>
-          ) : selected === "make" ? (
-            <TaskList
-              title="Zu fertigen"
-              note="am längsten wartend zuerst"
-              query={toMake}
-              empty="Gerade nichts zu fertigen: Jede bezahlte Bestellung hat ihre Stücke."
-            >
-              {(toMake.data?.items ?? []).map((row) => (
-                <MakeTask key={row.variant_id} row={row} />
-              ))}
-            </TaskList>
-          ) : selected === "unpaid" ? (
-            <TaskList title="Zahlung offen" note="älteste zuerst" query={unpaid} empty="Keine Bestellung wartet auf ihr Geld.">
-              {[...(unpaid.data?.items ?? [])].reverse().map((order) => (
-                <OrderTask key={order.id} order={order} now={now} action="Ansehen" />
-              ))}
-            </TaskList>
-          ) : (
-            <TaskList
-              title="Ohne Bestand"
-              note="wird auf Bestellung gefertigt"
-              query={models.isError ? models : stock.isError ? stock : models.isPending ? models : stock}
-              empty="Von jedem Modell im Shop liegt etwas im Regal."
-            >
-              {(empty ?? []).map((item) => (
-                <Task
-                  key={item.id}
-                  lead={item.scale_codes.join(" ")}
-                  title={item.name}
-                  sub={formatProductNumber(item.number)}
-                  href={`/admin/modelle/${item.id}` as Route}
-                  action="Öffnen"
-                />
-              ))}
-            </TaskList>
-          )}
-        </section>
+      {/* The wide side carries the work (tasks, printers), the narrow side what is good to
+          know (visitors, system, live feed); the next fair closes the page across the full
+          width. Every block keeps the same distance (1.25rem) to its neighbours, and both
+          sides end on one line: the task list or the feed grows into what is left. */}
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section aria-live="polite" className="flex-1 bg-surface px-5 pt-5 pb-2 sm:px-6">
+            {selected === "ship" ? (
+              <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
+                {[...ready].reverse().map((order) => (
+                  <OrderTask key={order.id} order={order} now={now} action="Packen" primary />
+                ))}
+              </TaskList>
+            ) : selected === "make" ? (
+              <TaskList
+                title="Zu fertigen"
+                note="am längsten wartend zuerst"
+                query={toMake}
+                empty="Gerade nichts zu fertigen: Jede bezahlte Bestellung hat ihre Stücke."
+              >
+                {(toMake.data?.items ?? []).map((row) => (
+                  <MakeTask key={row.variant_id} row={row} />
+                ))}
+              </TaskList>
+            ) : selected === "unpaid" ? (
+              <TaskList title="Zahlung offen" note="älteste zuerst" query={unpaid} empty="Keine Bestellung wartet auf ihr Geld.">
+                {[...(unpaid.data?.items ?? [])].reverse().map((order) => (
+                  <OrderTask key={order.id} order={order} now={now} action="Ansehen" />
+                ))}
+              </TaskList>
+            ) : (
+              <TaskList
+                title="Ohne Bestand"
+                note="wird auf Bestellung gefertigt"
+                query={models.isError ? models : stock.isError ? stock : models.isPending ? models : stock}
+                empty="Von jedem Modell im Shop liegt etwas im Regal."
+              >
+                {(empty ?? []).map((item) => (
+                  <Task
+                    key={item.id}
+                    lead={item.scale_codes.join(" ")}
+                    title={item.name}
+                    sub={formatProductNumber(item.number)}
+                    href={`/admin/modelle/${item.id}` as Route}
+                    action="Öffnen"
+                  />
+                ))}
+              </TaskList>
+            )}
 
-        <div className="grid gap-4">
+          </section>
           <HallGlance now={now} />
-          {office ? <NextFair /> : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
           {office ? <VisitorsGlance /> : null}
+          <SystemStatus />
+          {/* The browser gave up on the live feed. If the session has ended,
+              re-checking it sends the page to the login; otherwise the feed retries. */}
+          <div className="flex-1 [&>section]:h-full">
+            <EventFeed onStreamClosed={onStreamClosed} />
+          </div>
         </div>
       </div>
 
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        {/* The browser gave up on the live feed. If the session has ended,
-            re-checking it sends the page to the login; otherwise the feed retries. */}
-        <EventFeed onStreamClosed={onStreamClosed} />
-        <SystemStatus />
-      </div>
+      {office ? <NextFair /> : null}
     </>
   );
 }
@@ -280,7 +286,7 @@ function NextSteps({ steps, loading }: { steps: readonly NextStep[]; loading: bo
   const [all, setAll] = useState(false);
   const shown = all ? steps : steps.slice(0, STEPS_SHOWN);
   return (
-    <section aria-labelledby="als-naechstes" className="mt-8 border-[1.5px] border-ink bg-surface px-5 pt-5 pb-3 sm:px-6">
+    <section aria-labelledby="als-naechstes" className="mt-5 border-[1.5px] border-ink bg-surface px-5 pt-5 pb-2 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="als-naechstes" className="text-heading">
           Als Nächstes
@@ -476,7 +482,7 @@ function HallGlance({ now }: { now: Date }) {
       ) : printers.length === 0 ? (
         <p className="mt-4 text-small text-ink-secondary">Noch kein Drucker eingerichtet.</p>
       ) : (
-        <ul className="mt-1">
+        <ul className="mt-1 grid gap-x-8 sm:grid-cols-2">
           {printers.map((desk) => (
             <PrinterLine key={desk.id} desk={desk} now={now} />
           ))}
@@ -538,15 +544,13 @@ function NextFair() {
     return null;
   }
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 border-[1.5px] border-ink px-5 py-4 sm:px-6">
-      <div className="min-w-0">
-        <h2 className="label-caps font-normal text-ink-secondary">Nächste Messe</h2>
-        <p className="mt-1 text-[1.0625rem] font-semibold">
-          {next ? `${next.name} · ${untilText(next.starts_on, today)}` : "Keine Messe im Kalender"}
-        </p>
-        {next ? <p className="text-small text-ink-secondary">{[next.when, next.city].filter(Boolean).join(" · ")}</p> : null}
-      </div>
-      <Link href="/admin/messen" className="font-semibold text-accent hover:underline hover:underline-offset-4">
+    <section className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-surface px-5 py-4 text-ink-secondary sm:px-6">
+      <p className="min-w-0 truncate">
+        <span className="label-caps mr-2">Nächste Messe</span>
+        <span className="text-ink">{next ? `${next.name} · ${untilText(next.starts_on, today)}` : "Keine im Kalender"}</span>
+        {next?.city ? ` · ${next.city}` : null}
+      </p>
+      <Link href="/admin/messen" className="shrink-0 font-semibold text-accent hover:underline hover:underline-offset-4">
         {next ? "Zur Messe" : "Messe eintragen"}
       </Link>
     </section>
