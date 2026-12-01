@@ -83,7 +83,7 @@ export function startFilm(root: HTMLElement): () => void {
     const arrived = lerp(phone ? 0.86 : 0.8, phone ? 1.04 : 1.1, arrive);
     const shrink = lerp(arrived, 0.86, span(p, 0.04, 0.9));
     // The crane moves down while it opens, so the stack has room to rise.
-    const sink = lerp(0, phone ? 6 : 11, ease(span(p, 0.08, 0.6)));
+    const sink = lerp(0, phone ? 9 : 15, ease(span(p, 0.08, 0.6)));
     kit.style.transform = `translate(${aside * (1 - listed)}px, ${sink}%) scale(${shrink})`;
 
     const swap = span(p, 0.03, 0.08);
@@ -96,7 +96,9 @@ export function startFilm(root: HTMLElement): () => void {
     let loose = 0;
     for (const [index, layer] of layers.entries()) {
       const order = layers.length - 1 - index; // the top assemblies leave first
-      const t = ease(span(p, 0.1 + order * 0.11, 0.3 + order * 0.11));
+      // The two bogies (the two lowest layers) lift off the track together, as the last step.
+      const step = Math.min(order, layers.length - 2);
+      const t = ease(span(p, 0.1 + step * 0.13, 0.3 + step * 0.13));
       if (t > 0.5) loose += 1;
       const { x = "0", y = "0" } = layer.dataset;
       const move = `translate(${Number(x) * t}%, ${Number(y) * t}%)`;
@@ -109,8 +111,6 @@ export function startFilm(root: HTMLElement): () => void {
       }
       // The list runs from the top of the crane down, the layers from the bottom up.
       items[order]?.classList.toggle("on", t > 0.5);
-      // The track sinks away under the bogies.
-      if (index === 0) base.style.transform = `translateY(${12 * t}%)`;
     }
     one("axis").style.transform = `scaleY(${span(p, 0.12, 0.9)})`;
     one("count").textContent = `${loose} von ${layers.length} Baugruppen gelöst`;

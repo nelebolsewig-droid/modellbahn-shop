@@ -11,17 +11,18 @@ const IMAGES = "/startseite/edk6";
 /**
  * The assemblies of the EDK 6 from bottom to top, with their size in H0. `x`/`y` is where
  * each one moves to in the exploded view (% of the picture): the stack lifts straight up
- * along the crane's axis, the jib slides out along the track. `tag` is where its number
+ * along the crane's axis, the jib slides out along the track. The track stays where it is;
+ * the two bogies lift off it together, last of all. `tag` is where its number
  * sits in the picture (%).
  */
 const PARTS = [
-  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: 5, tag: [14, 72] },
-  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: 5, tag: [50, 75] },
-  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -4, tag: [54, 70] },
-  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -14, tag: [45, 68] },
-  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -27, tag: [18, 60] },
-  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -8, tag: [55, 44] },
-  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -38, tag: [40, 54] },
+  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -3, tag: [14, 72] },
+  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -3, tag: [50, 75] },
+  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -11, tag: [54, 70] },
+  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -21, tag: [45, 68] },
+  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -34, tag: [18, 60] },
+  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -15, tag: [55, 44] },
+  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -45, tag: [40, 54] },
 ] as const;
 
 /**
