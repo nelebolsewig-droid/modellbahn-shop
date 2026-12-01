@@ -561,22 +561,24 @@ def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> Mai
     """How to pay in advance: account, amount, reference and deadline (ADR 0022)."""
     due = order.payment_due_at
     deadline = f" bis {_local_time(due)}" if due is not None else ""
-    rows = _transfer_rows(order, bank)
     return MailContent(
-        subject=f"So bezahlst du deine Bestellung {order.number} per Überweisung",
+        subject=f"Danke für deine Bestellung {order.number}! So bezahlst du per Überweisung",
         greeting=_greeting(order),
         paragraphs=(
-            f"du bezahlst deine Bestellung {order.number} per Vorkasse. Bitte überweise den "
-            f"Betrag{deadline} auf unser Konto und gib als Verwendungszweck nur die "
-            "Bestellnummer an; so ordnen wir deine Zahlung sicher zu.",
+            f"vielen Dank für deine Bestellung {order.number}! Wir freuen uns schon darauf, "
+            "sie für dich fertig zu machen.",
+            f"Du hast Vorkasse gewählt. Überweise den Betrag einfach{deadline} auf unser "
+            "Konto. Als Verwendungszweck reicht deine Bestellnummer, so finden wir deine "
+            "Zahlung sofort.",
         ),
-        rows=rows,
+        rows=_transfer_rows(order, bank),
         action=_girocode_action(order, base_url),
         closing=(
-            "Auf der Seite hinter dem Knopf steht ein GiroCode, den deine Banking-App scannen "
-            "kann; dann sind alle Angaben schon ausgefüllt.",
-            "Sobald das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket "
-            "fertig. Kommt bis zum Ende der Frist nichts an, stornieren wir die Bestellung.",
+            "Noch bequemer geht es mit dem GiroCode hinter dem Knopf: Deine Banking-App "
+            "scannt ihn, und alle Angaben sind schon ausgefüllt.",
+            "Sobald dein Geld bei uns ist, sagen wir dir Bescheid und machen dein Paket "
+            "fertig. Ohne Zahlung bis zum Ende der Frist wird die Bestellung automatisch "
+            "storniert.",
         ),
     )
 

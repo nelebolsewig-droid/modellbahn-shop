@@ -92,7 +92,9 @@ class TestChoosing:
         received, details = mails_to(mailer, CUSTOMER)
         # Sent after the choice, the receipt names the transfer's deadline (CET, 10 days).
         assert "Bitte bezahle bis 01.11.2026, 11:00 Uhr" in received.text
-        assert details.subject == f"So bezahlst du deine Bestellung {order.number} per Überweisung"
+        assert details.subject == (
+            f"Danke für deine Bestellung {order.number}! So bezahlst du per Überweisung"
+        )
         assert "DE89 3704 0044 0532 0130 00" in details.text
         assert "Modellbahn-Shop Testkonto" in details.text
         assert order.number in details.text
