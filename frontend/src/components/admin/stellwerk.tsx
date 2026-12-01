@@ -69,8 +69,8 @@ async function activeModels(signal?: AbortSignal): Promise<ProductListItemOut[]>
 
 /**
  * Heute: what the day asks for, as four counts (to pack, to make, unpaid, models with an
- * empty shelf). A tap on a count lists what is behind it. Beside it the printers and the
- * next fair, below it the live feed. A packer sees the counts a packer can act on.
+ * empty shelf). A tap on a count lists what is behind it. Below it the printers and the
+ * live feed, beside them the visitors, at the foot the next fair. A packer sees the counts a packer can act on.
  */
 function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () => void }) {
   const office = OFFICE_ROLES.has(staff.role);
@@ -191,70 +191,68 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
         ))}
       </div>
 
+      {/* The wide side carries the work (tasks, printers, live feed), the narrow side the
+          figures; the next fair closes the page across the full width. Every block keeps
+          the same distance (1.25rem) to its neighbours. */}
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <section aria-live="polite" className="bg-surface px-5 pt-5 pb-2 sm:px-6">
-          {selected === "ship" ? (
-            <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
-              {[...ready].reverse().map((order) => (
-                <OrderTask key={order.id} order={order} now={now} action="Packen" primary />
-              ))}
-            </TaskList>
-          ) : selected === "make" ? (
-            <TaskList
-              title="Zu fertigen"
-              note="am längsten wartend zuerst"
-              query={toMake}
-              empty="Gerade nichts zu fertigen: Jede bezahlte Bestellung hat ihre Stücke."
-            >
-              {(toMake.data?.items ?? []).map((row) => (
-                <MakeTask key={row.variant_id} row={row} />
-              ))}
-            </TaskList>
-          ) : selected === "unpaid" ? (
-            <TaskList title="Zahlung offen" note="älteste zuerst" query={unpaid} empty="Keine Bestellung wartet auf ihr Geld.">
-              {[...(unpaid.data?.items ?? [])].reverse().map((order) => (
-                <OrderTask key={order.id} order={order} now={now} action="Ansehen" />
-              ))}
-            </TaskList>
-          ) : (
-            <TaskList
-              title="Ohne Bestand"
-              note="wird auf Bestellung gefertigt"
-              query={models.isError ? models : stock.isError ? stock : models.isPending ? models : stock}
-              empty="Von jedem Modell im Shop liegt etwas im Regal."
-            >
-              {(empty ?? []).map((item) => (
-                <Task
-                  key={item.id}
-                  lead={item.scale_codes.join(" ")}
-                  title={item.name}
-                  sub={formatProductNumber(item.number)}
-                  href={`/admin/modelle/${item.id}` as Route}
-                  action="Öffnen"
-                />
-              ))}
-            </TaskList>
-          )}
-        </section>
+        <div className="grid min-w-0 gap-5">
+          <section aria-live="polite" className="bg-surface px-5 pt-5 pb-2 sm:px-6">
+            {selected === "ship" ? (
+              <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
+                {[...ready].reverse().map((order) => (
+                  <OrderTask key={order.id} order={order} now={now} action="Packen" primary />
+                ))}
+              </TaskList>
+            ) : selected === "make" ? (
+              <TaskList
+                title="Zu fertigen"
+                note="am längsten wartend zuerst"
+                query={toMake}
+                empty="Gerade nichts zu fertigen: Jede bezahlte Bestellung hat ihre Stücke."
+              >
+                {(toMake.data?.items ?? []).map((row) => (
+                  <MakeTask key={row.variant_id} row={row} />
+                ))}
+              </TaskList>
+            ) : selected === "unpaid" ? (
+              <TaskList title="Zahlung offen" note="älteste zuerst" query={unpaid} empty="Keine Bestellung wartet auf ihr Geld.">
+                {[...(unpaid.data?.items ?? [])].reverse().map((order) => (
+                  <OrderTask key={order.id} order={order} now={now} action="Ansehen" />
+                ))}
+              </TaskList>
+            ) : (
+              <TaskList
+                title="Ohne Bestand"
+                note="wird auf Bestellung gefertigt"
+                query={models.isError ? models : stock.isError ? stock : models.isPending ? models : stock}
+                empty="Von jedem Modell im Shop liegt etwas im Regal."
+              >
+                {(empty ?? []).map((item) => (
+                  <Task
+                    key={item.id}
+                    lead={item.scale_codes.join(" ")}
+                    title={item.name}
+                    sub={formatProductNumber(item.number)}
+                    href={`/admin/modelle/${item.id}` as Route}
+                    action="Öffnen"
+                  />
+                ))}
+              </TaskList>
+            )}
 
-        <HallGlance now={now} />
-      </div>
-
-      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
-        {/* The browser gave up on the live feed. If the session has ended,
-            re-checking it sends the page to the login; otherwise the feed retries. */}
-        <EventFeed onStreamClosed={onStreamClosed} />
-        <SystemStatus />
-      </div>
-
-      {/* Nice to know, not to act on: the next fair and the visitors sit at the foot, quiet.
-          Every block on this page keeps the same distance (1.25rem) to its neighbours. */}
-      {office ? (
-        <div className="mt-5 grid gap-5 text-ink-secondary md:grid-cols-2 xl:grid-cols-[1.6fr_1fr]">
-          <NextFair />
-          <VisitorsGlance />
+          </section>
+          <HallGlance now={now} />
+          {/* The browser gave up on the live feed. If the session has ended,
+              re-checking it sends the page to the login; otherwise the feed retries. */}
+          <EventFeed onStreamClosed={onStreamClosed} />
         </div>
-      ) : null}
+        <div className="grid min-w-0 gap-5">
+          {office ? <VisitorsGlance /> : null}
+          <SystemStatus />
+        </div>
+      </div>
+
+      {office ? <NextFair /> : null}
     </>
   );
 }
@@ -481,7 +479,7 @@ function HallGlance({ now }: { now: Date }) {
       ) : printers.length === 0 ? (
         <p className="mt-4 text-small text-ink-secondary">Noch kein Drucker eingerichtet.</p>
       ) : (
-        <ul className="mt-1">
+        <ul className="mt-1 grid gap-x-8 sm:grid-cols-2">
           {printers.map((desk) => (
             <PrinterLine key={desk.id} desk={desk} now={now} />
           ))}
@@ -543,7 +541,7 @@ function NextFair() {
     return null;
   }
   return (
-    <section className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-sunken/60 px-4 py-2.5 text-small">
+    <section className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-surface px-5 py-4 text-ink-secondary sm:px-6">
       <p className="min-w-0 truncate">
         <span className="label-caps mr-2">Nächste Messe</span>
         <span className="text-ink">{next ? `${next.name} · ${untilText(next.starts_on, today)}` : "Keine im Kalender"}</span>
