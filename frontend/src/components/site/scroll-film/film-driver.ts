@@ -10,6 +10,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 const span = (p: number, from: number, to: number) => clamp((p - from) / (to - from), 0, 1);
 
 const PHONE_WIDTH = 820;
+/** The share of the scroll way on which the crane comes in before it opens. */
+const ARRIVAL = 0.22;
 
 /** How far a pinned chapter has been scrolled through, 0 to 1. */
 function progress(element: HTMLElement): number {
@@ -52,13 +54,15 @@ export function startFilm(root: HTMLElement): () => void {
     bar.style.opacity = inFilm ? "1" : "0";
     bar.style.transform = `scaleX(${total > 0 ? clamp(window.scrollY / total, 0, 1) : 0})`;
 
-    // The crane stands whole beside the headline; from the first scroll on the headline
-    // makes way for the list of parts and one assembly after the other leaves the crane.
-    const p = progress(one("zerlegen"));
+    // First the crane comes in: it grows towards the viewer while the word spreads
+    // behind it. Only then (`p`) the headline makes way for the list of parts and the
+    // crane opens assembly by assembly, bottom up.
+    const scrolled = progress(one("zerlegen"));
+    const arrive = ease(span(scrolled, 0, ARRIVAL));
+    const p = span(scrolled, ARRIVAL, 1);
     const phone = window.innerWidth < PHONE_WIDTH;
     const word = one("word");
-    const spread = ease(span(p, 0, 0.3));
-    word.style.transform = `translateY(${lerp(-62, -40, spread)}%) scale(${lerp(1, 1.5, spread)})`;
+    word.style.transform = `translateY(${lerp(-62, -40, arrive)}%) scale(${lerp(1, 1.5, arrive)})`;
     word.style.opacity = String(1 - span(p, 0.04, 0.22));
 
     const copy = one("heroCopy");
@@ -67,7 +71,7 @@ export function startFilm(root: HTMLElement): () => void {
     copy.style.opacity = String(1 - copyGone);
     // A faded-out button must not be clickable or reachable by keyboard.
     copy.toggleAttribute("inert", copyGone >= 1);
-    one("hint").style.opacity = String(1 - span(p, 0, 0.05));
+    one("hint").style.opacity = String(1 - span(scrolled, 0, 0.04));
 
     // The list of parts comes in where the headline stood; beside it the crane moves over.
     const parts = one("parts");
@@ -76,8 +80,11 @@ export function startFilm(root: HTMLElement): () => void {
     parts.style.transform = `translateY(${lerp(40, 0, listed)}px)`;
     const kit = one("kit");
     const aside = phone ? 0 : (parts.offsetWidth + parts.offsetLeft - kit.offsetLeft - kit.offsetWidth) / 2;
-    const shrink = lerp(1, 0.86, span(p, 0.15, 0.9));
-    kit.style.transform = `translateX(${aside * (1 - listed)}px) scale(${shrink})`;
+    const arrived = lerp(phone ? 0.86 : 0.8, phone ? 1.04 : 1.1, arrive);
+    const shrink = lerp(arrived, 0.86, span(p, 0.04, 0.9));
+    // The crane moves down while it opens, so the stack has room to rise.
+    const sink = lerp(0, phone ? 6 : 11, ease(span(p, 0.08, 0.6)));
+    kit.style.transform = `translate(${aside * (1 - listed)}px, ${sink}%) scale(${shrink})`;
 
     const swap = span(p, 0.03, 0.08);
     one("whole").style.opacity = String(1 - swap);
@@ -86,13 +93,30 @@ export function startFilm(root: HTMLElement): () => void {
     const glow = one("glow");
     glow.style.opacity = String(span(p, 0.08, 0.5));
     glow.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 1.15, span(p, 0.08, 0.9))})`;
+    // The crane opens from the bottom up: first the bogies drop onto the sinking track,
+    // then one gap after the other opens upwards. Whatever sits above a gap rides up
+    // with it, so every assembly of the stack is the sum of the gaps below it.
     let loose = 0;
+    let lifted = 0; // how far the stack has risen up to this layer, in % of the picture
+    let below = 0; // where the stack layer below ends up
+    const risen: number[] = [];
     for (const [index, layer] of layers.entries()) {
-      const order = layers.length - 1 - index; // the top assemblies leave first
-      const t = ease(span(p, 0.1 + order * 0.11, 0.3 + order * 0.11));
+      const t = ease(span(p, 0.1 + index * 0.11, 0.3 + index * 0.11));
       if (t > 0.5) loose += 1;
-      const { x = "0", y = "0" } = layer.dataset;
-      const move = `translate(${Number(x) * t}%, ${Number(y) * t}%)`;
+      const x = Number(layer.dataset.x ?? 0);
+      const y = Number(layer.dataset.y ?? 0);
+      const rides = layer.dataset.rides;
+      let dy = y * t; // the bogies only drop
+      if (rides !== undefined) {
+        // The jib rides up with the assembly it is hinged to, then slides out along the track.
+        dy = Math.max(y, risen[Number(rides)] ?? 0);
+      } else if (y < 0) {
+        lifted += (y - below) * t;
+        below = y;
+        dy = lifted;
+      }
+      risen.push(dy);
+      const move = `translate(${x * t}%, ${dy}%)`;
       layer.style.opacity = String(swap);
       layer.style.transform = move;
       const tag = tags[index];
@@ -101,7 +125,7 @@ export function startFilm(root: HTMLElement): () => void {
         tag.style.opacity = String(span(t, 0.6, 1));
       }
       // The list runs from the top of the crane down, the layers from the bottom up.
-      items[order]?.classList.toggle("on", t > 0.5);
+      items[layers.length - 1 - index]?.classList.toggle("on", t > 0.5);
       // The track sinks away under the bogies.
       if (index === 0) base.style.transform = `translateY(${12 * t}%)`;
     }
