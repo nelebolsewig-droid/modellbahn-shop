@@ -37,6 +37,7 @@ from modellbahn.modules.sales.domain.events import (
     OrderPlaced,
     OrderRefunded,
     OrderShipped,
+    PaymentReminderDue,
     WithdrawalReceived,
 )
 from modellbahn.modules.sales.domain.model import Order, OrderStatus
@@ -81,6 +82,7 @@ class SalesHandlers:
         registry.register(OrderPlaced, self.send_receipt)
         registry.register(OrderPaid, self.send_confirmation)
         registry.register(BankTransferChosen, self.send_transfer_details)
+        registry.register(PaymentReminderDue, self.send_payment_reminder)
         registry.register(OrderShipped, self.send_shipped_notice)
         registry.register(OrderCancelled, self.send_cancellation_notice)
         registry.register(OrderRefunded, self.send_refund_notice)
@@ -138,6 +140,15 @@ class SalesHandlers:
             # Paid or cancelled before the mail went out, or no account any more.
             return
         content = mails.bank_transfer_mail(order, bank=self._bank, base_url=self._base_url)
+        await self._send(event, order, content)
+
+    async def send_payment_reminder(self, event: PaymentReminderDue) -> None:
+        """The friendly reminder of a transfer that has not come in."""
+        order = await self._order(event)
+        if order is None or self._bank is None or order.awaited_transfer is None:
+            # Paid or cancelled before the mail went out, or no account any more.
+            return
+        content = mails.payment_reminder_mail(order, bank=self._bank, base_url=self._base_url)
         await self._send(event, order, content)
 
     async def send_confirmation(self, event: OrderPaid) -> None:

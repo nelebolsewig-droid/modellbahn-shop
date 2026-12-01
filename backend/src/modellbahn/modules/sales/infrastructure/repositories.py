@@ -47,6 +47,7 @@ from modellbahn.modules.sales.domain.labels import LabelStatus, ShippingLabel
 from modellbahn.modules.sales.domain.model import (
     BANK_TRANSFER,
     BANK_TRANSFER_TIMEOUT,
+    PAYMENT_REMINDER_AFTER,
     PAYMENT_TIMEOUT,
     Cart,
     CustomerAddress,
@@ -179,6 +180,26 @@ class SqlOrderRepository:
                     and_(orders.c.placed_at <= now - PAYMENT_TIMEOUT, ~by_transfer),
                     orders.c.placed_at <= now - BANK_TRANSFER_TIMEOUT,
                 ),
+            )
+            .order_by(orders.c.placed_at)
+            .limit(limit)
+        )
+        return list((await self._session.execute(statement)).scalars())
+
+    async def payment_reminder_ids(self, now: datetime, limit: int) -> list[UUID]:
+        by_transfer = exists().where(
+            payments.c.order_id == orders.c.id,
+            payments.c.provider == BANK_TRANSFER,
+            payments.c.status == PaymentStatus.PENDING,
+        )
+        statement = (
+            select(orders.c.id)
+            .where(
+                orders.c.status == OrderStatus.PENDING_PAYMENT,
+                orders.c.payment_reminded_at.is_(None),
+                orders.c.placed_at <= now - PAYMENT_REMINDER_AFTER,
+                orders.c.placed_at > now - BANK_TRANSFER_TIMEOUT,
+                by_transfer,
             )
             .order_by(orders.c.placed_at)
             .limit(limit)

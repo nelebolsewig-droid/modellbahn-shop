@@ -806,6 +806,80 @@ export const useStartMakingOrder = <TError = ErrorType<Problem | ValidationProbl
       > => {
       return useMutation(getStartMakingOrderMutationOptions(options), queryClient);
     }
+    export const getRemindOrderPaymentUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/payment-reminder`
+}
+
+/**
+ * Payment in advance (ADR 0022). The shop also reminds by itself after seven days; this sends a reminder now, again if need be.
+ * @summary Remind the customer of the bank transfer still to come (by e-mail)
+ */
+export const remindOrderPayment = async (orderId: string, options?: Parameters<typeof apiFetch>[1]): Promise<AdminOrderOut> => {
+
+  return apiFetch<AdminOrderOut>(getRemindOrderPaymentUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemindOrderPaymentMutationKey = () => ['remindOrderPayment'] as const;
+
+export const getRemindOrderPaymentMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof remindOrderPayment>>, TError,RemindOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof remindOrderPayment>>, TError,RemindOrderPaymentMutationVariables, TContext> => {
+
+const mutationKey = getRemindOrderPaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof remindOrderPayment>>, RemindOrderPaymentMutationVariables> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  remindOrderPayment(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemindOrderPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof remindOrderPayment>>>
+
+    export type RemindOrderPaymentMutationError = ErrorType<Problem | ValidationProblem>
+    export type RemindOrderPaymentMutationVariables = {orderId: string}
+
+    /**
+ * @summary Remind the customer of the bank transfer still to come (by e-mail)
+ */
+export const useRemindOrderPayment = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof remindOrderPayment>>, TError,RemindOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof remindOrderPayment>>,
+        TError,
+        RemindOrderPaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemindOrderPaymentMutationOptions(options), queryClient);
+    }
     export const getRefundOrderUrl = (orderId: string,) => {
 
 

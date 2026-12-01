@@ -166,6 +166,20 @@ async def confirm_bank_transfer(
 
 
 @router.post(
+    "/{order_id}/payment-reminder",
+    operation_id="remindOrderPayment",
+    summary="Remind the customer of the bank transfer still to come (by e-mail)",
+    description="Payment in advance (ADR 0022). The shop also reminds by itself after seven "
+    "days; this sends a reminder now, again if need be.",
+    responses=problems({**STAFF_ACCESS, **ORDER_NOT_FOUND, 409: ["invalid_order_state"]}),
+)
+async def remind_order_payment(
+    order_id: UUID, _: OrderManager, service: OrderServiceDep
+) -> AdminOrderOut:
+    return AdminOrderOut.from_details(await service.remind_payment(order_id))
+
+
+@router.post(
     "/{order_id}/refunds",
     operation_id="refundOrder",
     summary="Give money back after a return (the customer gets an e-mail)",

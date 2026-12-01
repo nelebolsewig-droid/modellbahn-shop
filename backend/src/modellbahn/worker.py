@@ -84,6 +84,7 @@ _logger = structlog.get_logger("modellbahn.worker")
 
 STALE_UPLOAD_SWEEP_INTERVAL: Final = timedelta(hours=1)
 OVERDUE_ORDER_SWEEP_INTERVAL: Final = timedelta(minutes=15)
+PAYMENT_REMINDER_SWEEP_INTERVAL: Final = timedelta(minutes=30)
 PENDING_PAYMENT_CHECK_INTERVAL: Final = timedelta(minutes=2)
 REFUND_REMINDER_INTERVAL: Final = timedelta(days=1)
 EXPIRED_CART_SWEEP_INTERVAL: Final = timedelta(hours=6)
@@ -223,6 +224,11 @@ async def run_worker(
             name="sales.cancel_overdue_orders",
             interval=OVERDUE_ORDER_SWEEP_INTERVAL,
             run=order_service.cancel_overdue,
+        ),
+        PeriodicJob(
+            name="sales.remind_unpaid_orders",
+            interval=PAYMENT_REMINDER_SWEEP_INTERVAL,
+            run=order_service.remind_unpaid,
         ),
         PeriodicJob(
             name="sales.reconcile_payments",

@@ -136,6 +136,15 @@ class BankTransferChosen(_OrderEvent):
     aggregate_type: ClassVar[str] = ORDER_AGGREGATE
 
 
+@domain_event
+@dataclass(frozen=True, kw_only=True)
+class PaymentReminderDue(_OrderEvent):
+    """The transfer has not come in: the customer gets a friendly reminder."""
+
+    event_type: ClassVar[str] = "sales.order.payment_reminder_due"
+    aggregate_type: ClassVar[str] = ORDER_AGGREGATE
+
+
 WITHDRAWAL_AGGREGATE: Final = "sales.withdrawal"
 
 

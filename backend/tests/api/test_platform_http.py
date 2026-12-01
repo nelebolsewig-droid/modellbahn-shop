@@ -204,6 +204,10 @@ EXPECTED_OPERATIONS = {
         "confirmBankTransfer",
         "admin-sales",
     ),
+    ("POST", "/api/v1/admin/orders/{order_id}/payment-reminder"): (
+        "remindOrderPayment",
+        "admin-sales",
+    ),
     ("POST", "/api/v1/store/withdrawals"): ("withdrawContract", "store-sales"),
     ("GET", "/api/v1/admin/withdrawals"): ("listWithdrawals", "admin-sales"),
     ("POST", "/api/v1/admin/orders/{order_id}/refunds"): ("refundOrder", "admin-sales"),

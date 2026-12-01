@@ -113,6 +113,7 @@ orders = Table(
     Column("making_started_at", DateTime(timezone=True)),
     # When the staff pressed „Lackierung & Montage“ (ADR 0046).
     Column("finishing_started_at", DateTime(timezone=True)),
+    Column("payment_reminded_at", DateTime(timezone=True)),
     CheckConstraint("status IN ('pending_payment', 'paid', 'shipped', 'cancelled')", name="status"),
     CheckConstraint(
         "(lead_time_min_weeks IS NULL) = (lead_time_max_weeks IS NULL)", name="lead_time_pair"

@@ -625,6 +625,10 @@ class AdminOrderOut(OrderOut):
     repayment: RepaymentOut | None = Field(
         description="A refund of a bank transfer that still has to be transferred back."
     )
+    payment_reminded_at: datetime | None = Field(
+        default=None,
+        description="When the customer was last reminded of the bank transfer still to come.",
+    )
 
     @classmethod
     def from_details(cls, details: OrderDetails, *, bank: BankAccount | None = None) -> Self:
@@ -639,6 +643,7 @@ class AdminOrderOut(OrderOut):
             channel=order.channel,
             external_ref=order.external_ref,
             repayment=RepaymentOut.from_order(order),
+            payment_reminded_at=order.payment_reminded_at,
         )
 
 

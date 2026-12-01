@@ -22,6 +22,7 @@ from modellbahn.modules.sales.domain.errors import InvalidFieldError, InvalidOrd
 from modellbahn.modules.sales.domain.model import (
     BANK_TRANSFER,
     BANK_TRANSFER_TIMEOUT,
+    PAYMENT_REMINDER_AFTER,
     PAYMENT_TIMEOUT,
     CancelReason,
     Order,
@@ -91,7 +92,9 @@ class TestChoosing:
         received, details = mails_to(mailer, CUSTOMER)
         # Sent after the choice, the receipt names the transfer's deadline (CET, 10 days).
         assert "Bitte bezahle bis 01.11.2026, 11:00 Uhr" in received.text
-        assert details.subject == f"So bezahlst du deine Bestellung {order.number} per Überweisung"
+        assert details.subject == (
+            f"Danke für deine Bestellung {order.number}! So bezahlst du per Überweisung"
+        )
         assert "DE89 3704 0044 0532 0130 00" in details.text
         assert "Modellbahn-Shop Testkonto" in details.text
         assert order.number in details.text
@@ -291,3 +294,81 @@ class TestRepayment:
         (payment,) = [p for p in repaid.payments if p.by_transfer]
         assert (payment.repaid_cents, payment.repay_iban) == (order.total_cents, None)
         assert await orders.open_repayments() == []
+
+
+class TestReminding:
+    async def test_after_seven_days_the_customer_is_reminded_once(
+        self,
+        carts: CartService,
+        checkout: CheckoutService,
+        orders: OrderService,
+        clock: FixedClock,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+        painted: UUID,
+    ) -> None:
+        order = await by_transfer(carts, checkout, painted)
+        clock.advance(PAYMENT_REMINDER_AFTER - timedelta(hours=1))
+        assert await orders.remind_unpaid() == 0
+        clock.advance(timedelta(hours=2))
+        assert await orders.remind_unpaid() == 1
+        assert await orders.remind_unpaid() == 0
+        reminded = (await orders.get(order.id)).order
+        assert reminded.payment_reminded_at == clock.now()
+        await deliver()
+        mail = mails_to(mailer, CUSTOMER)[-1]
+        assert mail.subject == f"Kleine Erinnerung zu deiner Bestellung {order.number}"
+        assert order.number in mail.text
+        assert "/bezahlen" in mail.text
+
+    async def test_no_reminder_at_night(
+        self,
+        carts: CartService,
+        checkout: CheckoutService,
+        orders: OrderService,
+        clock: FixedClock,
+        painted: UUID,
+    ) -> None:
+        await by_transfer(carts, checkout, painted)
+        # 10:00 UTC; twelve hours on it is night in Berlin.
+        clock.advance(PAYMENT_REMINDER_AFTER + timedelta(hours=12))
+        assert await orders.remind_unpaid() == 0
+        clock.advance(timedelta(hours=12))
+        assert await orders.remind_unpaid() == 1
+
+    async def test_a_paid_order_is_not_reminded(
+        self,
+        carts: CartService,
+        checkout: CheckoutService,
+        orders: OrderService,
+        clock: FixedClock,
+        painted: UUID,
+    ) -> None:
+        order = await by_transfer(carts, checkout, painted)
+        await orders.confirm_bank_transfer(order.id)
+        clock.advance(PAYMENT_REMINDER_AFTER + timedelta(hours=1))
+        assert await orders.remind_unpaid() == 0
+        with pytest.raises(InvalidOrderStateError):
+            await orders.remind_payment(order.id)
+
+    async def test_the_staff_remind_by_hand(
+        self,
+        carts: CartService,
+        checkout: CheckoutService,
+        orders: OrderService,
+        clock: FixedClock,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+        painted: UUID,
+    ) -> None:
+        order = await by_transfer(carts, checkout, painted)
+        await deliver()
+        before = len(mails_to(mailer, CUSTOMER))
+        clock.advance(timedelta(days=2))
+        reminded = (await orders.remind_payment(order.id)).order
+        assert reminded.payment_reminded_at == clock.now()
+        await deliver()
+        assert len(mails_to(mailer, CUSTOMER)) == before + 1
+        # Reminded by hand already: the job does not write again on day seven.
+        clock.advance(PAYMENT_REMINDER_AFTER)
+        assert await orders.remind_unpaid() == 0
