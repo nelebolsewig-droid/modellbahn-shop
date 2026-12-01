@@ -16,13 +16,13 @@ const IMAGES = "/startseite/edk6";
  * sits in the picture (%).
  */
 const PARTS = [
-  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -3, tag: [14, 72] },
-  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -3, tag: [50, 75] },
-  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -11, tag: [54, 70] },
-  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -21, tag: [45, 68] },
-  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -34, tag: [18, 60] },
-  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -15, tag: [55, 44] },
-  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -45, tag: [40, 54] },
+  { file: "drehgestell-hinten", name: "Drehgestell hinten", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -9, tag: [14, 72] },
+  { file: "drehgestell-vorn", name: "Drehgestell vorn", size: "30,9 × 34,9 × 8,7 mm", x: 0, y: -9, tag: [50, 75] },
+  { file: "unterwagen", name: "Unterwagen", size: "96,9 × 37,0 × 14,3 mm", x: 0, y: -17, tag: [54, 70] },
+  { file: "grundplatte", name: "Grundplatte", size: "49,3 × 36,6 × 13,1 mm", x: 0, y: -27, tag: [45, 68] },
+  { file: "gehaeuse", name: "Gehäuse", size: "53,0 × 41,0 × 42,2 mm", x: 0, y: -40, tag: [18, 60] },
+  { file: "ausleger", name: "Knickausleger", size: "141,5 × 29,9 × 188,4 mm", x: 17, y: -21, tag: [55, 44] },
+  { file: "seilklappe", name: "Seilklappe", size: "7,4 × 21,6 × 3,4 mm", x: 0, y: -51, tag: [40, 54] },
 ] as const;
 
 /**

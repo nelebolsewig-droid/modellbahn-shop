@@ -83,7 +83,7 @@ export function startFilm(root: HTMLElement): () => void {
     const arrived = lerp(phone ? 0.86 : 0.8, phone ? 1.04 : 1.1, arrive);
     const shrink = lerp(arrived, 0.86, span(p, 0.04, 0.9));
     // The crane moves down while it opens, so the stack has room to rise.
-    const sink = lerp(0, phone ? 9 : 15, ease(span(p, 0.08, 0.6)));
+    const sink = lerp(0, phone ? 12 : 18, ease(span(p, 0.08, 0.6)));
     kit.style.transform = `translate(${aside * (1 - listed)}px, ${sink}%) scale(${shrink})`;
 
     const swap = span(p, 0.03, 0.08);
