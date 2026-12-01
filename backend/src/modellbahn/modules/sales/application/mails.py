@@ -584,28 +584,30 @@ def bank_transfer_mail(order: Order, *, bank: BankAccount, base_url: str) -> Mai
 def payment_reminder_mail(order: Order, *, bank: BankAccount, base_url: str) -> MailContent:
     """A friendly reminder: the transfer for an order paid in advance has not come in."""
     due = order.payment_due_at
-    deadline = (
-        f"Damit wir deine Bestellung nicht stornieren müssen, überweise den Betrag bitte bis "
-        f"{_local_time(due)}."
+    keep = (
+        f"Wir halten deine Bestellung gern bis {_local_time(due)} für dich bereit."
         if due is not None
-        else "Bitte überweise den Betrag bald, damit wir deine Bestellung nicht stornieren müssen."
+        else "Wir halten deine Bestellung gern noch ein paar Tage für dich bereit."
     )
     return MailContent(
-        subject=f"Erinnerung: Deine Überweisung für {order.number} fehlt noch",
+        subject=f"Kleine Erinnerung zu deiner Bestellung {order.number}",
         greeting=_greeting(order),
         paragraphs=(
-            f"vielen Dank noch einmal für deine Bestellung {order.number}. Bei uns ist bisher "
-            "keine Überweisung dafür angekommen; vielleicht ist sie im Alltag untergegangen.",
-            deadline,
+            f"schön, dass du bei uns bestellt hast! Wir freuen uns schon darauf, deine "
+            f"Bestellung {order.number} für dich fertig zu machen.",
+            "Uns ist aufgefallen, dass deine Überweisung noch nicht bei uns angekommen ist. "
+            "Das geht im Alltag ja schnell mal unter, deshalb hier noch einmal alle Angaben. "
+            + keep,
         ),
         rows=_transfer_rows(order, bank),
         action=_girocode_action(order, base_url),
         closing=(
-            "Hast du schon überwiesen? Dann ist alles gut und diese E-Mail hat sich mit deiner "
-            "Zahlung gekreuzt; eine Überweisung braucht oft ein, zwei Werktage. Sobald das Geld "
-            "da ist, bekommst du eine Bestätigung.",
-            "Möchtest du die Bestellung doch nicht mehr? Dann musst du nichts tun: Ohne Zahlung "
-            "wird sie nach Ablauf der Frist automatisch storniert.",
+            "Du hast schon überwiesen? Dann vielen Dank, und diese E-Mail hat sich einfach mit "
+            "deiner Zahlung gekreuzt. Eine Überweisung braucht manchmal ein, zwei Werktage; "
+            "sobald das Geld da ist, melden wir uns bei dir.",
+            "Und falls du es dir anders überlegt hast, ist das auch völlig in Ordnung. Du "
+            "musst nichts weiter tun, die Bestellung wird nach der Frist einfach wieder "
+            "freigegeben.",
         ),
     )
 

@@ -315,7 +315,7 @@ class TestReminding:
         assert reminded.payment_reminded_at == clock.now()
         await deliver()
         mail = mails_to(mailer, CUSTOMER)[-1]
-        assert mail.subject == f"Erinnerung: Deine Überweisung für {order.number} fehlt noch"
+        assert mail.subject == f"Kleine Erinnerung zu deiner Bestellung {order.number}"
         assert order.number in mail.text
         assert "/bezahlen" in mail.text
 
