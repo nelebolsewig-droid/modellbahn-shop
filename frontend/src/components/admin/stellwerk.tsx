@@ -146,10 +146,10 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="label-caps text-ink-secondary">{formatWeekdayDate(now)}</p>
-          <h1 className="mt-3 text-title break-words sm:text-display xl:text-[4rem] xl:leading-none">
+          <h1 className="mt-2 text-title break-words sm:text-display">
             {greetingFor(now)}, {staff.display_name}.
           </h1>
-          <p className="mt-3 text-[1.125rem] text-ink-secondary">{dayLine(stepsLoading ? null : steps.length, ready.length)}</p>
+          <p className="mt-2 text-ink-secondary">{dayLine(stepsLoading ? null : steps.length, ready.length)}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {office ? (
@@ -168,7 +168,7 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
       <div
         role="group"
         aria-label="Was heute ansteht"
-        className={cn("mt-8 grid grid-cols-2 gap-3 sm:gap-4", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
+        className={cn("mt-5 grid grid-cols-2 gap-3", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
       >
         {tiles.map((tile) => (
           <button
@@ -178,12 +178,12 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
             onClick={() => setChosen(tile.key)}
             className={cn(
               CUT,
-              "flex min-h-[6.5rem] cursor-pointer flex-col justify-between gap-2 px-4 pt-3.5 pb-3 sm:min-h-[7.5rem] sm:px-5 sm:pt-4 sm:pb-3.5 text-left text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+              "flex min-h-[5.5rem] cursor-pointer flex-col justify-between gap-1.5 px-4 pt-3 pb-2.5 sm:min-h-[6rem] sm:px-5 text-left text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
               tile.key === selected ? "bg-action" : "bg-surface hover:bg-sunken",
             )}
           >
             <span className="label-caps">{tile.label}</span>
-            <span className="font-display text-[2.5rem] leading-[0.8] sm:text-[3.25rem] font-extrabold tracking-[-0.05em] tabular-nums">
+            <span className="font-display text-[2.25rem] leading-[0.8] sm:text-[2.75rem] font-extrabold tracking-[-0.05em] tabular-nums">
               {tile.count}
             </span>
             <span className="text-small">{tile.hint}</span>
@@ -191,7 +191,7 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
         ))}
       </div>
 
-      <div className="mt-7 grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
         <section aria-live="polite" className="bg-surface px-5 pt-5 pb-2 sm:px-6">
           {selected === "ship" ? (
             <TaskList title="Heute zu versenden" note="älteste zuerst" query={paid} empty="Gerade muss nichts raus.">
@@ -237,19 +237,23 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
           )}
         </section>
 
-        <div className="grid gap-4">
-          <HallGlance now={now} />
-          {office ? <NextFair /> : null}
-          {office ? <VisitorsGlance /> : null}
-        </div>
+        <HallGlance now={now} />
       </div>
 
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* The browser gave up on the live feed. If the session has ended,
             re-checking it sends the page to the login; otherwise the feed retries. */}
         <EventFeed onStreamClosed={onStreamClosed} />
         <SystemStatus />
       </div>
+
+      {/* Nice to know, not to act on: the next fair and the visitors sit at the foot, quiet. */}
+      {office ? (
+        <div className="mt-8 grid gap-3 border-t border-line pt-4 text-ink-secondary md:grid-cols-2">
+          <NextFair />
+          <VisitorsGlance />
+        </div>
+      ) : null}
     </>
   );
 }
@@ -280,7 +284,7 @@ function NextSteps({ steps, loading }: { steps: readonly NextStep[]; loading: bo
   const [all, setAll] = useState(false);
   const shown = all ? steps : steps.slice(0, STEPS_SHOWN);
   return (
-    <section aria-labelledby="als-naechstes" className="mt-8 border-[1.5px] border-ink bg-surface px-5 pt-5 pb-3 sm:px-6">
+    <section aria-labelledby="als-naechstes" className="mt-5 border-[1.5px] border-ink bg-surface px-5 pt-4 pb-2 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="als-naechstes" className="text-heading">
           Als Nächstes
@@ -538,15 +542,13 @@ function NextFair() {
     return null;
   }
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 border-[1.5px] border-ink px-5 py-4 sm:px-6">
-      <div className="min-w-0">
-        <h2 className="label-caps font-normal text-ink-secondary">Nächste Messe</h2>
-        <p className="mt-1 text-[1.0625rem] font-semibold">
-          {next ? `${next.name} · ${untilText(next.starts_on, today)}` : "Keine Messe im Kalender"}
-        </p>
-        {next ? <p className="text-small text-ink-secondary">{[next.when, next.city].filter(Boolean).join(" · ")}</p> : null}
-      </div>
-      <Link href="/admin/messen" className="font-semibold text-accent hover:underline hover:underline-offset-4">
+    <section className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-sunken/60 px-4 py-2.5 text-small">
+      <p className="min-w-0 truncate">
+        <span className="label-caps mr-2">Nächste Messe</span>
+        <span className="text-ink">{next ? `${next.name} · ${untilText(next.starts_on, today)}` : "Keine im Kalender"}</span>
+        {next?.city ? ` · ${next.city}` : null}
+      </p>
+      <Link href="/admin/messen" className="shrink-0 font-semibold text-accent hover:underline hover:underline-offset-4">
         {next ? "Zur Messe" : "Messe eintragen"}
       </Link>
     </section>
