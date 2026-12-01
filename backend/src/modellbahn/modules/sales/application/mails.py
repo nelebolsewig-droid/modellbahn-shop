@@ -595,9 +595,8 @@ def payment_reminder_mail(order: Order, *, bank: BankAccount, base_url: str) -> 
         paragraphs=(
             f"schön, dass du bei uns bestellt hast! Wir freuen uns schon darauf, deine "
             f"Bestellung {order.number} für dich fertig zu machen.",
-            "Uns ist aufgefallen, dass deine Überweisung noch nicht bei uns angekommen ist. "
-            "Das geht im Alltag ja schnell mal unter, deshalb hier noch einmal alle Angaben. "
-            + keep,
+            "Deine Zahlung ist bei uns noch nicht eingegangen. Damit du nicht suchen musst, "
+            "findest du unten noch einmal alle Angaben für die Überweisung. " + keep,
         ),
         rows=_transfer_rows(order, bank),
         action=_girocode_action(order, base_url),
