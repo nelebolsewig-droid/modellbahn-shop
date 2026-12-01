@@ -168,7 +168,7 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
       <div
         role="group"
         aria-label="Was heute ansteht"
-        className={cn("mt-5 grid grid-cols-2 gap-3", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
+        className={cn("mt-5 grid grid-cols-2 gap-5", office ? "xl:grid-cols-[1.25fr_1fr_1fr_1fr]" : "xl:max-w-3xl")}
       >
         {tiles.map((tile) => (
           <button
@@ -240,16 +240,17 @@ function Today({ staff, onStreamClosed }: { staff: StaffOut; onStreamClosed: () 
         <HallGlance now={now} />
       </div>
 
-      <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
         {/* The browser gave up on the live feed. If the session has ended,
             re-checking it sends the page to the login; otherwise the feed retries. */}
         <EventFeed onStreamClosed={onStreamClosed} />
         <SystemStatus />
       </div>
 
-      {/* Nice to know, not to act on: the next fair and the visitors sit at the foot, quiet. */}
+      {/* Nice to know, not to act on: the next fair and the visitors sit at the foot, quiet.
+          Every block on this page keeps the same distance (1.25rem) to its neighbours. */}
       {office ? (
-        <div className="mt-8 grid gap-3 border-t border-line pt-4 text-ink-secondary md:grid-cols-2">
+        <div className="mt-5 grid gap-5 text-ink-secondary md:grid-cols-2 xl:grid-cols-[1.6fr_1fr]">
           <NextFair />
           <VisitorsGlance />
         </div>
@@ -284,7 +285,7 @@ function NextSteps({ steps, loading }: { steps: readonly NextStep[]; loading: bo
   const [all, setAll] = useState(false);
   const shown = all ? steps : steps.slice(0, STEPS_SHOWN);
   return (
-    <section aria-labelledby="als-naechstes" className="mt-5 border-[1.5px] border-ink bg-surface px-5 pt-4 pb-2 sm:px-6">
+    <section aria-labelledby="als-naechstes" className="mt-5 border-[1.5px] border-ink bg-surface px-5 pt-5 pb-2 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="als-naechstes" className="text-heading">
           Als Nächstes
