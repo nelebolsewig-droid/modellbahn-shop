@@ -87,7 +87,6 @@ class TestPrinters:
             "retired": 0,
             "printing": 0,
             "queued": 0,
-            "post_processing": 0,
         }
         reported = await ok(
             staff_client.post(
@@ -325,7 +324,6 @@ class TestPrintJobs:
         assert desk["printing"]["id"] == first["id"]
         assert [job["id"] for job in desk["queue"]] == [second["id"]]
 
-        await ok(packer_client.post(f"{BASE}/print-jobs/{first['id']}/take-off"))
         done = await ok(
             packer_client.post(
                 f"{BASE}/print-jobs/{first['id']}/complete",

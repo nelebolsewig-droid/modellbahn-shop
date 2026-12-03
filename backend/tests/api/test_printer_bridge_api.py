@@ -52,7 +52,7 @@ async def job(client: AsyncClient, number: int) -> dict[str, Any]:
 
 
 class TestPrinterBridge:
-    async def test_a_print_runs_from_start_to_post_processing(
+    async def test_a_finished_print_is_done_with_every_part_good(
         self, staff_client: AsyncClient, make_client: Any
     ) -> None:
         await printer(staff_client)
@@ -70,7 +70,9 @@ class TestPrinterBridge:
 
             (printed,) = await send(bridge, seen("finished"))
             assert printed["outcome"] == "printed"
-            assert (await job(staff_client, started["job_number"]))["status"] == "post_processing"
+            done = await job(staff_client, started["job_number"])
+            assert done["status"] == "done"
+            assert [(line["good"], line["failed"]) for line in done["lines"]] == [(4, 0)]
             # The printer still shows the finished print: it is booked once.
             assert (await send(bridge, seen("finished")))[0]["outcome"] == "nothing"
             assert (await send(bridge, seen("printing")))[0]["outcome"] == "already_booked"
@@ -143,7 +145,7 @@ class TestPrinterBridge:
             (first,) = await send(bridge, seen("printing"))
             (second,) = await send(bridge, seen("printing", task="t-2"))
             assert second["outcome"] == "started"
-            assert (await job(staff_client, first["job_number"]))["status"] == "post_processing"
+            assert (await job(staff_client, first["job_number"]))["status"] == "done"
 
     async def test_the_key_is_required(self, make_client: Any) -> None:
         async with make_client(csrf=False) as bridge:

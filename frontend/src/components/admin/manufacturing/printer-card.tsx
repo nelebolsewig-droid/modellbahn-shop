@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { SignalLamp } from "@/components/ui/signal-lamp";
-import { startPrintJob, takeOffPrintJob } from "@/lib/api/generated/admin-manufacturing/admin-manufacturing";
+import { startPrintJob } from "@/lib/api/generated/admin-manufacturing/admin-manufacturing";
 import type { PrinterDeskOut, PrintJobOut } from "@/lib/api/generated/model";
 import type { ApiProblem } from "@/lib/api/problem";
 import { formatClock } from "@/lib/format";
@@ -132,11 +132,6 @@ export function PrinterCard({ desk, printers, mayPlan, now }: PrinterCardProps) 
 }
 
 function Printing({ job, progress }: { job: PrintJobOut; progress: PlateProgress | null }) {
-  const refresh = useManufacturingRefresh();
-  const takeOff = useMutation<PrintJobOut, ApiProblem>({
-    mutationFn: () => takeOffPrintJob(job.id),
-    onSuccess: refresh,
-  });
   const percent = progress ? Math.round(progress.fraction * 100) : null;
   return (
     <div>
@@ -176,26 +171,15 @@ function Printing({ job, progress }: { job: PrintJobOut; progress: PlateProgress
           Läuft seit {job.started_at ? formatClock(new Date(job.started_at)) : "eben"}; Dauer unbekannt.
         </p>
       )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3">
         <CompleteJobDialog
           job={job}
           trigger={
-            <Button type="button" size="sm">
+            <Button type="button" size="sm" className="w-full">
               Fertig
             </Button>
           }
         />
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          disabled={takeOff.isPending}
-          aria-busy={takeOff.isPending || undefined}
-          onClick={() => takeOff.mutate()}
-          title="Die Platte kommt in die Nachbearbeitung, der Drucker ist frei."
-        >
-          Abnehmen
-        </Button>
       </div>
       <FailJobDialog
         job={job}
@@ -205,9 +189,6 @@ function Printing({ job, progress }: { job: PrintJobOut; progress: PlateProgress
           </button>
         }
       />
-      <p role="alert" className="text-hint text-danger not-empty:mt-2">
-        {takeOff.isError ? errorMessage(takeOff.error) : null}
-      </p>
     </div>
   );
 }

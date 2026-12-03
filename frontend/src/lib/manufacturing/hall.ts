@@ -59,7 +59,6 @@ export function materialPrice(cents: number | null, technology: Technology): str
 export const JOB_STATUS_LABELS = {
   queued: "Wartet",
   printing: "Druckt",
-  post_processing: "Nachbearbeitung",
   done: "Fertig",
   failed: "Fehldruck",
   cancelled: "Abgebrochen",
@@ -68,7 +67,6 @@ export const JOB_STATUS_LABELS = {
 export const JOB_STATUS_TONES = {
   queued: "neutral",
   printing: "accent",
-  post_processing: "warning",
   done: "success",
   failed: "danger",
   cancelled: "neutral",

@@ -260,10 +260,6 @@ def morning_mail(facts: DigestFacts, *, day: date, base_url: str) -> MailContent
         todo.append(_count(len(facts.printers_down), "Drucker ansehen", "Drucker ansehen"))
     if facts.plates_queued and not facts.plates_printing:
         todo.append(_count(facts.plates_queued, "Platte starten", "Platten starten"))
-    if facts.plates_post_processing:
-        todo.append(
-            _count(facts.plates_post_processing, "Platte nacharbeiten", "Platten nacharbeiten")
-        )
     subject = f"Heute dran: {', '.join(todo)}" if todo else "Heute dran: alles ruhig"
     rows = [
         MailRow(

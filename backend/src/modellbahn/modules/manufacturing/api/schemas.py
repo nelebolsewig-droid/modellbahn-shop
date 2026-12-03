@@ -211,16 +211,12 @@ class HallCountsOut(BaseModel):
     retired: int
     printing: int
     queued: int
-    post_processing: int
 
 
 class HallOut(BaseModel):
-    """The printer hall: every printer with its plate and queue, and the plates after it."""
+    """The printer hall: every printer with its plate and queue."""
 
     printers: list[PrinterDeskOut] = Field(description="By code.")
-    post_processing: list[PrintJobOut] = Field(
-        description="Off the printer, being washed, cured or cleaned; the oldest first."
-    )
     counts: HallCountsOut
 
     @classmethod
@@ -232,7 +228,6 @@ class HallOut(BaseModel):
                 PrinterDeskOut.from_desk(desk, printers=printers, parts=hall.parts)
                 for desk in hall.desks
             ],
-            post_processing=_jobs_out(hall.post_processing, printers, hall.parts),
             counts=HallCountsOut(
                 in_service=statuses.count(PrinterStatus.IN_SERVICE),
                 defective=statuses.count(PrinterStatus.DEFECTIVE),
@@ -240,7 +235,6 @@ class HallOut(BaseModel):
                 retired=statuses.count(PrinterStatus.RETIRED),
                 printing=sum(1 for desk in hall.desks if desk.printing is not None),
                 queued=sum(len(desk.queue) for desk in hall.desks),
-                post_processing=len(hall.post_processing),
             ),
         )
 

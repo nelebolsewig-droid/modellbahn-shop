@@ -187,7 +187,7 @@ class TestPrinters:
                 printer.id, PrinterStatus.IN_REPAIR, note="", staff_id=None
             )
         assert caught.value.reason == "busy"
-        await print_jobs.take_off(first.id)
+        await print_jobs.complete(first.id, good={}, staff_id=None)
         with pytest.raises(PrinterUnavailableError) as caught:
             await printer_service.report(printer.id, PrinterStatus.RETIRED, note="", staff_id=None)
         assert caught.value.reason == "has_queue"
@@ -460,16 +460,14 @@ class TestPrintJobs:
         assert [job.id for job in hall.desks[0].queue] == [second.id]
 
         clock.advance(timedelta(minutes=195))
-        await print_jobs.take_off(first.id)
-        await print_jobs.start(second.id, staff_id=staff_id)
-        hall = await printer_service.hall()
-        assert [job.id for job in hall.post_processing] == [first.id]
-        assert hall.desks[0].printing is not None
-        assert hall.desks[0].printing.id == second.id
-
         done = (await print_jobs.complete(first.id, good={chimney: 7}, staff_id=staff_id)).job
         assert done.status is PrintJobStatus.DONE
         assert [(line.good, line.failed) for line in done.lines] == [(4, 0), (7, 1)]
+        assert (await event_types(engine))[-1] == "manufacturing.print_job.completed"
+        await print_jobs.start(second.id, staff_id=staff_id)
+        hall = await printer_service.hall()
+        assert hall.desks[0].printing is not None
+        assert hall.desks[0].printing.id == second.id
         with pytest.raises(InvalidPrintJobStateError):
             await print_jobs.cancel(first.id, staff_id=staff_id)
 
@@ -477,7 +475,6 @@ class TestPrintJobs:
         assert [job.id for job in listed.jobs] == [first.id]
         assert listed.printers[printer.id].code == "D01"
         assert {part.part_number for part in listed.parts.values()} == {"DACH", "SCHORNSTEIN"}
-        assert (await event_types(engine))[-1] == "manufacturing.print_job.completed"
 
     async def test_a_waiting_plate_moves_to_another_printer_or_is_cancelled(
         self,

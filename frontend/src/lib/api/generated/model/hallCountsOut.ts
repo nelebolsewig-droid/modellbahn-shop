@@ -16,7 +16,6 @@ export interface HallCountsOut {
   defective: number;
   in_repair: number;
   in_service: number;
-  post_processing: number;
   printing: number;
   queued: number;
   retired: number;

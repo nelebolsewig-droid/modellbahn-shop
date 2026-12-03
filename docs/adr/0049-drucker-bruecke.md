@@ -20,13 +20,12 @@ WebSocket (Port 3030) mit Datei, Schicht, Druckzeit und einer eigenen Kennung je
   Dateinamen steht (`STW-ALT-DACH-H0 x4.ctb`), sonst eine neue Platte mit diesem Teil
   (Stückzahl = Teile je Platte). Kennt das Stellwerk das Teil nicht, legt die Brücke es an
   (ADR 0050). Die Druckdauer kommt vom Drucker.
-- **Druck fertig** → Nachbearbeitung. Die guten Teile zählt weiter ein Mensch beim
-  Abschließen, denn erst das bucht sie ins Lager.
+- **Druck fertig** → Platte fertig, alle Teile gut, ab ins Lager (seit ADR 0053; vorher
+  Nachbearbeitung, die niemand abschloss).
 - **Druck abgebrochen** → Platte fehlgeschlagen („Am Drucker abgebrochen“).
 - **Einmal buchen:** `print_jobs.printer_task_id` (eindeutig) und `slice_file`
   (Migration 0034). Jede Meldung sagt den ganzen Zustand; doppelte oder verlorene Meldungen
-  ändern nichts. Läuft ein anderer Druck als der gebuchte, ging der alte in die
-  Nachbearbeitung.
+  ändern nichts. Läuft ein anderer Druck als der gebuchte, ist der alte fertig.
 - Ein Drucker, der im Stellwerk nicht „in Betrieb“ ist, startet keine Platte.
 
 ## Folgen

@@ -20,7 +20,7 @@ export type NextStep = {
   title: string;
   detail: string;
   href: Route;
-  /** The button: one verb or two ("Packen", "Abnehmen"). */
+  /** The button: one verb or two ("Packen", "Fertig melden"). */
   action: string;
   tone: StepTone;
 };
@@ -77,22 +77,10 @@ export function nextSteps({ ready, unpaid, hall, toMake, now }: NextStepsInput):
         title: `${desk.code}: ${jobTitle(job)} ist fertig gedruckt`,
         detail: plateSummary(job, 2),
         href: printerHref(desk.id),
-        action: "Abnehmen",
+        action: "Fertig melden",
         tone: "action",
       });
     }
-  }
-
-  for (const job of hall?.post_processing ?? []) {
-    steps.push({
-      key: `post-${job.id}`,
-      kind: "Platte",
-      title: `${jobTitle(job)}: gute Teile melden`,
-      detail: `in der Nachbearbeitung · ${plateSummary(job, 2)}`,
-      href: "/admin/fertigung" as Route,
-      action: "Teile melden",
-      tone: "normal",
-    });
   }
 
   // The oldest parcel first.

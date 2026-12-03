@@ -3113,10 +3113,6 @@
             "title": "In Service",
             "type": "integer"
           },
-          "post_processing": {
-            "title": "Post Processing",
-            "type": "integer"
-          },
           "printing": {
             "title": "Printing",
             "type": "integer"
@@ -3136,25 +3132,16 @@
           "in_repair",
           "retired",
           "printing",
-          "queued",
-          "post_processing"
+          "queued"
         ],
         "title": "HallCountsOut",
         "type": "object"
       },
       "HallOut": {
-        "description": "The printer hall: every printer with its plate and queue, and the plates after it.",
+        "description": "The printer hall: every printer with its plate and queue.",
         "properties": {
           "counts": {
             "$ref": "#/components/schemas/HallCountsOut"
-          },
-          "post_processing": {
-            "description": "Off the printer, being washed, cured or cleaned; the oldest first.",
-            "items": {
-              "$ref": "#/components/schemas/PrintJobOut"
-            },
-            "title": "Post Processing",
-            "type": "array"
           },
           "printers": {
             "description": "By code.",
@@ -3167,7 +3154,6 @@
         },
         "required": [
           "printers",
-          "post_processing",
           "counts"
         ],
         "title": "HallOut",
@@ -7345,7 +7331,6 @@
         "enum": [
           "queued",
           "printing",
-          "post_processing",
           "done",
           "failed",
           "cancelled"
@@ -21634,114 +21619,6 @@
           }
         ],
         "summary": "The plate goes onto its printer (in service and free)",
-        "tags": [
-          "admin-manufacturing"
-        ]
-      }
-    },
-    "/api/v1/admin/manufacturing/print-jobs/{job_id}/take-off": {
-      "post": {
-        "operationId": "takeOffPrintJob",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "job_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Job Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrintJobOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Unauthorized. Problem codes: `not_authenticated`."
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not Found. Problem codes: `print_job_not_found`."
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Conflict. Problem codes: `invalid_print_job_state`."
-          },
-          "415": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblem"
-                }
-              }
-            },
-            "description": "Unprocessable Content. Problem codes: `validation_failed`."
-          },
-          "503": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Service Unavailable. Problem codes: `database_unavailable`."
-          }
-        },
-        "security": [
-          {
-            "staffSession": []
-          }
-        ],
-        "summary": "Printing is over: the parts go into post-processing, the printer is free",
         "tags": [
           "admin-manufacturing"
         ]

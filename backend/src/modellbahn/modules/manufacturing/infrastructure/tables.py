@@ -246,7 +246,7 @@ print_jobs = Table(
     UniqueConstraint("id", "technology"),
     CheckConstraint(f"technology IN ({_TECHNOLOGIES})", name="technology"),
     CheckConstraint(
-        "status IN ('queued', 'printing', 'post_processing', 'done', 'failed', 'cancelled')",
+        "status IN ('queued', 'printing', 'done', 'failed', 'cancelled')",
         name="status",
     ),
     CheckConstraint(
@@ -256,9 +256,7 @@ print_jobs = Table(
     CheckConstraint(
         "(status IN ('queued', 'cancelled')) = (started_at IS NULL)", name="started_at"
     ),
-    CheckConstraint(
-        "status NOT IN ('post_processing', 'done') OR printed_at IS NOT NULL", name="printed_at"
-    ),
+    CheckConstraint("status <> 'done' OR printed_at IS NOT NULL", name="printed_at"),
     CheckConstraint(
         "(status IN ('done', 'failed', 'cancelled')) = (finished_at IS NOT NULL)",
         name="finished_at",
@@ -283,7 +281,7 @@ print_jobs = Table(
         "print_jobs_open_idx",
         "printer_id",
         "created_at",
-        postgresql_where=text("status IN ('queued', 'printing', 'post_processing')"),
+        postgresql_where=text("status IN ('queued', 'printing')"),
     ),
     Index("print_jobs_printer_idx", "printer_id", "created_at"),
     schema=SCHEMA,

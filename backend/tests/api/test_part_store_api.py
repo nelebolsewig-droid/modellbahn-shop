@@ -48,8 +48,7 @@ async def finished_plate(
     """A plate (part, planned, good) printed, reported done and received; its number."""
     printer_id = await printer(client, f"D{len(lines):02d}")
     job = await plate(client, printer_id, *((part_id, planned) for part_id, planned, _ in lines))
-    for step in ("start", "take-off"):
-        await ok(client.post(f"{MANUFACTURING}/print-jobs/{job['id']}/{step}"))
+    await ok(client.post(f"{MANUFACTURING}/print-jobs/{job['id']}/start"))
     await ok(
         client.post(
             f"{MANUFACTURING}/print-jobs/{job['id']}/complete",

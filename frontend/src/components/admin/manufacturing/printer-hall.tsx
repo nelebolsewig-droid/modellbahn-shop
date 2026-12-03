@@ -16,15 +16,15 @@ import { ADMIN_EVENTS_URL, isManufacturingEvent, MANUFACTURING_EVENT_TYPES } fro
 import { useEventStream } from "@/lib/realtime/use-event-stream";
 import { cn } from "@/lib/utils";
 
-import { CompleteJobDialog, FailJobDialog, PlanJobDialog } from "./job-dialogs";
+import { PlanJobDialog } from "./job-dialogs";
 import { GRID_SHEET, PrinterCard, printerHref } from "./printer-card";
 import { PrinterDialog } from "./printer-dialogs";
 import { PrinterGlyph } from "./printer-glyph";
 import { RECENT_JOBS, useHall, useJobs, useManufacturingRefresh, useNow } from "./use-manufacturing";
 
 /**
- * The printer hall: every printer with its lamp, its plate and its queue, the plates in
- * post-processing and the latest finished ones, all live. A report of a defect on the
+ * The printer hall: every printer with its lamp, its plate and its queue, and the latest
+ * finished plates, all live. A report of a defect on the
  * phone shows up here at once.
  */
 export function PrinterHall({ staffRole, onStreamClosed }: { staffRole: StaffRole; onStreamClosed: () => void }) {
@@ -109,21 +109,7 @@ export function PrinterHall({ staffRole, onStreamClosed }: { staffRole: StaffRol
               ))}
             </p>
           ) : null}
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
-            <Panel title="Nachbearbeitung">
-              {hall.data.post_processing.length === 0 ? (
-                <p className="text-small text-ink-secondary">
-                  Nichts in der Nachbearbeitung. Abgenommene Platten warten hier aufs Waschen, Aushärten oder
-                  Entstützen.
-                </p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {hall.data.post_processing.map((job) => (
-                    <JobRow key={job.id} job={job} actions />
-                  ))}
-                </ul>
-              )}
-            </Panel>
+          <div className="mt-8">
             <Panel title="Zuletzt fertig">
               {recent.isPending ? (
                 <PendingNotice>Wird geladen …</PendingNotice>
@@ -136,7 +122,7 @@ export function PrinterHall({ staffRole, onStreamClosed }: { staffRole: StaffRol
               ) : (
                 <ul className="divide-y divide-line">
                   {recent.data.map((job) => (
-                    <JobRow key={job.id} job={job} actions={false} />
+                    <JobRow key={job.id} job={job} />
                   ))}
                 </ul>
               )}
@@ -152,7 +138,6 @@ const BOARD: readonly { key: keyof HallCountsOut; label: string; lamp: LampColor
   { key: "in_service", label: "In Betrieb", lamp: "green" },
   { key: "printing", label: "Drucken", lamp: "blue" },
   { key: "queued", label: "Warten", lamp: "off" },
-  { key: "post_processing", label: "Nachbearbeitung", lamp: "yellow" },
   { key: "defective", label: "Defekt", lamp: "red" },
   { key: "in_repair", label: "In Reparatur", lamp: "yellow" },
 ];
@@ -161,7 +146,7 @@ const BOARD: readonly { key: keyof HallCountsOut; label: string; lamp: LampColor
 function HallBoard({ counts }: { counts: HallCountsOut }) {
   return (
     // The 1 px gaps show the line colour behind the fields: hairlines for any number of columns.
-    <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+    <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
       {BOARD.map((entry) => {
         const value = counts[entry.key];
         const quiet = value === 0 && (entry.key === "defective" || entry.key === "in_repair");
@@ -189,8 +174,6 @@ function jobMoment(job: PrintJobOut): string {
       return `${job.failure_reason || "Fehldruck"} · ${at(job.finished_at)}`;
     case "cancelled":
       return `gestrichen · ${at(job.finished_at)}`;
-    case "post_processing":
-      return `abgenommen · ${at(job.printed_at)}`;
     case "printing":
       return `läuft seit ${formatClock(new Date(job.started_at ?? job.created_at))}`;
     default:
@@ -198,9 +181,9 @@ function jobMoment(job: PrintJobOut): string {
   }
 }
 
-export function JobRow({ job, actions }: { job: PrintJobOut; actions: boolean }) {
+export function JobRow({ job }: { job: PrintJobOut }) {
   return (
-    <li className="grid gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <li className="py-3">
       <div className="min-w-0">
         <p className="flex flex-wrap items-baseline gap-x-2 text-small">
           <span className="font-medium">{jobTitle(job)}</span>
@@ -215,31 +198,6 @@ export function JobRow({ job, actions }: { job: PrintJobOut; actions: boolean })
         <p className="mt-0.5 truncate text-hint text-ink-secondary">{plateSummary(job, 2)}</p>
         <p className="text-hint text-ink-tertiary">{jobMoment(job)}</p>
       </div>
-      {actions ? (
-        <div className="flex gap-2">
-          <CompleteJobDialog
-            job={job}
-            trigger={
-              <Button type="button" size="sm">
-                Fertig
-              </Button>
-            }
-          />
-          <FailJobDialog
-            job={job}
-            trigger={
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="text-danger hover:bg-danger-subtle hover:text-danger"
-              >
-                Fehldruck
-              </Button>
-            }
-          />
-        </div>
-      ) : null}
     </li>
   );
 }

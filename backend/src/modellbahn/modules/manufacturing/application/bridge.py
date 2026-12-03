@@ -7,8 +7,8 @@ From that the printer hall moves by itself:
 - a print starts → the plate waiting on that printer with the part of the file starts,
   otherwise a new plate for the part; a file no part has made yet makes its part first,
   and what the print tells (time, resin) fills what the part lacks (ADR 0050);
-- a print finished → the plate goes to post-processing (the good parts are still counted
-  by hand when the plate is done, that books them into stock);
+- a print finished → the plate is done, every part good, and its parts go into the part
+  store (a plate that came out badly is reported by hand as a misprint before);
 - a print stopped → the plate failed.
 
 Every report says the whole state, so a lost or repeated report changes nothing: the
@@ -18,6 +18,7 @@ printer's own id of a print (``task_id``) is booked once.
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Final
@@ -29,6 +30,7 @@ from modellbahn.modules.manufacturing.application.ports import (
     ManufacturingUnitOfWork,
     UnitOfWorkFactory,
 )
+from modellbahn.modules.manufacturing.domain.events import PrintJobCompleted
 from modellbahn.modules.manufacturing.domain.model import (
     JOB_NOTE_MAX_LENGTH,
     LAYER_HEIGHT_UM_RANGE,
@@ -115,6 +117,11 @@ def match_part(slice_file: str, parts: Sequence[Part]) -> Part | None:
     return max(found, key=lambda part: len(_normalized(part.part_number)))
 
 
+def _done(job: PrintJob, printer: Printer, *, now: datetime) -> PrintJobCompleted:
+    """The print is over: the plate is done with every part good."""
+    return job.complete(printer, good={}, staff_id=None, now=now)
+
+
 class PrinterBridgeService:
     def __init__(self, *, uow_factory: UnitOfWorkFactory, clock: Clock) -> None:
         self._uow = uow_factory
@@ -147,7 +154,7 @@ class PrinterBridgeService:
         task_id = report.task_id.strip()[:TASK_ID_MAX_LENGTH]
         if running is not None and task_id and running.printer_task_id not in {None, task_id}:
             # Another print runs than the one booked: the old one ended unseen.
-            uow.publish(running.take_off(printer, now=self._clock.now()))
+            uow.publish(_done(running, printer, now=self._clock.now()))
             running = None
         if report.state is BridgeState.PRINTING:
             return await self._printing(uow, printer, running, report, task_id)
@@ -155,7 +162,7 @@ class PrinterBridgeService:
             return ReportResult(code, Outcome.NOTHING)
         now = self._clock.now()
         if report.state is BridgeState.FINISHED:
-            uow.publish(running.take_off(printer, now=now))
+            uow.publish(_done(running, printer, now=now))
             return ReportResult(code, Outcome.PRINTED, running.number)
         if report.state is BridgeState.STOPPED:
             error = report.error.strip()

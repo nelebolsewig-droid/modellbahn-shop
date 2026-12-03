@@ -299,7 +299,7 @@ def _german(result: dict[str, Any]) -> str:
     return {
         "started": f"Druck {number} gestartet",
         "printing": f"Druck {number} läuft",
-        "printed": f"Druck {number} fertig, ab in die Nachbearbeitung",
+        "printed": f"Druck {number} fertig, Teile eingelagert",
         "failed": f"Druck {number} abgebrochen",
         "already_booked": f"Druck {number} ist schon erfasst",
         "unmatched": "Druck ohne passende Platte und ohne Teilenummer im Dateinamen",

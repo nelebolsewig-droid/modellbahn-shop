@@ -368,8 +368,6 @@ class TestPrintJob:
         job = queued(on, (roof, 4), (chimney, 8), minutes=200)
         job.start(on, busy=False, staff_id=None, now=NOW)
         assert job.expected_end == NOW + timedelta(minutes=200)
-        job.take_off(on, now=LATER)
-        assert (job.status, job.printed_at) == (PrintJobStatus.POST_PROCESSING, LATER)
         done = job.complete(on, good={chimney.id: 6}, staff_id=None, now=LATER)
         assert job.status is PrintJobStatus.DONE
         assert [(line.good, line.failed) for line in job.lines] == [(4, 0), (6, 2)]

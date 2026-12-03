@@ -79,7 +79,6 @@ const WAITING = job({
 function hall(printers: PrinterDeskOut[]): HallOut {
   return {
     printers,
-    post_processing: [],
     counts: {
       in_service: printers.filter((entry) => entry.status === "in_service").length,
       defective: printers.filter((entry) => entry.status === "defective").length,
@@ -87,7 +86,6 @@ function hall(printers: PrinterDeskOut[]): HallOut {
       retired: 0,
       printing: printers.filter((entry) => entry.printing !== null).length,
       queued: printers.reduce((sum, entry) => sum + entry.queue.length, 0),
-      post_processing: 0,
     },
   };
 }
