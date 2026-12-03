@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/site/page-heading";
 import { Button } from "@/components/ui/button";
+import { ResponsivePicture } from "@/components/ui/responsive-picture";
+import { fairPicture } from "@/lib/site/fair-image";
 import { loadProjects } from "@/lib/site/projects";
 import { ROADMAP_STAGES } from "@/lib/site/roadmap";
 import { cn } from "@/lib/utils";
@@ -57,38 +59,69 @@ export default async function RoadmapPage() {
             <ul className="grid list-none gap-6 p-0 md:grid-cols-2">
               {entries.map((entry) => {
                 const reached = order.indexOf(entry.stage);
+                const pictures = entry.photos.flatMap((photo) => {
+                  const picture = fairPicture(photo);
+                  return picture ? [{ key: photo.asset_id, picture }] : [];
+                });
                 return (
                   <li
                     key={entry.id}
-                    className="scroll-rise border border-line-strong bg-surface p-6 shadow-[6px_6px_0_var(--accent-subtle)] sm:p-8"
+                    className="scroll-rise border border-line-strong bg-surface shadow-[6px_6px_0_var(--accent-subtle)]"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <h3 className="text-[1.35rem] leading-7">{entry.name}</h3>
-                      {entry.timing ? <span className="text-small text-ink-tertiary">{entry.timing}</span> : null}
-                    </div>
-                    {entry.scales.length > 0 ? (
-                      <p className="mt-2 text-small text-ink-secondary">{entry.scales.join(" · ")}</p>
-                    ) : null}
-                    {entry.note ? <p className="mt-3 text-ink-secondary">{entry.note}</p> : null}
-                    <ol aria-label="Stand" className="mt-6 grid list-none grid-cols-4 gap-1 p-0">
-                      {ROADMAP_STAGES.map((stage, index) => (
-                        <li key={stage.code} className="text-hint">
-                          <span
-                            aria-hidden="true"
-                            className={cn("block h-1.5", index <= reached ? "bg-accent" : "bg-sunken")}
-                          />
-                          <span
-                            className={cn(
-                              "mt-1.5 block",
-                              index === reached ? "font-medium text-ink" : "text-ink-tertiary",
-                            )}
-                          >
-                            {stage.label}
-                            {index === reached ? <span className="sr-only"> (aktuell)</span> : null}
+                    {pictures.length > 0 ? (
+                      // The photos side by side: swipe or scroll sideways, each snaps into place.
+                      <div className="relative border-b border-line">
+                        <ul
+                          aria-label={`Fotos von ${entry.name}`}
+                          className="flex snap-x snap-mandatory list-none overflow-x-auto p-0 [scrollbar-width:thin]"
+                        >
+                          {pictures.map(({ key, picture }, index) => (
+                            <li key={key} className="relative aspect-[4/3] w-full shrink-0 snap-start bg-sunken">
+                              <ResponsivePicture
+                                image={picture}
+                                alt={`${entry.name}, Foto ${index + 1}`}
+                                fit="cover"
+                                sizes="(min-width: 768px) 45vw, 100vw"
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                        {pictures.length > 1 ? (
+                          <span className="pointer-events-none absolute right-3 bottom-3 bg-ink/80 px-2 py-0.5 text-hint text-canvas">
+                            {pictures.length} Fotos · wischen
                           </span>
-                        </li>
-                      ))}
-                    </ol>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    <div className="p-6 sm:p-8">
+                      <div className="flex flex-wrap items-baseline justify-between gap-3">
+                        <h3 className="text-[1.35rem] leading-7">{entry.name}</h3>
+                        {entry.timing ? <span className="text-small text-ink-tertiary">{entry.timing}</span> : null}
+                      </div>
+                      {entry.scales.length > 0 ? (
+                        <p className="mt-2 text-small text-ink-secondary">{entry.scales.join(" · ")}</p>
+                      ) : null}
+                      {entry.note ? <p className="mt-3 text-ink-secondary">{entry.note}</p> : null}
+                      <ol aria-label="Stand" className="mt-6 grid list-none grid-cols-4 gap-1 p-0">
+                        {ROADMAP_STAGES.map((stage, index) => (
+                          <li key={stage.code} className="text-hint">
+                            <span
+                              aria-hidden="true"
+                              className={cn("block h-1.5", index <= reached ? "bg-accent" : "bg-sunken")}
+                            />
+                            <span
+                              className={cn(
+                                "mt-1.5 block",
+                                index === reached ? "font-medium text-ink" : "text-ink-tertiary",
+                              )}
+                            >
+                              {stage.label}
+                              {index === reached ? <span className="sr-only"> (aktuell)</span> : null}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
                   </li>
                 );
               })}

@@ -11,12 +11,15 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+import type { FairImageOut } from './fairImageOut';
 import type { ProjectStage } from './projectStage';
 
 export interface ProjectOut {
   id: string;
   name: string;
   note: string;
+  /** In order; the shop gets the ready ones only. */
+  photos: FairImageOut[];
   scales: string[];
   stage: ProjectStage;
   timing: string;

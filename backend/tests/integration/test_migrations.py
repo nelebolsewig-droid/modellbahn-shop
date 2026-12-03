@@ -109,6 +109,7 @@ def test_upgrade_downgrade_upgrade(scratch_database_url: str) -> None:
         "site.visit_days",
         "site.visit_marks",
         "site.projects",
+        "site.help_topics",
         "newsletter.subscriptions",
         "newsletter.issues",
         "newsletter.deliveries",

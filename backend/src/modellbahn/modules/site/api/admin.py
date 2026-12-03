@@ -8,6 +8,8 @@ from fastapi import APIRouter, Query, Response, status
 from modellbahn.modules.site.api.deps import (
     FairEditor,
     FairServiceDep,
+    HelpEditor,
+    HelpServiceDep,
     ProjectEditor,
     ProjectServiceDep,
     SubscriptionServiceDep,
@@ -21,6 +23,9 @@ from modellbahn.modules.site.api.schemas import (
     AnnouncementOut,
     FairImageIn,
     FairIn,
+    HelpTopicIn,
+    HelpTopicListOut,
+    HelpTopicOut,
     ProjectIn,
     ProjectListOut,
     ProjectOut,
@@ -154,7 +159,11 @@ async def list_visits(
     responses=problems(STAFF_ACCESS, unsafe=False, validated=False),
 )
 async def list_projects(_: ProjectEditor, service: ProjectServiceDep) -> ProjectListOut:
-    return ProjectListOut(items=[ProjectOut.from_project(p) for p in await service.all()])
+    found = await service.all()
+    images = await service.images(found)
+    return ProjectListOut(
+        items=[ProjectOut.from_project(p, images, ready_only=False) for p in found]
+    )
 
 
 @router.post(
@@ -162,24 +171,26 @@ async def list_projects(_: ProjectEditor, service: ProjectServiceDep) -> Project
     status_code=status.HTTP_201_CREATED,
     operation_id="createProject",
     summary="Add a project",
-    responses=problems(STAFF_ACCESS),
+    responses=problems({**STAFF_ACCESS, 404: ["photo_not_found"]}),
 )
 async def create_project(
     body: ProjectIn, _: ProjectEditor, service: ProjectServiceDep
 ) -> ProjectOut:
-    return ProjectOut.from_project(await service.create(body.details()))
+    project = await service.create(body.details())
+    return ProjectOut.from_project(project, await service.images([project]), ready_only=False)
 
 
 @router.put(
     "/projects/{project_id}",
     operation_id="updateProject",
     summary="Change a project (all of its details)",
-    responses=problems({**STAFF_ACCESS, 404: ["project_not_found"]}),
+    responses=problems({**STAFF_ACCESS, 404: ["project_not_found", "photo_not_found"]}),
 )
 async def update_project(
     project_id: UUID, body: ProjectIn, _: ProjectEditor, service: ProjectServiceDep
 ) -> ProjectOut:
-    return ProjectOut.from_project(await service.change(project_id, body.details()))
+    project = await service.change(project_id, body.details())
+    return ProjectOut.from_project(project, await service.images([project]), ready_only=False)
 
 
 @router.delete(
@@ -193,4 +204,57 @@ async def delete_project(
     project_id: UUID, _: ProjectEditor, service: ProjectServiceDep
 ) -> Response:
     await service.delete(project_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/help-topics",
+    operation_id="listAdminHelpTopics",
+    summary="Every help topic, published or not, the oldest first",
+    responses=problems(STAFF_ACCESS, unsafe=False, validated=False),
+)
+async def list_help_topics(_: HelpEditor, service: HelpServiceDep) -> HelpTopicListOut:
+    topics = await service.all()
+    images = await service.images(topics)
+    return HelpTopicListOut(
+        items=[HelpTopicOut.from_topic(t, images, ready_only=False) for t in topics]
+    )
+
+
+@router.post(
+    "/help-topics",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="createHelpTopic",
+    summary="Add a help topic",
+    responses=problems({**STAFF_ACCESS, 404: ["photo_not_found"]}),
+)
+async def create_help_topic(
+    body: HelpTopicIn, _: HelpEditor, service: HelpServiceDep
+) -> HelpTopicOut:
+    topic = await service.create(body.details())
+    return HelpTopicOut.from_topic(topic, await service.images([topic]), ready_only=False)
+
+
+@router.put(
+    "/help-topics/{topic_id}",
+    operation_id="updateHelpTopic",
+    summary="Change a help topic (all of it)",
+    responses=problems({**STAFF_ACCESS, 404: ["help_topic_not_found", "photo_not_found"]}),
+)
+async def update_help_topic(
+    topic_id: UUID, body: HelpTopicIn, _: HelpEditor, service: HelpServiceDep
+) -> HelpTopicOut:
+    topic = await service.change(topic_id, body.details())
+    return HelpTopicOut.from_topic(topic, await service.images([topic]), ready_only=False)
+
+
+@router.delete(
+    "/help-topics/{topic_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="deleteHelpTopic",
+    summary="Remove a help topic",
+    responses=problems({**STAFF_ACCESS, 404: ["help_topic_not_found"]}),
+)
+async def delete_help_topic(topic_id: UUID, _: HelpEditor, service: HelpServiceDep) -> Response:
+    await service.delete(topic_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

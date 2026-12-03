@@ -1,4 +1,5 @@
 import { Wordmark } from "@/components/site/wordmark";
+import { PartnerLogo } from "@/components/ui/partner-logo";
 import { cn } from "@/lib/utils";
 
 /** The names of the finishes as the shop says them; an unknown code is shown as it is. */
@@ -12,7 +13,7 @@ export function finishName(code: string): string {
 type PhotoMarkProps = {
   /** What the model is sold as, by name ("Bausatz", "Fertigmodell"); both when it comes as both. */
   finishes: readonly string[];
-  /** A partner label's name (e.g. "Vehicle World"); it then stands top left instead of adp's. */
+  /** A partner label (e.g. "vehicle-world"); its logo then stands top left instead of adp's. */
   partner?: string | null;
   size?: "small" | "default";
 };
@@ -31,7 +32,7 @@ export function PhotoMark({ finishes, partner, size = "default" }: PhotoMarkProp
     <>
       <div className={cn(TAG, small ? "top-4 left-4" : "top-4 left-4 sm:top-6 sm:left-6")}>
         {partner ? (
-          <span className={cn("font-bold text-ink", small ? "text-[0.8125rem]" : "text-[0.9375rem]")}>{partner}</span>
+          <PartnerLogo label={partner} className={small ? "h-5" : "h-6 sm:h-7"} />
         ) : (
           <Wordmark name="adp-Modelle" className={small ? "text-[0.8125rem]" : "text-[0.9375rem]"} />
         )}

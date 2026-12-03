@@ -124,3 +124,18 @@ export function splitScales(value: string): string[] {
     .map((scale) => scale.trim())
     .filter(Boolean);
 }
+
+export const helpTopicSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Bitte gib ein Thema ein.")
+    .refine((value) => codePoints(value) <= 120, { error: "Das Thema darf höchstens 120 Zeichen lang sein." }),
+  summary: bounded(240, "Der Kurztext darf höchstens 240 Zeichen lang sein."),
+  text: bounded(8000, "Der Text darf höchstens 8000 Zeichen lang sein."),
+  published: z.boolean(),
+});
+
+export type HelpTopicValues = z.input<typeof helpTopicSchema>;
+
+export const EMPTY_HELP_TOPIC: HelpTopicValues = { title: "", summary: "", text: "", published: true };

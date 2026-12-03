@@ -36,6 +36,9 @@ import type {
   AnnouncementOut,
   FairImageIn,
   FairIn,
+  HelpTopicIn,
+  HelpTopicListOut,
+  HelpTopicOut,
   ListVisitsParams,
   Problem,
   ProjectIn,
@@ -679,6 +682,354 @@ export const useSetFairImage = <TError = ErrorType<Problem | ValidationProblem>,
         TContext
       > => {
       return useMutation(getSetFairImageMutationOptions(options), queryClient);
+    }
+    export const getListAdminHelpTopicsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/help-topics`
+}
+
+/**
+ * @summary Every help topic, published or not, the oldest first
+ */
+export const listAdminHelpTopics = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicListOut> => {
+
+  return apiFetch<HelpTopicListOut>(getListAdminHelpTopicsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminHelpTopicsQueryKey = () => {
+    return [
+    `/api/v1/admin/help-topics`
+    ] as const;
+    }
+
+
+export const getListAdminHelpTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminHelpTopics>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminHelpTopicsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminHelpTopics>>> = ({ signal }) => listAdminHelpTopics({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminHelpTopicsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminHelpTopics>>>
+export type ListAdminHelpTopicsQueryError = ErrorType<Problem>
+
+
+export function useListAdminHelpTopics<TData = Awaited<ReturnType<typeof listAdminHelpTopics>>, TError = ErrorType<Problem>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminHelpTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminHelpTopics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminHelpTopics<TData = Awaited<ReturnType<typeof listAdminHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminHelpTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminHelpTopics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminHelpTopics<TData = Awaited<ReturnType<typeof listAdminHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Every help topic, published or not, the oldest first
+ */
+
+export function useListAdminHelpTopics<TData = Awaited<ReturnType<typeof listAdminHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminHelpTopicsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCreateHelpTopicUrl = () => {
+
+
+
+
+  return `/api/v1/admin/help-topics`
+}
+
+/**
+ * @summary Add a help topic
+ */
+export const createHelpTopic = async (helpTopicIn: HelpTopicIn, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<HelpTopicOut>(getCreateHelpTopicUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(helpTopicIn)
+  }
+);}
+
+
+
+
+
+export const getCreateHelpTopicMutationKey = () => ['createHelpTopic'] as const;
+
+export const getCreateHelpTopicMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createHelpTopic>>, TError,CreateHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createHelpTopic>>, TError,CreateHelpTopicMutationVariables, TContext> => {
+
+const mutationKey = getCreateHelpTopicMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createHelpTopic>>, CreateHelpTopicMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createHelpTopic(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateHelpTopicMutationResult = NonNullable<Awaited<ReturnType<typeof createHelpTopic>>>
+    export type CreateHelpTopicMutationBody = HelpTopicIn
+    export type CreateHelpTopicMutationError = ErrorType<Problem | ValidationProblem>
+    export type CreateHelpTopicMutationVariables = {data: HelpTopicIn}
+
+    /**
+ * @summary Add a help topic
+ */
+export const useCreateHelpTopic = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createHelpTopic>>, TError,CreateHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createHelpTopic>>,
+        TError,
+        CreateHelpTopicMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateHelpTopicMutationOptions(options), queryClient);
+    }
+    export const getDeleteHelpTopicUrl = (topicId: string,) => {
+
+
+
+
+  return `/api/v1/admin/help-topics/${topicId}`
+}
+
+/**
+ * @summary Remove a help topic
+ */
+export const deleteHelpTopic = async (topicId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDeleteHelpTopicUrl(topicId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteHelpTopicMutationKey = () => ['deleteHelpTopic'] as const;
+
+export const getDeleteHelpTopicMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHelpTopic>>, TError,DeleteHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteHelpTopic>>, TError,DeleteHelpTopicMutationVariables, TContext> => {
+
+const mutationKey = getDeleteHelpTopicMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteHelpTopic>>, DeleteHelpTopicMutationVariables> = (props) => {
+          const {topicId} = props ?? {};
+
+          return  deleteHelpTopic(topicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteHelpTopicMutationResult = NonNullable<Awaited<ReturnType<typeof deleteHelpTopic>>>
+
+    export type DeleteHelpTopicMutationError = ErrorType<Problem | ValidationProblem>
+    export type DeleteHelpTopicMutationVariables = {topicId: string}
+
+    /**
+ * @summary Remove a help topic
+ */
+export const useDeleteHelpTopic = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHelpTopic>>, TError,DeleteHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteHelpTopic>>,
+        TError,
+        DeleteHelpTopicMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteHelpTopicMutationOptions(options), queryClient);
+    }
+    export const getUpdateHelpTopicUrl = (topicId: string,) => {
+
+
+
+
+  return `/api/v1/admin/help-topics/${topicId}`
+}
+
+/**
+ * @summary Change a help topic (all of it)
+ */
+export const updateHelpTopic = async (topicId: string,
+    helpTopicIn: HelpTopicIn, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<HelpTopicOut>(getUpdateHelpTopicUrl(topicId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(helpTopicIn)
+  }
+);}
+
+
+
+
+
+export const getUpdateHelpTopicMutationKey = () => ['updateHelpTopic'] as const;
+
+export const getUpdateHelpTopicMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHelpTopic>>, TError,UpdateHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateHelpTopic>>, TError,UpdateHelpTopicMutationVariables, TContext> => {
+
+const mutationKey = getUpdateHelpTopicMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateHelpTopic>>, UpdateHelpTopicMutationVariables> = (props) => {
+          const {topicId,data} = props ?? {};
+
+          return  updateHelpTopic(topicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateHelpTopicMutationResult = NonNullable<Awaited<ReturnType<typeof updateHelpTopic>>>
+    export type UpdateHelpTopicMutationBody = HelpTopicIn
+    export type UpdateHelpTopicMutationError = ErrorType<Problem | ValidationProblem>
+    export type UpdateHelpTopicMutationVariables = {topicId: string;data: HelpTopicIn}
+
+    /**
+ * @summary Change a help topic (all of it)
+ */
+export const useUpdateHelpTopic = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHelpTopic>>, TError,UpdateHelpTopicMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateHelpTopic>>,
+        TError,
+        UpdateHelpTopicMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateHelpTopicMutationOptions(options), queryClient);
     }
     export const getListAdminProjectsUrl = () => {
 

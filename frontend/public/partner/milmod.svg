@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 48" role="img" aria-label="MilMod">
+  <!-- Platzhalter, bis das echte Logo von MilMod da ist: Datei einfach ersetzen. -->
+  <polygon points="2,46 14,2 30,2 18,46" fill="#4B5A2A"/>
+  <text x="38" y="35" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" letter-spacing="1" fill="#26211E">Mil<tspan fill="#4B5A2A">Mod</tspan></text>
+</svg>

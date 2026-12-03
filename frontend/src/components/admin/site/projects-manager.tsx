@@ -11,6 +11,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PendingNotice } from "@/components/ui/pending-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { Textarea } from "@/components/ui/textarea";
 import {
   createProject,
@@ -22,6 +23,7 @@ import type { ProjectOut } from "@/lib/api/generated/model";
 import type { ApiProblem } from "@/lib/api/problem";
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { errorMessage } from "@/lib/i18n/problems";
+import { fairImagePending, fairPicture } from "@/lib/site/fair-image";
 import { ROADMAP_STAGES } from "@/lib/site/roadmap";
 import {
   EMPTY_PROJECT,
@@ -29,6 +31,8 @@ import {
   splitScales,
   type ProjectValues,
 } from "@/lib/validation/site";
+
+import { PhotoList, photoItems, type PhotoItem } from "./photo-list";
 
 export const PROJECTS_KEY = ["admin", "projects"] as const;
 
@@ -49,6 +53,11 @@ export function ProjectsManager() {
   const projects = useQuery<ProjectOut[], ApiProblem>({
     queryKey: PROJECTS_KEY,
     queryFn: async ({ signal }) => (await listAdminProjects({ signal })).items,
+    // While the worker prepares new photos, look again every few seconds.
+    refetchInterval: (query) =>
+      query.state.data?.some((p) => p.photos.some(fairImagePending))
+        ? 4000
+        : false,
   });
 
   return (
@@ -106,8 +115,25 @@ function ProjectRow({ project }: { project: ProjectOut }) {
   const reached = ROADMAP_STAGES.findIndex(
     (stage) => stage.code === project.stage,
   );
+  const cover = project.photos[0] ? fairPicture(project.photos[0]) : null;
   return (
-    <li className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-6">
+    <li className="grid gap-3 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-x-5">
+      <div className="relative hidden aspect-square overflow-hidden rounded-sm border border-line bg-sunken sm:block">
+        {cover ? (
+          <ResponsivePicture
+            image={cover}
+            alt=""
+            sizes="4.5rem"
+            variant="thumb"
+            fit="cover"
+          />
+        ) : null}
+        {project.photos.length > 1 ? (
+          <span className="absolute right-0 bottom-0 bg-ink/75 px-1 text-[0.625rem] text-canvas">
+            {project.photos.length} Fotos
+          </span>
+        ) : null}
+      </div>
       <div className="min-w-0">
         <p className="font-medium">{project.name}</p>
         <p className="mt-0.5 text-small text-ink-secondary">
@@ -187,16 +213,25 @@ type ProjectFormProps = {
 };
 
 function ProjectForm({ project, onDone, onCancel }: ProjectFormProps) {
+  const [photos, setPhotos] = useState<PhotoItem[]>(() =>
+    photoItems(project?.photos ?? []),
+  );
+  const [uploading, setUploading] = useState(false);
   const { form, onSubmit, formError } = useApiForm({
     schema: projectSchema,
     defaultValues: project ? valuesOf(project) : EMPTY_PROJECT,
     async submit(values) {
-      const body = { ...values, scales: splitScales(values.scales) };
+      const body = {
+        ...values,
+        scales: splitScales(values.scales),
+        photo_ids: photos.map((photo) => photo.id),
+      };
       if (project) {
         await updateProject(project.id, body);
       } else {
         await createProject(body);
         form.reset(EMPTY_PROJECT);
+        setPhotos([]);
       }
       onDone();
     },
@@ -277,9 +312,17 @@ function ProjectForm({ project, onDone, onCancel }: ProjectFormProps) {
             />
           )}
         </FormField>
+        <div className="sm:col-span-2">
+          <PhotoList
+            value={photos}
+            onChange={setPhotos}
+            onBusy={setUploading}
+          />
+        </div>
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <SubmitButton
+          disabled={uploading}
           pending={isSubmitting}
           pendingLabel="Speichert …"
           size="sm"

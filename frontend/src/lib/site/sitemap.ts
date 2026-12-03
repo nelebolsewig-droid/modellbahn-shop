@@ -11,6 +11,7 @@ export const SITEMAP_PAGES = [
   "/so-entsteht-ein-modell",
   "/der-weg-zum-perfekten-modell",
   "/projekte",
+  "/hilfestellung",
   "/sonderanfertigung",
   "/termine",
   "/ueber-uns",

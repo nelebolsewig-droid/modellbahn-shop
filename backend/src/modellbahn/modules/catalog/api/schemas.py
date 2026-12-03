@@ -820,6 +820,7 @@ class StoreProductOut(BaseModel):
     summary: str
     description: str
     prototype: str
+    label: ProductLabel = Field(description="adp's own model or a partner label's.")
     category_path: list[CategoryRefOut]
     epochs: list[EpochOut]
     scales: list[StoreScaleOut]
@@ -895,6 +896,7 @@ class StoreProductOut(BaseModel):
             summary=product.summary,
             description=product.description,
             prototype=product.prototype,
+            label=product.label,
             category_path=[CategoryRefOut(slug=c.slug, name=c.name) for c in found.category_path],
             epochs=[EpochOut.from_epoch(e) for e in epochs],
             scales=scales,

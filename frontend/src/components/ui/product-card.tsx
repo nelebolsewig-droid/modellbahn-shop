@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Route } from "next";
 
-import { labelName } from "@/lib/catalog/filters";
 import { formatPrice } from "@/lib/catalog/format";
 
+import { isPartnerLabel } from "./partner-logo";
 import { PhotoMark } from "./photo-mark";
 import { ResponsivePicture, type PictureImage } from "./responsive-picture";
 import { SpecLine } from "./spec-line";
@@ -19,7 +19,7 @@ type ProductCardProps = {
   image: PictureImage | null;
   /** What the model is sold as, by name ("Bausatz", "Fertigmodell"), shown on the photo. */
   finishes?: readonly string[];
-  /** The label it is sold under; a partner label (not adp) is shown on the photo. */
+  /** The label it is sold under; a partner label's logo (not adp's) is shown on the photo. */
   label?: string;
   /** The first cards of a page are above the fold. */
   priority?: boolean;
@@ -40,7 +40,7 @@ export function ProductCard({
   label,
   priority = false,
 }: ProductCardProps) {
-  const partner = label && label !== "adp" ? labelName(label) : null;
+  const partner = isPartnerLabel(label) ? label : null;
   return (
     <Link href={href} className="group block rounded-md">
       <div className="relative aspect-square rounded-md bg-stage transition-colors duration-150 group-hover:bg-sunken">

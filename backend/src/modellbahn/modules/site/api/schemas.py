@@ -9,6 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from modellbahn.modules.media.contracts.images import ImageView, RenditionFormat
 from modellbahn.modules.site.domain.dates import date_range
+from modellbahn.modules.site.domain.help import (
+    HELP_SUMMARY_MAX_LENGTH,
+    HELP_TEXT_MAX_LENGTH,
+    HELP_TITLE_MAX_LENGTH,
+    HelpTopic,
+    HelpTopicDetails,
+)
 from modellbahn.modules.site.domain.model import (
     BOOTH_MAX_LENGTH,
     CITY_MAX_LENGTH,
@@ -23,6 +30,7 @@ from modellbahn.modules.site.domain.model import (
     Fair,
     FairDetails,
 )
+from modellbahn.modules.site.domain.photos import PHOTOS_MAX
 from modellbahn.modules.site.domain.projects import (
     PROJECT_NAME_MAX_LENGTH,
     PROJECT_NOTE_MAX_LENGTH,
@@ -87,6 +95,14 @@ def _image(
     if view is None or (ready_only and not view.is_ready):
         return None
     return FairImageOut.from_view(view)
+
+
+def photos_of(
+    ids: list[UUID], images: Mapping[UUID, ImageView], *, ready_only: bool
+) -> list[FairImageOut]:
+    """The photos in their order; the shop gets the ready ones only."""
+    views = [images[i] for i in ids if i in images]
+    return [FairImageOut.from_view(v) for v in views if v.is_ready or not ready_only]
 
 
 class FairOut(BaseModel):
@@ -288,6 +304,11 @@ class ProjectIn(_Request):
     timing: str = Field(
         default="", max_length=PROJECT_TIMING_MAX_LENGTH, description="E.g. Frühjahr 2027."
     )
+    photo_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=PHOTOS_MAX,
+        description="Uploaded images (``studio: false``), in order; the first leads.",
+    )
 
     def details(self) -> ProjectDetails:
         return ProjectDetails(
@@ -296,6 +317,7 @@ class ProjectIn(_Request):
             stage=self.stage,
             note=self.note,
             timing=self.timing,
+            photo_ids=self.photo_ids,
         )
 
 
@@ -306,9 +328,16 @@ class ProjectOut(BaseModel):
     stage: ProjectStage
     note: str
     timing: str
+    photos: list[FairImageOut] = Field(description="In order; the shop gets the ready ones only.")
 
     @classmethod
-    def from_project(cls, project: Project) -> Self:
+    def from_project(
+        cls,
+        project: Project,
+        images: Mapping[UUID, ImageView] | None = None,
+        *,
+        ready_only: bool = True,
+    ) -> Self:
         return cls(
             id=project.id,
             name=project.name,
@@ -316,6 +345,7 @@ class ProjectOut(BaseModel):
             stage=project.stage,
             note=project.note,
             timing=project.timing,
+            photos=photos_of(project.photo_ids, images or {}, ready_only=ready_only),
         )
 
 
@@ -323,3 +353,61 @@ class ProjectListOut(BaseModel):
     """The projects, the most advanced first."""
 
     items: list[ProjectOut]
+
+
+# --- Help topics ----------------------------------------------------------------------
+
+
+class HelpTopicIn(_Request):
+    title: str = Field(max_length=HELP_TITLE_MAX_LENGTH)
+    summary: str = Field(default="", max_length=HELP_SUMMARY_MAX_LENGTH)
+    text: str = Field(
+        default="",
+        max_length=HELP_TEXT_MAX_LENGTH,
+        description="The help itself; a blank line starts a new paragraph.",
+    )
+    photo_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=PHOTOS_MAX,
+        description="Uploaded images (``studio: false``), in order; the first is the tile's.",
+    )
+    published: bool = False
+
+    def details(self) -> HelpTopicDetails:
+        return HelpTopicDetails(
+            title=self.title,
+            summary=self.summary,
+            text=self.text,
+            photo_ids=self.photo_ids,
+            published=self.published,
+        )
+
+
+class HelpTopicOut(BaseModel):
+    id: UUID
+    title: str
+    summary: str
+    text: str
+    photos: list[FairImageOut]
+    published: bool
+    updated_at: datetime
+
+    @classmethod
+    def from_topic(
+        cls, topic: HelpTopic, images: Mapping[UUID, ImageView], *, ready_only: bool = True
+    ) -> Self:
+        return cls(
+            id=topic.id,
+            title=topic.title,
+            summary=topic.summary,
+            text=topic.text,
+            photos=photos_of(topic.photo_ids, images, ready_only=ready_only),
+            published=topic.published,
+            updated_at=topic.updated_at,
+        )
+
+
+class HelpTopicListOut(BaseModel):
+    """The help topics, the oldest first."""
+
+    items: list[HelpTopicOut]

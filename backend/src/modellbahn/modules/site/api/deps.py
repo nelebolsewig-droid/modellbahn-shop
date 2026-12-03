@@ -6,6 +6,7 @@ from fastapi import Depends, Request
 
 from modellbahn.modules.identity.contracts.auth import StaffMember, StaffRole, require_staff
 from modellbahn.modules.site.application.fairs import FairService
+from modellbahn.modules.site.application.help import HelpService
 from modellbahn.modules.site.application.projects import ProjectService
 from modellbahn.modules.site.application.subscriptions import SubscriptionService
 from modellbahn.modules.site.application.visits import VisitService
@@ -34,6 +35,10 @@ def get_project_service(request: Request) -> ProjectService:
     return app_state(request, "project_service", ProjectService)
 
 
+def get_help_service(request: Request) -> HelpService:
+    return app_state(request, "help_service", HelpService)
+
+
 def get_imprint(request: Request) -> Imprint:
     return app_state(request, "imprint", Imprint)
 
@@ -51,6 +56,7 @@ FairServiceDep = Annotated[FairService, Depends(get_fair_service)]
 SubscriptionServiceDep = Annotated[SubscriptionService, Depends(get_subscription_service)]
 VisitServiceDep = Annotated[VisitService, Depends(get_visit_service)]
 ProjectServiceDep = Annotated[ProjectService, Depends(get_project_service)]
+HelpServiceDep = Annotated[HelpService, Depends(get_help_service)]
 ImprintDep = Annotated[Imprint, Depends(get_imprint)]
 PublicBaseUrlDep = Annotated[str, Depends(get_public_base_url)]
 
@@ -60,3 +66,5 @@ FairEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, Staff
 VisitViewer = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
 # The projects are shop content like the fairs.
 ProjectEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
+# The help topics are shop content like the projects.
+HelpEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]

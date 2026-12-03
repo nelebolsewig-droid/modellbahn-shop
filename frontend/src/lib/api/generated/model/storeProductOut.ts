@@ -14,6 +14,7 @@
 import type { CategoryRefOut } from './categoryRefOut';
 import type { EpochOut } from './epochOut';
 import type { FinishOut } from './finishOut';
+import type { ProductLabel } from './productLabel';
 import type { StoreGalleryItemOut } from './storeGalleryItemOut';
 import type { StoreScaleOut } from './storeScaleOut';
 
@@ -26,6 +27,8 @@ export interface StoreProductOut {
   epochs: EpochOut[];
   finishes: FinishOut[];
   gallery: StoreGalleryItemOut[];
+  /** adp's own model or a partner label's. */
+  label: ProductLabel;
   name: string;
   number: number;
   prototype: string;

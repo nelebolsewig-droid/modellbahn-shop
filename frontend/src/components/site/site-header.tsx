@@ -15,6 +15,7 @@ const SECTIONS = [
   { href: "/katalog", label: "Produkte", narrow: true },
   { href: "/projekte", label: "Projekte", narrow: false },
   { href: "/termine", label: "Termine", narrow: false },
+  { href: "/hilfestellung", label: "Hilfestellung", narrow: false },
 ] as const satisfies readonly { href: Route; label: string; narrow: boolean }[];
 
 export function SiteHeader() {

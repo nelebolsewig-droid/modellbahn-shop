@@ -7,6 +7,7 @@ import { AddToCart } from "@/components/shop/add-to-cart";
 import { BuyBar } from "@/components/shop/buy-bar";
 import { ColorDot } from "@/components/ui/color-dot";
 import { OptionGroup, OptionPill } from "@/components/ui/option-pill";
+import { PartnerLogo, isPartnerLabel } from "@/components/ui/partner-logo";
 import { ProductStage, type StageItem } from "@/components/ui/product-stage";
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { RadioGroup } from "@/components/ui/radio-group";
@@ -93,6 +94,8 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
   const colors = scale?.variants.filter((v) => v.finish_code === variant?.finish_code && v.color !== "") ?? [];
   // Decals are no kit and no finished model: their finish is never named.
   const decal = product.category_path[0]?.slug === DECALS_SLUG;
+  // Decals and the partners' products show their photos as they come (no tags on them).
+  const partner = isPartnerLabel(product.label);
   const finishName = finish && !decal ? finishLabel(finish.name, variant?.color ?? "") : null;
   const items = useMemo(() => galleryFor(product.gallery, selection), [product.gallery, selection]);
   // Stock changes by the minute, so it is fetched live; the page itself stays cached.
@@ -120,11 +123,15 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
         key={`${selection.scale}-${selection.finish}-${selection.color}`}
         items={items}
         aspect="4/5"
-        finishes={decal ? [] : finishes.map((f) => f.name)}
+        finishes={finishes.map((f) => f.name)}
+        plain={decal || partner}
       />
 
       <div className="lg:sticky lg:top-8">
-        <p className="font-mono text-hint text-ink-tertiary">{formatProductNumber(product.number)}</p>
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-mono text-hint text-ink-tertiary">{formatProductNumber(product.number)}</p>
+          {partner ? <PartnerLogo label={product.label} className="h-7" /> : null}
+        </div>
         <h1
           className={cn(
             "mt-3 hyphens-auto break-words",

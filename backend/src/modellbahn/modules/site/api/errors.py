@@ -9,8 +9,10 @@ from modellbahn.modules.site.domain.errors import (
     FairImageNotFoundError,
     FairNotAnnounceableError,
     FairNotFoundError,
+    HelpTopicNotFoundError,
     InvalidFieldError,
     ProjectNotFoundError,
+    SitePhotoNotFoundError,
     SubscriptionTokenInvalidError,
 )
 from modellbahn.platform.errors import (
@@ -43,6 +45,12 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     ),
     ProjectNotFoundError: lambda _: NotFoundError(
         "The project does not exist.", code="project_not_found"
+    ),
+    HelpTopicNotFoundError: lambda _: NotFoundError(
+        "The help topic does not exist.", code="help_topic_not_found"
+    ),
+    SitePhotoNotFoundError: lambda _: NotFoundError(
+        "A photo does not exist.", code="photo_not_found"
     ),
     SubscriptionTokenInvalidError: lambda _: BadRequestError(
         "The link is unknown, used or expired.", code="fair_news_token_invalid"

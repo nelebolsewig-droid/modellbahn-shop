@@ -211,6 +211,7 @@ const GLYPHS: Readonly<Record<SectionKey | "more", string>> = {
   decals: "M4 3.5h12v8l-5 5H4Z M16 11.5h-5v5 M7 7h4",
   fairs: "M3.5 5.5h13v11h-13Z M3.5 9h13 M7 3.5v4 M13 3.5v4",
   projects: "M5 17V3 M5 4h10l-2.5 3 2.5 3H5",
+  help: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M7.8 8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.5 M10 14.2v.3",
   newsletter: "M3 5.5h14v9H3Z M3 5.5l7 5.5 7-5.5",
   ebay: "M4 7.5h12l-1 9H5Z M7.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5",
   settings: "M4 6h12 M4 14h12 M7.5 4v4 M12.5 12v4",

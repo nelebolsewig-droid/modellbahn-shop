@@ -37,3 +37,11 @@ class SubscriptionTokenInvalidError(SiteError):
 
 class ProjectNotFoundError(SiteError):
     """No such project."""
+
+
+class HelpTopicNotFoundError(SiteError):
+    """No such help topic, or (in the shop) not published."""
+
+
+class SitePhotoNotFoundError(SiteError):
+    """A photo to show with a project or help topic is not a known image."""
