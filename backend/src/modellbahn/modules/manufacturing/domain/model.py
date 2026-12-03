@@ -18,15 +18,16 @@ printing. It only takes parts of its own scale.
 
 A *print job* is one plate on one printer:
 
-    queued ──▶ printing ──▶ post_processing ──▶ done
-      │           │  └─────────────────────────▲
-      ▼           ▼              ▼
-  cancelled     failed ◀─────────┘
+    queued ──▶ printing ──▶ done
+      │           │
+      ▼           ▼
+  cancelled     failed
 
 A job waits in the printer's queue and starts only on a printer in service, and at most
-one job prints on a printer at a time. Post-processing (washing, curing, removing
-supports) happens off the printer, which is free again by then. Completing a job reports
-the good parts of each line; the rest count as failed.
+one job prints on a printer at a time. When the print is over the job is done and the
+printer is free; washing and curing are not tracked (dropped in migration 0043). Completing
+a job reports the good parts of each line, all of them unless told otherwise; the rest
+count as failed.
 
 Plain dataclasses without any framework, mapped imperatively by the infrastructure.
 Every method that depends on time takes ``now``.
@@ -584,15 +585,12 @@ class BillOfMaterials:
 class PrintJobStatus(StrEnum):
     QUEUED = "queued"
     PRINTING = "printing"
-    POST_PROCESSING = "post_processing"
     DONE = "done"
     FAILED = "failed"
     CANCELLED = "cancelled"
 
 
-OPEN_JOB_STATUSES: Final = frozenset(
-    {PrintJobStatus.QUEUED, PrintJobStatus.PRINTING, PrintJobStatus.POST_PROCESSING}
-)
+OPEN_JOB_STATUSES: Final = frozenset({PrintJobStatus.QUEUED, PrintJobStatus.PRINTING})
 
 
 def estimate_minutes(technology: Technology, lines: Sequence[tuple[Part, int]]) -> int | None:
@@ -639,7 +637,7 @@ class PrintJob:
     started_at: datetime | None
     started_by: UUID | None
     printed_at: datetime | None
-    """When it came off the printer (into post-processing, or straight to done)."""
+    """When it came off the printer (when it was done)."""
     finished_at: datetime | None
     finished_by: UUID | None
     updated_at: datetime
@@ -760,14 +758,6 @@ class PrintJob:
         self.updated_at = now
         return self._changed(printer, "started", now)
 
-    def take_off(self, printer: Printer, *, now: datetime) -> PrintJobChanged:
-        """Printing is over; the parts are washed, cured or cleaned. The printer is free."""
-        self._require(PrintJobStatus.PRINTING)
-        self.status = PrintJobStatus.POST_PROCESSING
-        self.printed_at = now
-        self.updated_at = now
-        return self._changed(printer, "printed", now)
-
     def complete(
         self,
         printer: Printer,
@@ -777,7 +767,7 @@ class PrintJob:
         now: datetime,
     ) -> PrintJobCompleted:
         """Done: ``good`` parts of each line (by part), the rest of the line failed."""
-        self._require(PrintJobStatus.PRINTING, PrintJobStatus.POST_PROCESSING)
+        self._require(PrintJobStatus.PRINTING)
         unknown = set(good) - {line.part_id for line in self.lines}
         if unknown:
             raise InvalidFieldError("lines", "unknown_part", "a part that is not on the plate")
@@ -791,7 +781,7 @@ class PrintJob:
             line.good = good.get(line.part_id, line.quantity)
             line.failed = line.quantity - line.good
         self.status = PrintJobStatus.DONE
-        self.printed_at = self.printed_at or now
+        self.printed_at = now
         self.finished_at = now
         self.finished_by = staff_id
         self.updated_at = now
@@ -809,8 +799,8 @@ class PrintJob:
     def fail(
         self, printer: Printer, *, reason: str, staff_id: UUID | None, now: datetime
     ) -> PrintJobFailed:
-        """The whole plate is lost, on the printer or in post-processing."""
-        self._require(PrintJobStatus.PRINTING, PrintJobStatus.POST_PROCESSING)
+        """The whole plate is lost on the printer."""
+        self._require(PrintJobStatus.PRINTING)
         self.failure_reason = _text(reason, "reason", FAILURE_REASON_MAX_LENGTH)
         for line in self.lines:
             line.good = 0

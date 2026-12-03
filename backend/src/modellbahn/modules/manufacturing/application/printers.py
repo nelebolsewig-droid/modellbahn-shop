@@ -45,10 +45,9 @@ class PrinterDesk:
 
 @dataclass(frozen=True, slots=True)
 class Hall:
-    """Every printer with its plates, the plates in post-processing, and their parts."""
+    """Every printer with its plates and their parts."""
 
     desks: Sequence[PrinterDesk]
-    post_processing: Sequence[PrintJob]
     parts: Mapping[UUID, Part]
 
     @property
@@ -91,7 +90,6 @@ class PrinterService:
                 )
                 for printer in printers
             ],
-            post_processing=[job for job in jobs if job.status is PrintJobStatus.POST_PROCESSING],
             parts=parts,
         )
 

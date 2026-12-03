@@ -73,7 +73,7 @@ geteilt:
 
 - **Ein Druckauftrag ist eine Platte auf einem Drucker**, nummeriert für Menschen
   („Druck 17“). Sein Weg:
-  - *wartet* → *druckt* → *Nachbearbeitung* → *fertig*;
+  - *wartet* → *druckt* → *fertig* (die Nachbearbeitung entfiel mit ADR 0053);
   - dazu *Fehldruck* (beim Drucken oder danach) und *abgebrochen* (nur solange er wartet).
 - **Höchstens ein Druck je Drucker**, gesichert durch einen eindeutigen Teilindex auf
   `status = 'printing'`. Starten lässt sich nur auf einem Drucker in Betrieb.

@@ -85,7 +85,6 @@ async def finished_plate(
         staff_id=None,
     )
     await print_jobs.start(job.job.id, staff_id=None)
-    await print_jobs.take_off(job.job.id)
     done = await print_jobs.complete(
         job.job.id, good={part_id: good for part_id, (_, good) in lines.items()}, staff_id=None
     )

@@ -65,8 +65,8 @@ function printer(code: string, overrides: Partial<PrinterDeskOut> = {}): Printer
   };
 }
 
-function hall(printers: PrinterDeskOut[], post: PrintJobOut[] = []): HallOut {
-  return { printers, post_processing: post, counts: {} as HallOut["counts"] };
+function hall(printers: PrinterDeskOut[]): HallOut {
+  return { printers, counts: {} as HallOut["counts"] };
 }
 
 describe("nextSteps", () => {
@@ -84,7 +84,6 @@ describe("nextSteps", () => {
           printer("D02", { status: "defective", status_note: "FEP gerissen" }),
           printer("D03", { queue: [job(18), job(19)] }),
         ],
-        [job(15, { status: "post_processing" as PrintJobOut["status"] })],
       ),
       toMake: [
         {
@@ -103,7 +102,6 @@ describe("nextSteps", () => {
     expect(steps.map((step) => step.title)).toEqual([
       "D02 ist defekt",
       "D01: Druck 17 ist fertig gedruckt",
-      "Druck 15: gute Teile melden",
       "MB-2026-00002 packen",
       "MB-2026-00004 packen",
       "D03 ist frei",
@@ -111,7 +109,7 @@ describe("nextSteps", () => {
       "MB-2026-00001 wartet seit 5 Tagen aufs Geld",
     ]);
     expect(steps[0]?.detail).toBe("seit 2 Tagen · FEP gerissen");
-    expect(steps[5]?.detail).toBe("2 Platten warten · als Nächstes Druck 18");
+    expect(steps[4]?.detail).toBe("2 Platten warten · als Nächstes Druck 18");
   });
 
   it("leaves a plate on the printer until its time is up", () => {

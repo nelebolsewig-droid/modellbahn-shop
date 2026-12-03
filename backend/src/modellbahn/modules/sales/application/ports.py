@@ -197,7 +197,6 @@ class DigestFacts:
     paid_yesterday_cents: int
     plates_queued: int
     plates_printing: int
-    plates_post_processing: int
     printers_down: list[str]
 
 

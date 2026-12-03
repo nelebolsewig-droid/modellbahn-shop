@@ -13,15 +13,12 @@
  */
 import type { HallCountsOut } from './hallCountsOut';
 import type { PrinterDeskOut } from './printerDeskOut';
-import type { PrintJobOut } from './printJobOut';
 
 /**
- * The printer hall: every printer with its plate and queue, and the plates after it.
+ * The printer hall: every printer with its plate and queue.
  */
 export interface HallOut {
   counts: HallCountsOut;
-  /** Off the printer, being washed, cured or cleaned; the oldest first. */
-  post_processing: PrintJobOut[];
   /** By code. */
   printers: PrinterDeskOut[];
 }

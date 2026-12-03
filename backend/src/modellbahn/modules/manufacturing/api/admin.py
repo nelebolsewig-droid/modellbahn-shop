@@ -432,18 +432,6 @@ async def start_print_job(
 
 
 @router.post(
-    "/print-jobs/{job_id}/take-off",
-    operation_id="takeOffPrintJob",
-    summary="Printing is over: the parts go into post-processing, the printer is free",
-    responses=problems({**STAFF_ACCESS, **_JOB_NOT_FOUND, 409: _JOB_STATE}),
-)
-async def take_off_print_job(
-    job_id: UUID, _: PrinterOperator, service: PrintJobServiceDep
-) -> PrintJobOut:
-    return job_out(await service.take_off(job_id))
-
-
-@router.post(
     "/print-jobs/{job_id}/complete",
     operation_id="completePrintJob",
     summary="Done: the good parts of each line, the rest failed",

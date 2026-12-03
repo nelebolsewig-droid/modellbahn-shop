@@ -1961,7 +1961,6 @@ class Demo:
             "printer_busy",
             "Zweite Platte auf belegtem Drucker",
         )
-        expect_status(self._staff("POST", f"{jobs}/{first['id']}/take-off"), 200, "Abnehmen")
         done = self._staff(
             "POST",
             f"{jobs}/{first['id']}/complete",

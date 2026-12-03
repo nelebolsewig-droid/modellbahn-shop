@@ -97,11 +97,11 @@ Was sich vorführen lässt:
   „3 sofort lieferbar, 2 werden für dich gefertigt“; Kasse und Mails nennen den Versand.
   Unter Bestellungen → „Zu fertigen“ steht, was bezahlte Bestellungen noch brauchen.
 - **Fertigung.** Unter „Fertigung“ steht die **Druckerhalle**: eine Anzeigetafel (in Betrieb,
-  drucken, warten, Nachbearbeitung, defekt, in Reparatur) und je Drucker eine Karte mit
+  drucken, warten, defekt, in Reparatur) und je Drucker eine Karte mit
   Lampe, laufender Platte und Warteschlange. In der Zeichnung des Druckers wächst das Teil
   mit dem Fortschritt, auf Resin unter der steigenden Bauplattform. Wer am Drucker steht,
-  meldet ihn defekt (der laufende Druck wird Fehldruck), startet die nächste Platte, nimmt
-  sie ab und meldet die guten Teile; alles erscheint sofort auf jedem Bildschirm. Jeder
+  meldet ihn defekt (der laufende Druck wird Fehldruck), startet die nächste Platte und
+  meldet sie fertig (die Drucker-Brücke tut das von selbst, ADR 0053); alles erscheint sofort auf jedem Bildschirm. Jeder
   Drucker hat seinen Verlauf. Unter „Teile & Material“ stehen die Teile mit Druckdaten, und
   im Produkt-Editor die **Stückliste** je Maßstab mit der Druckzeit je Bausatz.
 - **Messen.** Im Stellwerk unter „Messen“ trägt ein Mitarbeiter Messen mit Tagen, Ort, Stand

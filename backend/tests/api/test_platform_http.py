@@ -478,10 +478,6 @@ EXPECTED_OPERATIONS = {
         "startPrintJob",
         "admin-manufacturing",
     ),
-    ("POST", "/api/v1/admin/manufacturing/print-jobs/{job_id}/take-off"): (
-        "takeOffPrintJob",
-        "admin-manufacturing",
-    ),
     ("POST", "/api/v1/admin/manufacturing/print-jobs/{job_id}/complete"): (
         "completePrintJob",
         "admin-manufacturing",

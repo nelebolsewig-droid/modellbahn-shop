@@ -278,7 +278,6 @@ class WorkshopState:
 
     queued: int
     printing: int
-    post_processing: int
     down: list[str]
     """Codes of printers reported defective or in repair."""
 
@@ -296,6 +295,5 @@ async def load_workshop_state(uow: UnitOfWork) -> WorkshopState:
     return WorkshopState(
         queued=jobs.get(PrintJobStatus.QUEUED, 0),
         printing=jobs.get(PrintJobStatus.PRINTING, 0),
-        post_processing=jobs.get(PrintJobStatus.POST_PROCESSING, 0),
         down=list(down),
     )

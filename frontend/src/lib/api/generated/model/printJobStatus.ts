@@ -18,7 +18,6 @@ export type PrintJobStatus = typeof PrintJobStatus[keyof typeof PrintJobStatus];
 export const PrintJobStatus = {
   queued: 'queued',
   printing: 'printing',
-  post_processing: 'post_processing',
   done: 'done',
   failed: 'failed',
   cancelled: 'cancelled',

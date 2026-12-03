@@ -119,7 +119,7 @@ export function PrinterDesk({ printerId, staffRole, onStreamClosed }: PrinterDes
             ) : (
               <ul className="divide-y divide-line">
                 {printer.jobs.map((job) => (
-                  <JobRow key={job.id} job={job} actions={false} />
+                  <JobRow key={job.id} job={job} />
                 ))}
               </ul>
             )}

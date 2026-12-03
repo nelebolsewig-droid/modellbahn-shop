@@ -129,14 +129,6 @@ class PrintJobService:
 
         return await self._step(job_id, step)
 
-    async def take_off(self, job_id: UUID) -> JobView:
-        async def step(
-            uow: ManufacturingUnitOfWork, job: PrintJob, printer: Printer
-        ) -> DomainEvent:
-            return job.take_off(printer, now=self._clock.now())
-
-        return await self._step(job_id, step)
-
     async def complete(
         self, job_id: UUID, *, good: Mapping[UUID, int], staff_id: UUID | None
     ) -> JobView:

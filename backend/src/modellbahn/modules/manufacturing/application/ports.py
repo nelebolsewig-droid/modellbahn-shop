@@ -121,7 +121,7 @@ class PrintJobRepository(Protocol):
     async def next_number(self) -> int: ...
 
     async def open_jobs(self) -> Sequence[PrintJob]:
-        """Every job that is queued, printing or in post-processing, the oldest first."""
+        """Every job that is queued or printing, the oldest first."""
         ...
 
     async def printing_on(self, printer_id: UUID, *, for_update: bool = False) -> PrintJob | None:

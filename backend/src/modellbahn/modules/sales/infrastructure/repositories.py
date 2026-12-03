@@ -484,7 +484,6 @@ class SqlDigests:
             paid_yesterday_cents=int(yesterday[1]),
             plates_queued=workshop.queued,
             plates_printing=workshop.printing,
-            plates_post_processing=workshop.post_processing,
             printers_down=workshop.down,
         )
 
