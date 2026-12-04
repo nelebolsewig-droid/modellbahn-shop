@@ -32,6 +32,8 @@ import type {
 
 import type {
   FairCalendarOut,
+  HelpTopicListOut,
+  HelpTopicOut,
   ImprintOut,
   Problem,
   ProjectListOut,
@@ -615,6 +617,206 @@ export function useGetFairEvent<TData = Awaited<ReturnType<typeof getFairEvent>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetFairEventQueryOptions(fairId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListHelpTopicsUrl = () => {
+
+
+
+
+  return `/api/v1/store/help-topics`
+}
+
+/**
+ * @summary Help with building the kits, the oldest topic first
+ */
+export const listHelpTopics = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicListOut> => {
+
+  return apiFetch<HelpTopicListOut>(getListHelpTopicsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHelpTopicsQueryKey = () => {
+    return [
+    `/api/v1/store/help-topics`
+    ] as const;
+    }
+
+
+export const getListHelpTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHelpTopicsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHelpTopics>>> = ({ signal }) => listHelpTopics({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListHelpTopicsQueryResult = NonNullable<Awaited<ReturnType<typeof listHelpTopics>>>
+export type ListHelpTopicsQueryError = ErrorType<Problem>
+
+
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listHelpTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listHelpTopics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listHelpTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listHelpTopics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Help with building the kits, the oldest topic first
+ */
+
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListHelpTopicsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetHelpTopicUrl = (topicId: string,) => {
+
+
+
+
+  return `/api/v1/store/help-topics/${topicId}`
+}
+
+/**
+ * @summary One published help topic
+ */
+export const getHelpTopic = async (topicId: string, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicOut> => {
+
+  return apiFetch<HelpTopicOut>(getGetHelpTopicUrl(topicId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHelpTopicQueryKey = (topicId: string,) => {
+    return [
+    `/api/v1/store/help-topics/${topicId}`
+    ] as const;
+    }
+
+
+export const getGetHelpTopicQueryOptions = <TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHelpTopicQueryKey(topicId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHelpTopic>>> = ({ signal }) => getHelpTopic(topicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: topicId !== null && topicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHelpTopicQueryResult = NonNullable<Awaited<ReturnType<typeof getHelpTopic>>>
+export type GetHelpTopicQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
+ topicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHelpTopic>>,
+          TError,
+          Awaited<ReturnType<typeof getHelpTopic>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
+ topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHelpTopic>>,
+          TError,
+          Awaited<ReturnType<typeof getHelpTopic>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
+ topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One published help topic
+ */
+
+export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
+ topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHelpTopicQueryOptions(topicId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

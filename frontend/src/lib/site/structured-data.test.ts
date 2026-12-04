@@ -11,6 +11,7 @@ const BASE = "https://www.adp-modelle.de";
 const PRODUCT: StoreProductOut = {
   category_path: [{ name: "Kräne", slug: "kraene" }],
   description: "Lang.",
+  label: "adp",
   epochs: [],
   finishes: [{ code: "fm", name: "Fertigmodell", colored: true, offered: true, sku_letter: "F" }],
   gallery: [

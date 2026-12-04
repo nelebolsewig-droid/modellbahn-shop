@@ -70,6 +70,7 @@ const PRODUCT: StoreProductOut = {
   summary: "Hebelstellwerk aus dem Harz",
   description: "",
   prototype: "",
+  label: "adp",
   category_path: [],
   epochs: [],
   published_at: "2026-10-24T10:00:00Z",
@@ -133,6 +134,18 @@ describe("ProductView", () => {
     await user.click(screen.getByRole("radio", { name: "Fertigmodell" }));
     expect(screen.getByText("MB-000042-H0-F")).toBeInTheDocument();
     expect(screen.getByText(/89,90/)).toBeInTheDocument();
+  });
+
+  it("tags our own photos with the wordmark and what the model is sold as", () => {
+    renderWithQueryClient(<ProductView product={PRODUCT} />);
+    expect(screen.getByLabelText("adp-Modelle")).toBeInTheDocument();
+  });
+
+  it("shows a partner's photos as they come and its logo beside the number", () => {
+    renderWithQueryClient(<ProductView product={{ ...PRODUCT, label: "milmod" }} />);
+    expect(screen.queryByLabelText("adp-Modelle")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bausatz · Fertigmodell")).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "MilMod" })).toBeInTheDocument();
   });
 
   it("opens in the scale of the list the visitor came from", () => {

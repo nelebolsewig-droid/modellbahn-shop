@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from modellbahn.modules.media.contracts.images import ImageView, load_images
+from modellbahn.modules.site.domain.help import HelpTopic
 from modellbahn.modules.site.domain.model import (
     Fair,
     Mailing,
@@ -25,6 +26,7 @@ from modellbahn.modules.site.domain.projects import Project, ProjectStage
 from modellbahn.modules.site.infrastructure.mapping import start_mappers
 from modellbahn.modules.site.infrastructure.tables import (
     fairs,
+    help_topics,
     mailings,
     projects,
     subscriptions,
@@ -205,6 +207,7 @@ def _project(row: Any) -> Project:
         stage=ProjectStage(row.stage),
         note=row.note,
         timing=row.timing,
+        photo_ids=list(row.photo_ids),
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -217,6 +220,7 @@ def _project_values(project: Project) -> dict[str, Any]:
         "stage": project.stage.value,
         "note": project.note,
         "timing": project.timing,
+        "photo_ids": project.photo_ids,
         "updated_at": project.updated_at,
     }
 
@@ -251,6 +255,64 @@ class SqlProjectRepository:
         return bool(result.rowcount)  # type: ignore[attr-defined]
 
 
+def _help_topic(row: Any) -> HelpTopic:
+    return HelpTopic(
+        id=row.id,
+        title=row.title,
+        summary=row.summary,
+        text=row.text,
+        photo_ids=list(row.photo_ids),
+        published=row.published,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+def _help_topic_values(topic: HelpTopic) -> dict[str, Any]:
+    return {
+        "title": topic.title,
+        "summary": topic.summary,
+        "text": topic.text,
+        "photo_ids": topic.photo_ids,
+        "published": topic.published,
+        "updated_at": topic.updated_at,
+    }
+
+
+class SqlHelpTopicRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def all(self) -> Sequence[HelpTopic]:
+        rows = await self._session.execute(select(help_topics))
+        return [_help_topic(row) for row in rows]
+
+    async def get(self, topic_id: UUID) -> HelpTopic | None:
+        rows = await self._session.execute(select(help_topics).where(help_topics.c.id == topic_id))
+        row = rows.first()
+        return None if row is None else _help_topic(row)
+
+    async def insert(self, topic: HelpTopic) -> None:
+        await self._session.execute(
+            insert(help_topics).values(
+                id=topic.id, created_at=topic.created_at, **_help_topic_values(topic)
+            )
+        )
+
+    async def replace(self, topic: HelpTopic) -> None:
+        await self._session.execute(
+            update(help_topics)
+            .where(help_topics.c.id == topic.id)
+            .values(**_help_topic_values(topic))
+        )
+
+    async def delete(self, topic_id: UUID) -> bool:
+        result = await self._session.execute(
+            delete(help_topics).where(help_topics.c.id == topic_id)
+        )
+        return bool(result.rowcount)  # type: ignore[attr-defined]
+
+
 class SqlImages:
     """The media module's image facade, inside this unit of work's transaction."""
 
@@ -269,6 +331,7 @@ class SqlSiteUnitOfWork(UnitOfWork):
     subscriptions: SqlSubscriptionRepository
     visits: SqlVisitRepository
     projects: SqlProjectRepository
+    help_topics: SqlHelpTopicRepository
     images: SqlImages
 
     def __init__(
@@ -283,6 +346,7 @@ class SqlSiteUnitOfWork(UnitOfWork):
         self.subscriptions = SqlSubscriptionRepository(session)
         self.visits = SqlVisitRepository(session)
         self.projects = SqlProjectRepository(session)
+        self.help_topics = SqlHelpTopicRepository(session)
         self.images = SqlImages(self, self._public_base_url)
 
 

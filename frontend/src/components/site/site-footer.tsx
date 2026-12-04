@@ -9,6 +9,7 @@ const WORKSHOP = [
   { href: "/so-entsteht-ein-modell", label: "So entsteht ein Modell" },
   { href: "/der-weg-zum-perfekten-modell", label: "Bauanleitung" },
   { href: "/projekte", label: "Projekte" },
+  { href: "/hilfestellung", label: "Hilfestellung" },
   { href: "/sonderanfertigung", label: "Sonderanfertigung" },
 ] as const satisfies readonly FooterLink[];
 

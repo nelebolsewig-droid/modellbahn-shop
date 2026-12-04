@@ -149,6 +149,7 @@ from modellbahn.modules.site.api.errors import (
     install_error_translations as install_site_error_translations,
 )
 from modellbahn.modules.site.application.fairs import FairService
+from modellbahn.modules.site.application.help import HelpService
 from modellbahn.modules.site.application.ports import UnitOfWorkFactory as SiteUnitOfWorkFactory
 from modellbahn.modules.site.application.projects import ProjectService
 from modellbahn.modules.site.application.subscriptions import SubscriptionService
@@ -427,6 +428,7 @@ def _attach_site_services(app: FastAPI, site_uow: SiteUnitOfWorkFactory, clock: 
     app.state.subscription_service = SubscriptionService(uow_factory=site_uow, clock=clock)
     app.state.visit_service = VisitService(uow_factory=site_uow, clock=clock)
     app.state.project_service = ProjectService(uow_factory=site_uow, clock=clock)
+    app.state.help_service = HelpService(uow_factory=site_uow, clock=clock)
 
 
 def _attach_rate_limiters(app: FastAPI, settings: Settings) -> None:

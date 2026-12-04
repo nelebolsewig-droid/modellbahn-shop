@@ -84,6 +84,8 @@ export const PROBLEM_MESSAGES: Messages = {
 
   // Projects (/projekte)
   project_not_found: "Dieses Projekt gibt es nicht (mehr).",
+  help_topic_not_found: "Diese Hilfestellung gibt es nicht (mehr).",
+  photo_not_found: "Ein Foto gibt es nicht (mehr). Bitte noch einmal hochladen.",
   // Fairs and the fair news
   fair_not_found: "Diese Messe gibt es nicht (mehr).",
   fair_image_not_found:

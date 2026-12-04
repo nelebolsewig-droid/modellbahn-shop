@@ -245,6 +245,8 @@ WRITABLE_TABLES = (
     "site.mailings",
     "site.subscriptions",
     "site.fairs",
+    "site.projects",
+    "site.help_topics",
     "inventory.till_lines",
     "inventory.till_items",
     "inventory.till_state",

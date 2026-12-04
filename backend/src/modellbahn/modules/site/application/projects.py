@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from uuid import UUID
 
+from modellbahn.modules.media.contracts.images import ImageView
+from modellbahn.modules.site.application.photos import check_photos, load_photos
 from modellbahn.modules.site.application.ports import UnitOfWorkFactory
 from modellbahn.modules.site.domain.errors import ProjectNotFoundError
 from modellbahn.modules.site.domain.projects import Project, ProjectDetails
@@ -26,6 +28,7 @@ class ProjectService:
     async def create(self, details: ProjectDetails) -> Project:
         project = Project.create(details, now=self._clock.now())
         async with self._uow() as uow:
+            await check_photos(uow, project.photo_ids)
             await uow.projects.insert(project)
             await uow.commit()
         return project
@@ -36,6 +39,7 @@ class ProjectService:
             if project is None:
                 raise ProjectNotFoundError
             project = project.changed(details, now=self._clock.now())
+            await check_photos(uow, project.photo_ids)
             await uow.projects.replace(project)
             await uow.commit()
         return project
@@ -45,3 +49,8 @@ class ProjectService:
             if not await uow.projects.delete(project_id):
                 raise ProjectNotFoundError
             await uow.commit()
+
+    async def images(self, projects: Sequence[Project]) -> dict[UUID, ImageView]:
+        """The photos of ``projects``, by asset id, in any state."""
+        async with self._uow() as uow:
+            return await load_photos(uow, (i for p in projects for i in p.photo_ids))

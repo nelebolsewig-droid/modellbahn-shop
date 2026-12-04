@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 
 from modellbahn.modules.site.api.deps import (
     FairServiceDep,
+    HelpServiceDep,
     ImprintDep,
     ProjectServiceDep,
     PublicBaseUrlDep,
@@ -17,6 +18,8 @@ from modellbahn.modules.site.api.deps import (
 from modellbahn.modules.site.api.schemas import (
     FairCalendarOut,
     FairOut,
+    HelpTopicListOut,
+    HelpTopicOut,
     ImprintOut,
     ProjectListOut,
     ProjectOut,
@@ -42,7 +45,36 @@ _CALENDAR_CONTENT: Final = {"text/calendar": {"schema": {"type": "string"}}}
 )
 async def list_projects(response: Response, service: ProjectServiceDep) -> ProjectListOut:
     response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
-    return ProjectListOut(items=[ProjectOut.from_project(p) for p in await service.all()])
+    found = await service.all()
+    images = await service.images(found)
+    return ProjectListOut(items=[ProjectOut.from_project(p, images) for p in found])
+
+
+@router.get(
+    "/help-topics",
+    operation_id="listHelpTopics",
+    summary="Help with building the kits, the oldest topic first",
+    responses=problems(unsafe=False, validated=False),
+)
+async def list_help_topics(response: Response, service: HelpServiceDep) -> HelpTopicListOut:
+    response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
+    topics = await service.published()
+    images = await service.images(topics)
+    return HelpTopicListOut(items=[HelpTopicOut.from_topic(t, images) for t in topics])
+
+
+@router.get(
+    "/help-topics/{topic_id}",
+    operation_id="getHelpTopic",
+    summary="One published help topic",
+    responses=problems({404: ["help_topic_not_found"]}, unsafe=False),
+)
+async def get_help_topic(
+    topic_id: UUID, response: Response, service: HelpServiceDep
+) -> HelpTopicOut:
+    response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
+    topic = await service.published_one(topic_id)
+    return HelpTopicOut.from_topic(topic, await service.images([topic]))
 
 
 @router.get(

@@ -23,6 +23,11 @@ type ProductStageProps = {
   sizes?: string;
   /** What the model is sold as, by name; with it, the photo carries the tag of the house. */
   finishes?: readonly string[];
+  /**
+   * Photos as they come, without tags and with little room around them: decals and the
+   * partners' products bring pictures with their own lettering, ours would only clash.
+   */
+  plain?: boolean;
   className?: string;
 };
 
@@ -36,6 +41,7 @@ export function ProductStage({
   aspect = "4/5",
   sizes = "(min-width: 1024px) 50vw, 100vw",
   finishes,
+  plain = false,
   className,
 }: ProductStageProps) {
   const [index, setIndex] = useState(0);
@@ -45,7 +51,10 @@ export function ProductStage({
     <div className={className}>
       <div className={cn("relative rounded-lg bg-stage", ASPECTS[aspect])}>
         {current ? (
-          <div key={current.key} className="absolute inset-6 animate-stage-in sm:inset-12">
+          <div
+            key={current.key}
+            className={cn("absolute animate-stage-in", plain ? "inset-2 sm:inset-4" : "inset-6 sm:inset-12")}
+          >
             <ResponsivePicture image={current.image} alt={current.alt} sizes={sizes} priority />
           </div>
         ) : (
@@ -56,7 +65,7 @@ export function ProductStage({
             </p>
           </div>
         )}
-        {current && finishes ? <PhotoMark finishes={finishes} /> : null}
+        {current && finishes && !plain ? <PhotoMark finishes={finishes} /> : null}
       </div>
       {items.length > 1 ? (
         <ul aria-label="Fotos" className="mt-4 flex flex-wrap gap-3">

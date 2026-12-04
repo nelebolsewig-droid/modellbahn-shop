@@ -128,9 +128,27 @@ projects = Table(
     Column("stage", Text, nullable=False),
     Column("note", Text, nullable=False),
     Column("timing", Text, nullable=False),
+    # Photos of the model, in order (migration 0044); no foreign key into an array.
+    Column("photo_ids", ARRAY(Uuid), nullable=False, server_default=text("'{}'")),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
     CheckConstraint("name <> ''", name="name"),
     CheckConstraint("stage IN ('idee', 'konstruktion', 'probedruck', 'bald')", name="stage"),
+    schema=SCHEMA,
+)
+
+# The help topics under "Hilfestellung" (migration 0044).
+help_topics = Table(
+    "help_topics",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("title", Text, nullable=False),
+    Column("summary", Text, nullable=False),
+    Column("text", Text, nullable=False),
+    Column("photo_ids", ARRAY(Uuid), nullable=False),
+    Column("published", Boolean, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("title <> ''", name="title"),
     schema=SCHEMA,
 )

@@ -19,6 +19,11 @@ export interface ProjectIn {
   /** @maxLength 400 */
   note?: string;
   /**
+     * Uploaded images (``studio: false``), in order; the first leads.
+     * @maxItems 12
+     */
+  photo_ids?: string[];
+  /**
      * Planned scales, e.g. H0, TT (each at most 10 characters).
      * @maxItems 8
      */

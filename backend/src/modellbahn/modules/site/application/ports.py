@@ -7,6 +7,7 @@ from typing import Protocol, Self
 from uuid import UUID
 
 from modellbahn.modules.media.contracts.images import ImageView
+from modellbahn.modules.site.domain.help import HelpTopic
 from modellbahn.modules.site.domain.model import Fair, Mailing, Subscription, VisitDay
 from modellbahn.modules.site.domain.projects import Project
 from modellbahn.platform.events import DomainEvent
@@ -70,8 +71,18 @@ class ProjectRepository(Protocol):
         ...
 
 
+class HelpTopicRepository(Protocol):
+    async def all(self) -> Sequence[HelpTopic]: ...
+    async def get(self, topic_id: UUID) -> HelpTopic | None: ...
+    async def insert(self, topic: HelpTopic) -> None: ...
+    async def replace(self, topic: HelpTopic) -> None: ...
+    async def delete(self, topic_id: UUID) -> bool:
+        """Remove the topic; False if there was none."""
+        ...
+
+
 class Images(Protocol):
-    """The images of the media module, for the photos of the fairs."""
+    """The images of the media module, for the photos of fairs, projects and help."""
 
     async def load(self, asset_ids: Collection[UUID]) -> dict[UUID, ImageView]: ...
 
@@ -90,6 +101,9 @@ class SiteUnitOfWork(Protocol):
 
     @property
     def projects(self) -> ProjectRepository: ...
+
+    @property
+    def help_topics(self) -> HelpTopicRepository: ...
 
     @property
     def images(self) -> Images: ...

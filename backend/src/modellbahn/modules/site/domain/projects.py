@@ -4,13 +4,14 @@ The staff keep them in the Stellwerk; the shop shows all of them on /projekte, t
 advanced first. A project is no product: once a model is in the shop, it is deleted here.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Final
 from uuid import UUID
 
 from modellbahn.modules.site.domain.errors import InvalidFieldError
+from modellbahn.modules.site.domain.photos import checked_photo_ids
 from modellbahn.platform.ids import new_id
 
 PROJECT_NAME_MAX_LENGTH: Final = 120
@@ -62,8 +63,11 @@ class ProjectDetails:
     stage: ProjectStage
     note: str = ""
     timing: str = ""
+    photo_ids: list[UUID] = field(default_factory=list)
+    """Photos of the model (uploaded images), the first leads on /projekte."""
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "photo_ids", checked_photo_ids(self.photo_ids))
         object.__setattr__(
             self, "name", _text("name", self.name, PROJECT_NAME_MAX_LENGTH, required=True)
         )
@@ -86,6 +90,7 @@ class Project:
     timing: str
     created_at: datetime
     updated_at: datetime
+    photo_ids: list[UUID] = field(default_factory=list)
 
     @classmethod
     def create(cls, details: ProjectDetails, *, now: datetime) -> "Project":
@@ -96,6 +101,7 @@ class Project:
             stage=details.stage,
             note=details.note,
             timing=details.timing,
+            photo_ids=details.photo_ids,
             created_at=now,
             updated_at=now,
         )
@@ -108,6 +114,7 @@ class Project:
             stage=details.stage,
             note=details.note,
             timing=details.timing,
+            photo_ids=details.photo_ids,
             created_at=self.created_at,
             updated_at=now,
         )
