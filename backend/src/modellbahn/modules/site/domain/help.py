@@ -6,6 +6,7 @@ published ones as tiles, the oldest first, so a series of steps keeps its order.
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from typing import Final
 from uuid import UUID
 
@@ -16,6 +17,15 @@ from modellbahn.platform.ids import new_id
 HELP_TITLE_MAX_LENGTH: Final = 120
 HELP_SUMMARY_MAX_LENGTH: Final = 240
 HELP_TEXT_MAX_LENGTH: Final = 8000
+
+
+class PhotoLayout(StrEnum):
+    """Where a help topic's photos stand on a wide screen (phones always show them below)."""
+
+    BELOW = "below"
+    """Under the text, which takes the full width."""
+    BESIDE = "beside"
+    """To the right of the text."""
 
 
 def _text(field_name: str, value: str, max_length: int, *, required: bool) -> str:
@@ -37,6 +47,7 @@ class HelpTopicDetails:
     text: str = ""
     """The help itself; a blank line starts a new paragraph."""
     photo_ids: list[UUID] = field(default_factory=list)
+    photo_layout: PhotoLayout = PhotoLayout.BELOW
     published: bool = False
 
     def __post_init__(self) -> None:
@@ -61,6 +72,7 @@ class HelpTopic:
     summary: str
     text: str
     photo_ids: list[UUID]
+    photo_layout: PhotoLayout
     published: bool
     created_at: datetime
     updated_at: datetime
@@ -73,6 +85,7 @@ class HelpTopic:
             summary=details.summary,
             text=details.text,
             photo_ids=details.photo_ids,
+            photo_layout=details.photo_layout,
             published=details.published,
             created_at=now,
             updated_at=now,
@@ -85,6 +98,7 @@ class HelpTopic:
             summary=details.summary,
             text=details.text,
             photo_ids=details.photo_ids,
+            photo_layout=details.photo_layout,
             published=details.published,
             created_at=self.created_at,
             updated_at=now,

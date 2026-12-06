@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { fairPicture } from "@/lib/site/fair-image";
 import { loadHelpTopic, paragraphs } from "@/lib/site/help";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/hilfestellung/[id]">): Promise<Metadata> {
   const topic = await loadHelpTopic((await params).id);
@@ -17,7 +18,11 @@ export async function generateMetadata({ params }: PageProps<"/hilfestellung/[id
   };
 }
 
-/** One help topic: the text over the full width, the photos below it, two side by side on wide screens. */
+/**
+ * One help topic. On wide screens the staff choose where the photos stand: below the text,
+ * which then takes the full width (two photos side by side), or to the right of it. Phones
+ * always show them below.
+ */
 export default async function HelpTopicPage({ params }: PageProps<"/hilfestellung/[id]">) {
   const topic = await loadHelpTopic((await params).id);
   if (!topic) {
@@ -27,6 +32,7 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
     const picture = fairPicture(photo);
     return picture ? [{ key: photo.asset_id, picture }] : [];
   });
+  const beside = topic.photo_layout === "beside" && pictures.length > 0;
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8 lg:pt-16">
       <nav aria-label="Brotkrümel" className="text-small text-ink-tertiary">
@@ -36,12 +42,14 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
         <span aria-hidden="true"> / </span>
         <span className="text-ink-secondary">{topic.title}</span>
       </nav>
-      <div className="mt-8 grid gap-12 lg:gap-16">
-        <div>
+      <div
+        className={cn("mt-8 grid items-start gap-12 lg:gap-16", beside && "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}
+      >
+        <div className={cn(beside && "lg:sticky lg:top-8")}>
           <p className="label-caps text-accent">Hilfestellung</p>
           <h1 className="mt-4 text-title hyphens-auto break-words sm:text-display">{topic.title}</h1>
           {topic.summary ? <p className="mt-5 text-body-lg text-ink-secondary">{topic.summary}</p> : null}
-          <div className="mt-8 space-y-4 border-t border-line pt-8 text-body-lg text-ink-secondary">
+          <div className={cn("mt-8 space-y-4 border-t border-line pt-8 text-ink-secondary", !beside && "text-body-lg")}>
             {paragraphs(topic.text).map((paragraph, index) => (
               <p key={index} className="whitespace-pre-line">
                 {paragraph}
@@ -56,7 +64,7 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
           </Link>
         </div>
         {pictures.length > 0 ? (
-          <ol aria-label="Fotos" className="grid list-none gap-6 p-0 md:grid-cols-2">
+          <ol aria-label="Fotos" className={cn("grid list-none gap-6 p-0", !beside && "md:grid-cols-2")}>
             {pictures.map(({ key, picture }, index) => (
               <li
                 key={key}
@@ -70,7 +78,11 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
                   <ResponsivePicture
                     image={picture}
                     alt={`${topic.title}, Foto ${index + 1}`}
-                    sizes="(min-width: 1152px) 552px, (min-width: 768px) 50vw, 100vw"
+                    sizes={
+                      beside
+                        ? "(min-width: 1024px) 58vw, 100vw"
+                        : "(min-width: 1152px) 552px, (min-width: 768px) 50vw, 100vw"
+                    }
                     priority={index === 0}
                   />
                 </div>

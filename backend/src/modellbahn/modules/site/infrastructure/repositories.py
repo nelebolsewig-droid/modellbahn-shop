@@ -14,7 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from modellbahn.modules.media.contracts.images import ImageView, load_images
-from modellbahn.modules.site.domain.help import HelpTopic
+from modellbahn.modules.site.domain.help import HelpTopic, PhotoLayout
 from modellbahn.modules.site.domain.model import (
     Fair,
     Mailing,
@@ -262,6 +262,7 @@ def _help_topic(row: Any) -> HelpTopic:
         summary=row.summary,
         text=row.text,
         photo_ids=list(row.photo_ids),
+        photo_layout=PhotoLayout(row.photo_layout),
         published=row.published,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -274,6 +275,7 @@ def _help_topic_values(topic: HelpTopic) -> dict[str, Any]:
         "summary": topic.summary,
         "text": topic.text,
         "photo_ids": topic.photo_ids,
+        "photo_layout": topic.photo_layout.value,
         "published": topic.published,
         "updated_at": topic.updated_at,
     }

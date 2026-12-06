@@ -69,10 +69,22 @@ async def test_staff_write_help_and_the_shop_shows_the_published(
         await client.get(f"{SHOP}/help-topics/{draft.json()['id']}"), 404, "help_topic_not_found"
     )
 
+    assert one.json()["photo_layout"] == "below"
+    beside = await staff_client.put(
+        f"{HELP}/{topic['id']}",
+        json={"title": "Teile vom Druckträger lösen", "photo_layout": "beside", "published": True},
+    )
+    assert beside.json()["photo_layout"] == "beside"
+    odd = await staff_client.put(
+        f"{HELP}/{topic['id']}", json={"title": "x", "photo_layout": "top"}
+    )
+    assert_problem(odd, 422, "validation_failed")
+
     changed = await staff_client.put(
         f"{HELP}/{topic['id']}", json={"title": "Lösen", "photo_ids": [first]}
     )
     assert changed.json()["published"] is False
+    assert changed.json()["photo_layout"] == "below"
     assert [p["asset_id"] for p in changed.json()["photos"]] == [first]
     assert (await client.get(f"{SHOP}/help-topics")).json()["items"] == []
     assert len((await staff_client.get(HELP)).json()["items"]) == 2

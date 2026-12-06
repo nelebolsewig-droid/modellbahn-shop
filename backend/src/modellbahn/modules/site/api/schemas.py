@@ -15,6 +15,7 @@ from modellbahn.modules.site.domain.help import (
     HELP_TITLE_MAX_LENGTH,
     HelpTopic,
     HelpTopicDetails,
+    PhotoLayout,
 )
 from modellbahn.modules.site.domain.model import (
     BOOTH_MAX_LENGTH,
@@ -371,6 +372,10 @@ class HelpTopicIn(_Request):
         max_length=PHOTOS_MAX,
         description="Uploaded images (``studio: false``), in order; the first is the tile's.",
     )
+    photo_layout: PhotoLayout = Field(
+        default=PhotoLayout.BELOW,
+        description="Where the photos stand on a wide screen: below the text or beside it.",
+    )
     published: bool = False
 
     def details(self) -> HelpTopicDetails:
@@ -379,6 +384,7 @@ class HelpTopicIn(_Request):
             summary=self.summary,
             text=self.text,
             photo_ids=self.photo_ids,
+            photo_layout=self.photo_layout,
             published=self.published,
         )
 
@@ -389,6 +395,7 @@ class HelpTopicOut(BaseModel):
     summary: str
     text: str
     photos: list[FairImageOut]
+    photo_layout: PhotoLayout
     published: bool
     updated_at: datetime
 
@@ -402,6 +409,7 @@ class HelpTopicOut(BaseModel):
             summary=topic.summary,
             text=topic.text,
             photos=photos_of(topic.photo_ids, images, ready_only=ready_only),
+            photo_layout=topic.photo_layout,
             published=topic.published,
             updated_at=topic.updated_at,
         )
