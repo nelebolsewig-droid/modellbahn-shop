@@ -28,6 +28,7 @@ from modellbahn.modules.catalog.domain.errors import (
     InvalidFieldError,
     ProductHasHistoryError,
     ProductInOpenOrdersError,
+    ProductNotDraftError,
     ProductNotFoundError,
     ProductNotPublishableError,
     ProductOnMarketplaceError,
@@ -371,6 +372,7 @@ class CatalogService:
         price_cents: int,
         allow_backorder: bool = True,
         asset_id: UUID | None = None,
+        drafts_only: bool = False,
     ) -> QuickEntry:
         """One model off the shelf in one step, for the quick entry on the phone.
 
@@ -388,6 +390,8 @@ class CatalogService:
                 product = await uow.products.get(product_id, for_update=True)
                 if product is None:
                     raise ProductNotFoundError
+                if drafts_only and product.status is not ProductStatus.DRAFT:
+                    raise ProductNotDraftError
                 new_product = False
             else:
                 if not name or not name.strip():
@@ -465,6 +469,7 @@ class CatalogService:
         self,
         product_id: UUID,
         *,
+        drafts_only: bool = False,
         expected_version: int | None,
         name: Maybe[str] = UNSET,
         slug: Maybe[str] = UNSET,
@@ -505,12 +510,15 @@ class CatalogService:
             )
             return []
 
-        return await self._change(_by_id(product_id), expected_version, change)
+        return await self._change(
+            _by_id(product_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def add_scale(
         self,
         product_id: UUID,
         *,
+        drafts_only: bool = False,
         expected_version: int | None,
         scale_code: str,
         dimensions: Dimensions,
@@ -522,10 +530,17 @@ class CatalogService:
             product.add_scale(scale, dimensions, now)
             return []
 
-        return await self._change(_by_id(product_id), expected_version, change)
+        return await self._change(
+            _by_id(product_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def change_scale(
-        self, product_scale_id: UUID, *, expected_version: int | None, dimensions: Dimensions
+        self,
+        product_scale_id: UUID,
+        *,
+        drafts_only: bool = False,
+        expected_version: int | None,
+        dimensions: Dimensions,
     ) -> ProductDetails:
         async def change(
             uow: CatalogUnitOfWork, product: Product, now: datetime
@@ -533,10 +548,12 @@ class CatalogService:
             product.change_dimensions(product_scale_id, dimensions, now)
             return []
 
-        return await self._change(_by_scale(product_scale_id), expected_version, change)
+        return await self._change(
+            _by_scale(product_scale_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def remove_scale(
-        self, product_scale_id: UUID, *, expected_version: int | None
+        self, product_scale_id: UUID, *, drafts_only: bool = False, expected_version: int | None
     ) -> ProductDetails:
         async def change(
             uow: CatalogUnitOfWork, product: Product, now: datetime
@@ -544,12 +561,15 @@ class CatalogService:
             product.remove_scale(product_scale_id, now)
             return []
 
-        return await self._change(_by_scale(product_scale_id), expected_version, change)
+        return await self._change(
+            _by_scale(product_scale_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def add_variant(
         self,
         product_scale_id: UUID,
         *,
+        drafts_only: bool = False,
         expected_version: int | None,
         finish_code: str,
         price_cents: int,
@@ -580,12 +600,15 @@ class CatalogService:
             product.add_variant(product_scale_id, draft, gtin=gtin, now=now)
             return []
 
-        return await self._change(_by_scale(product_scale_id), expected_version, change)
+        return await self._change(
+            _by_scale(product_scale_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def change_variant(
         self,
         variant_id: UUID,
         *,
+        drafts_only: bool = False,
         expected_version: int | None,
         price_cents: Maybe[int] = UNSET,
         compare_at_price_cents: Maybe[int | None] = UNSET,
@@ -616,10 +639,12 @@ class CatalogService:
             )
             return []
 
-        return await self._change(_by_variant(variant_id), expected_version, change)
+        return await self._change(
+            _by_variant(variant_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def remove_variant(
-        self, variant_id: UUID, *, expected_version: int | None
+        self, variant_id: UUID, *, drafts_only: bool = False, expected_version: int | None
     ) -> ProductDetails:
         async def change(
             uow: CatalogUnitOfWork, product: Product, now: datetime
@@ -627,10 +652,18 @@ class CatalogService:
             product.remove_variant(variant_id, now)
             return []
 
-        return await self._change(_by_variant(variant_id), expected_version, change)
+        return await self._change(
+            _by_variant(variant_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def attach_image(
-        self, product_id: UUID, *, asset_id: UUID, alt_text: str = "", color: str = ""
+        self,
+        product_id: UUID,
+        *,
+        drafts_only: bool = False,
+        asset_id: UUID,
+        alt_text: str = "",
+        color: str = "",
     ) -> ProductDetails:
         """Append an uploaded image to the gallery.
 
@@ -649,7 +682,7 @@ class CatalogService:
                 product.tag_image_by_color(asset_id, color, now)
             return []
 
-        return await self._change(_by_id(product_id), None, change)
+        return await self._change(_by_id(product_id), None, change, drafts_only=drafts_only)
 
     async def tag_colors_from_alt_texts(self) -> list[tuple[str, str]]:
         """Tag gallery images without a colour whose alt text ends in one of the product's.
@@ -687,7 +720,12 @@ class CatalogService:
         return tagged
 
     async def arrange_gallery(
-        self, product_id: UUID, *, expected_version: int | None, entries: list[GalleryEntry]
+        self,
+        product_id: UUID,
+        *,
+        drafts_only: bool = False,
+        expected_version: int | None,
+        entries: list[GalleryEntry],
     ) -> ProductDetails:
         async def change(
             uow: CatalogUnitOfWork, product: Product, now: datetime
@@ -703,7 +741,9 @@ class CatalogService:
             product.arrange_gallery(entries, main_image_ready=main_ready, now=now)
             return []
 
-        return await self._change(_by_id(product_id), expected_version, change)
+        return await self._change(
+            _by_id(product_id), expected_version, change, drafts_only=drafts_only
+        )
 
     async def publish(self, product_id: UUID, *, expected_version: int | None) -> ProductDetails:
         async def change(
@@ -758,10 +798,15 @@ class CatalogService:
         load: Callable[[CatalogUnitOfWork], Awaitable[Product]],
         expected_version: int | None,
         change: ProductChange,
+        *,
+        drafts_only: bool = False,
     ) -> ProductDetails:
+        """``drafts_only``: partners change drafts, never what the shop shows (ADR 0055)."""
         now = self._clock.now()
         async with self._uow() as uow:
             product = await load(uow)
+            if drafts_only and product.status is not ProductStatus.DRAFT:
+                raise ProductNotDraftError
             _check_version(product, expected_version)
             events = await change(uow, product, now)
             uow.products.mark_changed(product)

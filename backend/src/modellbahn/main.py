@@ -34,6 +34,7 @@ from modellbahn.modules.identity.api.errors import (
     install_error_translations as install_identity_error_translations,
 )
 from modellbahn.modules.identity.application.services import IdentityService
+from modellbahn.modules.identity.contracts.auth import StaffRole, require_staff
 from modellbahn.modules.identity.infrastructure.mapping import (
     start_mappers as start_identity_mappers,
 )
@@ -393,9 +394,15 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
             path="/admin/events",
             operation_id="streamAdminEvents",
             tags=["admin-realtime"],
-            dependencies=[Depends(current_staff)],
+            # The live feed names customers and orders: not for partner workshops (ADR 0055).
+            dependencies=[
+                Depends(current_staff),
+                Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF, StaffRole.PACKER)),
+            ],
             authorize=staff_session_is_valid,
-            responses=problems({401: ["not_authenticated"]}, unsafe=False),
+            responses=problems(
+                {401: ["not_authenticated"], 403: ["insufficient_role"]}, unsafe=False
+            ),
         )
     )
     return api

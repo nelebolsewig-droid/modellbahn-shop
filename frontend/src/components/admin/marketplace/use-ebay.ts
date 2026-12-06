@@ -18,9 +18,10 @@ import type {
   ListingOut,
   MarketplaceOrderOut,
   PoliciesOut,
+  StaffOut,
 } from "@/lib/api/generated/model";
 import type { ApiProblem } from "@/lib/api/problem";
-import { useStaffSession } from "@/lib/session/staff";
+import { staffSessionQueryKey, useStaffSession } from "@/lib/session/staff";
 
 export const EBAY_KEY = ["admin", "ebay"] as const;
 const STATUS_KEY = [...EBAY_KEY, "status"] as const;
@@ -104,6 +105,13 @@ export function useEbayRefresh() {
 }
 
 /** Only the owner connects and configures eBay; staff may offer products and fetch orders. */
+/** Partners keep drafts; putting a model into the shop or taking it out is ours (ADR 0055). */
+export function useMayPublish(): boolean {
+  // Reads the session the Stellwerk frame has loaded, without asking the API again.
+  const session = useQuery<StaffOut | null>({ queryKey: staffSessionQueryKey, enabled: false });
+  return session.data?.role !== "partner";
+}
+
 export function useIsOwner(): boolean {
   const session = useStaffSession();
   return session.status === "authenticated" && session.account.role === "owner";

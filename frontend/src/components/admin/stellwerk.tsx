@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { nextSteps, type NextStep } from "@/lib/admin/next-steps";
 
@@ -41,7 +42,20 @@ import { SystemStatus } from "./system-status";
 
 /** The admin start page ("Heute", the Fahrpult of ADR 0030). */
 export function Stellwerk() {
-  return <AdminShell>{({ staff, revalidate }) => <Today staff={staff} onStreamClosed={revalidate} />}</AdminShell>;
+  return (
+    <AdminShell>
+      {({ staff, revalidate }) => (staff.role === "partner" ? <ToModels /> : <Today staff={staff} onStreamClosed={revalidate} />)}
+    </AdminShell>
+  );
+}
+
+/** Partners keep drafts of their models and nothing else (ADR 0055): Heute is not for them. */
+function ToModels() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/admin/modelle");
+  }, [router]);
+  return <PendingNotice>Deine Modelle werden geöffnet …</PendingNotice>;
 }
 
 type TileKey = "ship" | "make" | "unpaid" | "empty";

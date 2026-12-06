@@ -326,6 +326,26 @@ class IdentityService:
         async with self._uow() as uow:
             return await uow.accounts.active_staff()
 
+    async def change_staff_role(self, *, email: str, role: StaffRole) -> Account:
+        """Give a staff account another role (used by the CLI on the server).
+
+        Its sessions end, so an open Stellwerk (and its live feed) starts afresh with the
+        new role. The last active owner keeps the role, for the same reason as in
+        ``delete_staff``.
+        """
+        async with self._uow() as uow:
+            staff = await uow.accounts.active_staff(for_update=True)
+            account = next((a for a in staff if a.email.casefold() == email.casefold()), None)
+            if account is None:
+                raise AccountNotFoundError
+            owners = [a for a in staff if a.role is StaffRole.OWNER]
+            if account.role is StaffRole.OWNER and role is not StaffRole.OWNER and len(owners) == 1:
+                raise LastOwnerError
+            account.change_role(role, self._clock.now())
+            await uow.sessions.delete_for_account(account.id)
+            await uow.commit()
+            return account
+
     async def delete_staff(self, *, email: str) -> Account:
         """Anonymise a staff account (used by the CLI on the server); its sessions end at once.
 

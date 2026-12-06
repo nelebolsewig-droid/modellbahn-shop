@@ -13,6 +13,7 @@ from modellbahn.modules.catalog.domain.errors import (
     ProductHasHistoryError,
     ProductInOpenOrdersError,
     ProductNotDeletableError,
+    ProductNotDraftError,
     ProductNotFoundError,
     ProductNotPublishableError,
     ProductOnMarketplaceError,
@@ -33,6 +34,7 @@ from modellbahn.platform.errors import (
     AppError,
     ConflictError,
     FieldError,
+    ForbiddenError,
     NotFoundError,
     PreconditionFailedError,
     ValidationFailedError,
@@ -117,6 +119,10 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     ProductScaleHasBomError: lambda _: ConflictError(
         "Manufacturing has a bill of materials for this scale; remove it first.",
         code="product_scale_has_bom",
+    ),
+    ProductNotDraftError: lambda _: ForbiddenError(
+        "Partners change drafts only; this product is in the shop or archived.",
+        code="drafts_only",
     ),
     ProductNotDeletableError: lambda _: ConflictError(
         "A product in the shop is archived before it is deleted.", code="product_not_deletable"

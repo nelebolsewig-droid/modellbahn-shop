@@ -21,4 +21,7 @@ def get_public_base_url(request: Request) -> str:
 MediaServiceDep = Annotated[MediaService, Depends(get_media_service)]
 PublicBaseUrl = Annotated[str, Depends(get_public_base_url)]
 # Packers scan and pack, nothing else (KONZEPT §9.2).
-MediaEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
+# Partners upload the photos of their drafts (ADR 0055).
+MediaEditor = Annotated[
+    StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF, StaffRole.PARTNER))
+]

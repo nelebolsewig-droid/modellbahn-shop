@@ -39,9 +39,14 @@ async def publishable(
     media: MediaService,
     media_storage: InMemoryMediaStorage,
     deliver: Deliver,
+    *,
+    owner: AsyncClient | None = None,
 ) -> dict[str, Any]:
-    """Create a product through the API that satisfies every rule of the shop."""
-    category = (await staff_client.post(CATEGORIES, json={"name": "Stellwerke"})).json()
+    """Create a product through the API that satisfies every rule of the shop.
+
+    ``owner`` creates the category, where ``staff_client`` may not (a partner).
+    """
+    category = (await (owner or staff_client).post(CATEGORIES, json={"name": "Stellwerke"})).json()
     product = (await create(staff_client)).json()
     product_id = product["id"]
     response = await staff_client.patch(
@@ -333,6 +338,69 @@ class TestPublishing:
                 403,
                 "insufficient_role",
             )
+
+
+class TestPartners:
+    """A partner workshop keeps drafts of its models; the shop stays with us (ADR 0055)."""
+
+    async def test_a_partner_keeps_drafts_but_never_publishes(
+        self,
+        staff_client: AsyncClient,
+        make_client: ClientFactory,
+        identity: IdentityService,
+        media: MediaService,
+        media_storage: InMemoryMediaStorage,
+        deliver: Deliver,
+    ) -> None:
+        await identity.create_staff(
+            email="partner@example.com",
+            display_name="Partner",
+            role=StaffRole.PARTNER,
+            password=PASSWORD,
+        )
+        async with make_client() as partner:
+            await staff_login(partner, "partner@example.com")
+            draft = await publishable(partner, media, media_storage, deliver, owner=staff_client)
+            assert draft["status"] == "draft"
+            assert draft["publish_blockers"] == []
+            draft_id = draft["id"]
+            for path in (f"{PRODUCTS}/{draft_id}/publish", f"{PRODUCTS}/{draft_id}/archive"):
+                assert_problem(await partner.post(path), 403, "insufficient_role")
+            assert_problem(
+                await partner.post("/api/v1/admin/catalog/publish-ready"), 403, "insufficient_role"
+            )
+            assert_problem(
+                await partner.post(CATEGORIES, json={"name": "Eigene"}), 403, "insufficient_role"
+            )
+            assert_problem(await partner.delete(f"{PRODUCTS}/{draft_id}"), 403, "insufficient_role")
+
+            published = await staff_client.post(f"{PRODUCTS}/{draft_id}/publish")
+            assert published.status_code == 200, published.text
+            assert_problem(
+                await partner.patch(
+                    f"{PRODUCTS}/{draft_id}",
+                    json={"summary": "Jetzt anders"},
+                    headers={"If-Match": etag(published)},
+                ),
+                403,
+                "drafts_only",
+            )
+            scale_id = published.json()["scales"][0]["id"]
+            variant_id = published.json()["scales"][0]["variants"][0]["id"]
+            assert_problem(
+                await partner.patch(
+                    f"/api/v1/admin/variants/{variant_id}", json={"price_cents": 100}
+                ),
+                403,
+                "drafts_only",
+            )
+            assert_problem(
+                await partner.delete(f"/api/v1/admin/product-scales/{scale_id}"),
+                403,
+                "drafts_only",
+            )
+            listing = await partner.get(PRODUCTS)
+            assert listing.status_code == 200, listing.text
 
 
 class TestCategoriesAndLists:

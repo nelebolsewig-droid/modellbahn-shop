@@ -33,10 +33,12 @@ type EventStreamOptions = {
   onMessage: (data: string) => void;
   /** Called when the browser has given up on the connection. */
   onClosed?: () => void;
+  /** False opens no connection, e.g. for a partner, whom the live feed is not for. */
+  enabled?: boolean;
 };
 
 /** Subscribes to a Server-Sent Events stream with the browser's EventSource. */
-export function useEventStream({ url, eventTypes, onMessage, onClosed }: EventStreamOptions) {
+export function useEventStream({ url, eventTypes, onMessage, onClosed, enabled = true }: EventStreamOptions) {
   const [state, setState] = useState<StreamState>("connecting");
   const [attempt, setAttempt] = useState(0);
   const handleMessage = useEffectEvent((event: MessageEvent<string>) => onMessage(event.data));
@@ -51,6 +53,9 @@ export function useEventStream({ url, eventTypes, onMessage, onClosed }: EventSt
   }, []);
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
     // Same origin, so the session cookie is sent without withCredentials.
     const lastEventId = cursor.current?.url === url ? cursor.current.id : null;
     const source = new EventSource(resumeUrl(url, lastEventId));
@@ -80,7 +85,7 @@ export function useEventStream({ url, eventTypes, onMessage, onClosed }: EventSt
       clearTimeout(retryTimer);
       source.close();
     };
-  }, [url, typesKey, attempt, reconnect]);
+  }, [url, typesKey, attempt, reconnect, enabled]);
 
   return { state, reconnect };
 }
