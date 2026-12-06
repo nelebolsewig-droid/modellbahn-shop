@@ -80,6 +80,10 @@ class ProductNotDeletableError(CatalogError):
     """A product in the shop is archived first; only drafts and archived ones are deleted."""
 
 
+class ProductNotDraftError(CatalogError):
+    """A partner changes drafts only; what the shop shows stays with the workshop."""
+
+
 class ProductInOpenOrdersError(CatalogError):
     """Orders still to pay or to ship (or eBay orders on their way in) contain the product."""
 

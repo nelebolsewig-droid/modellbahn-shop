@@ -209,7 +209,8 @@ bricht `make up` mit einem Hinweis auf die fehlende Variable ab.
 | `make logs` | Logs aller Dienste verfolgen; ein Dienst: `make logs SERVICE=worker` |
 | `make dev-db` | Nur PostgreSQL und Mailpit starten, für die Entwicklung ohne Container |
 | `make migrate` | Migrationen mit dem Backend-Image auf die Datenbank des Stacks anwenden |
-| `make staff EMAIL=… NAME="…" [ROLE=owner\|staff\|packer]` | Mitarbeiterkonto anlegen |
+| `make staff EMAIL=… NAME="…" [ROLE=owner\|staff\|packer\|partner]` | Mitarbeiterkonto anlegen |
+| `make staff-role EMAIL=… ROLE=…` | Rolle eines Mitarbeiterkontos ändern (`partner`: nur Entwürfe) |
 | `make staff-list` | Aktive Mitarbeiterkonten anzeigen |
 | `make staff-delete EMAIL=…` | Mitarbeiterkonto löschen (nicht das letzte Inhaberkonto) |
 | `make catalog-import` | Startbestand des Katalogs einspielen (`backend/seed/startbestand.json`); wiederholbar, legt nur Entwürfe an |

@@ -27,8 +27,13 @@ def get_scale_service(request: Request) -> ScaleService:
 
 
 ScaleServiceDep = Annotated[ScaleService, Depends(get_scale_service)]
-# Packers scan and pack, nothing else (KONZEPT §9.2).
-CatalogEditor = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
+# Packers scan and pack, nothing else (KONZEPT §9.2). Partners keep drafts of their own
+# models (ADR 0055): routes that change a product pass ``drafts_only`` for them.
+CatalogEditor = Annotated[
+    StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF, StaffRole.PARTNER))
+]
+# What the shop shows (publishing, archiving) and its reference data stay with the workshop.
+CatalogPublisher = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
 # What the whole shop promises (its lead time) only the owner changes.
 CatalogOwner = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER))]
 IfMatch = Annotated[

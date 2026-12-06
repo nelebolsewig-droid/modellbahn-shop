@@ -75,6 +75,12 @@ staff: .env ## Mitarbeiterkonto anlegen: make staff EMAIL=... NAME="..." [ROLE=o
 staff-list: .env ## Aktive Mitarbeiterkonten anzeigen
 	$(COMPOSE) run --rm api python -m modellbahn.cli list-staff
 
+staff-role: export STAFF_EMAIL = $(EMAIL)
+staff-role: export STAFF_ROLE = $(ROLE)
+staff-role: .env ## Rolle ändern: make staff-role EMAIL=... ROLE=owner|staff|packer|partner
+	$(if $(and $(EMAIL),$(ROLE)),,$(error Aufruf: make staff-role EMAIL=adresse@example.de ROLE=partner))
+	$(COMPOSE) run --rm api python -m modellbahn.cli set-staff-role --email "$$STAFF_EMAIL" --role "$$STAFF_ROLE"
+
 staff-delete: export STAFF_EMAIL = $(EMAIL)
 staff-delete: .env ## Mitarbeiterkonto löschen: make staff-delete EMAIL=...
 	$(if $(EMAIL),,$(error Aufruf: make staff-delete EMAIL=adresse@example.de))

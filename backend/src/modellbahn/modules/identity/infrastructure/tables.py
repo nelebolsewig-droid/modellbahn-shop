@@ -54,7 +54,7 @@ accounts = Table(
     UniqueConstraint("id", "kind"),
     CheckConstraint("kind IN ('staff', 'customer')", name="kind"),
     CheckConstraint("char_length(display_name) BETWEEN 1 AND 80", name="display_name_length"),
-    CheckConstraint("role IN ('owner', 'staff', 'packer')", name="role"),
+    CheckConstraint("role IN ('owner', 'staff', 'packer', 'partner')", name="role"),
     CheckConstraint("status IN ('active', 'deleted')", name="status"),
     CheckConstraint("failed_login_count >= 0", name="failed_login_count_non_negative"),
     CheckConstraint("(kind = 'staff') = (role IS NOT NULL)", name="role_only_for_staff"),

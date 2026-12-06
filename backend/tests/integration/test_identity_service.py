@@ -578,6 +578,30 @@ class TestStaffDeletion:
             await identity.delete_staff(email="packer@example.com")
         assert [m.email for m in await identity.staff_members()] == ["chefin@example.com"]
 
+    async def test_change_a_role(self, identity: IdentityService) -> None:
+        await identity.create_staff(
+            email="chefin@example.com",
+            display_name="Chefin",
+            role=StaffRole.OWNER,
+            password=PASSWORD,
+        )
+        await identity.create_staff(
+            email="partner@example.com",
+            display_name="Partner",
+            role=StaffRole.STAFF,
+            password=PASSWORD,
+        )
+        with pytest.raises(LastOwnerError):
+            await identity.change_staff_role(email="chefin@example.com", role=StaffRole.STAFF)
+        with pytest.raises(AccountNotFoundError):
+            await identity.change_staff_role(email="niemand@example.com", role=StaffRole.STAFF)
+        await identity.change_staff_role(email="PARTNER@example.com", role=StaffRole.PARTNER)
+        roles = {m.email: m.role for m in await identity.staff_members()}
+        assert roles == {
+            "chefin@example.com": StaffRole.OWNER,
+            "partner@example.com": StaffRole.PARTNER,
+        }
+
 
 async def test_a_login_does_not_wait_while_a_mail_is_being_sent(
     identity: IdentityService, uow_factory: UnitOfWorkFactory, clock: FixedClock, verified: str

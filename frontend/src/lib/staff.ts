@@ -5,6 +5,7 @@ export const STAFF_ROLE_LABELS = {
   owner: "Inhaber",
   staff: "Mitarbeiter",
   packer: "Packer",
+  partner: "Partner",
 } as const satisfies Record<StaffRole, string>;
 
 /**
@@ -13,3 +14,9 @@ export const STAFF_ROLE_LABELS = {
  * from offering what a role cannot use.
  */
 export const OFFICE_ROLES: ReadonlySet<StaffRole> = new Set(["owner", "staff"]);
+
+/**
+ * A partner workshop keeps drafts of its own models in the Stellwerk; publishing,
+ * archiving and everything else stays with the shop (ADR 0055).
+ */
+export const CATALOG_ROLES: ReadonlySet<StaffRole> = new Set(["owner", "staff", "partner"]);

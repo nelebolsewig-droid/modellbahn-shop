@@ -12,11 +12,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type StaffRole = typeof StaffRole[keyof typeof StaffRole];
-
+export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole];
 
 export const StaffRole = {
-  owner: 'owner',
-  staff: 'staff',
-  packer: 'packer',
+  owner: "owner",
+  staff: "staff",
+  packer: "packer",
+  partner: "partner",
 } as const;

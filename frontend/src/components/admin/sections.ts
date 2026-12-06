@@ -1,7 +1,7 @@
 import type { Route } from "next";
 
 import type { StaffRole } from "@/lib/api/generated/model";
-import { OFFICE_ROLES } from "@/lib/staff";
+import { CATALOG_ROLES, OFFICE_ROLES } from "@/lib/staff";
 
 const EVERYONE: ReadonlySet<StaffRole> = new Set(["owner", "staff", "packer"]);
 
@@ -25,7 +25,7 @@ export type SectionKey =
 export type Section = { key: SectionKey; href: Route; label: string };
 
 const SECTIONS = {
-  models: { href: "/admin/modelle", label: "Modelle", roles: OFFICE_ROLES },
+  models: { href: "/admin/modelle", label: "Modelle", roles: CATALOG_ROLES },
   decals: { href: "/admin/decals", label: "Decals", roles: OFFICE_ROLES },
   orders: { href: "/admin/bestellungen", label: "Bestellungen", roles: EVERYONE },
   sales: { href: "/admin/verkaeufe", label: "Verkäufe", roles: OFFICE_ROLES },

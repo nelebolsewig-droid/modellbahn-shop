@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { LabelPrinter } from "@/components/admin/inventory/label-printer";
 import { usePlaces } from "@/components/admin/inventory/stock-dialogs";
+import { useMayPublish } from "@/components/admin/marketplace/use-ebay";
 import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
 import { Input } from "@/components/ui/input";
@@ -86,7 +87,9 @@ export function ModelWizard({ decal = false }: { decal?: boolean }) {
   const queryClient = useQueryClient();
   const references = useReferences();
   const categories = useCategories();
-  const places = usePlaces();
+  // A partner keeps drafts only (ADR 0055): no stock, no shop; after step 1 the draft opens.
+  const office = useMayPublish();
+  const places = usePlaces(office);
   const [step, setStep] = useState(0);
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -251,6 +254,11 @@ export function ModelWizard({ decal = false }: { decal?: boolean }) {
         }
       } finally {
         void queryClient.invalidateQueries({ queryKey: ADMIN_PRODUCTS_KEY });
+      }
+      const model: ProductOut | null = current;
+      if (!office && model) {
+        router.push(`/admin/modelle/${model.id}` as Route);
+        return;
       }
       const place = places.data?.some((item) => item.code === rememberedPlace()) ? rememberedPlace() : "";
       setCounts(Object.fromEntries(created.map((entry) => [entry.variantId, { quantity: "0", place }])));
