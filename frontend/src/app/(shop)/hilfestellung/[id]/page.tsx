@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/hilfestellung/[id
   };
 }
 
-/** One help topic: the text on the left, the photos one after another on the right. */
+/** One help topic: the text over the full width, the photos below it, two side by side on wide screens. */
 export default async function HelpTopicPage({ params }: PageProps<"/hilfestellung/[id]">) {
   const topic = await loadHelpTopic((await params).id);
   if (!topic) {
@@ -36,12 +36,12 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
         <span aria-hidden="true"> / </span>
         <span className="text-ink-secondary">{topic.title}</span>
       </nav>
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-8">
+      <div className="mt-8 grid gap-12 lg:gap-16">
+        <div>
           <p className="label-caps text-accent">Hilfestellung</p>
           <h1 className="mt-4 text-title hyphens-auto break-words sm:text-display">{topic.title}</h1>
           {topic.summary ? <p className="mt-5 text-body-lg text-ink-secondary">{topic.summary}</p> : null}
-          <div className="mt-6 space-y-4 text-ink-secondary">
+          <div className="mt-8 space-y-4 border-t border-line pt-8 text-body-lg text-ink-secondary">
             {paragraphs(topic.text).map((paragraph, index) => (
               <p key={index} className="whitespace-pre-line">
                 {paragraph}
@@ -56,7 +56,7 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
           </Link>
         </div>
         {pictures.length > 0 ? (
-          <ol aria-label="Fotos" className="grid list-none gap-6 p-0">
+          <ol aria-label="Fotos" className="grid list-none gap-6 p-0 md:grid-cols-2">
             {pictures.map(({ key, picture }, index) => (
               <li
                 key={key}
@@ -70,7 +70,7 @@ export default async function HelpTopicPage({ params }: PageProps<"/hilfestellun
                   <ResponsivePicture
                     image={picture}
                     alt={`${topic.title}, Foto ${index + 1}`}
-                    sizes="(min-width: 1024px) 58vw, 100vw"
+                    sizes="(min-width: 1152px) 552px, (min-width: 768px) 50vw, 100vw"
                     priority={index === 0}
                   />
                 </div>

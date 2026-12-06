@@ -201,6 +201,13 @@ export default async function PrivacyPage() {
               Die Links „Route planen“ (OpenStreetMap) und zu den Websites der Messen öffnen diese Seiten erst auf deinen
               Klick; vorher geht nichts an sie.
             </p>
+            <p>
+              Mit den Sprachknöpfen (CS, EN, FR, NL, RU, UK) oben auf jeder Seite lässt du die Seite von Google Translate
+              übersetzen. Erst auf deinen Klick öffnet dein Browser die Seite über Google (Google Ireland Limited); dann
+              erhält Google deine IP-Adresse und die aufgerufene Seite, und es gilt die Datenschutzerklärung von Google.
+              Solange du keinen Sprachknopf drückst, geht nichts an Google. Bestellen kannst du am sichersten auf der
+              deutschen Seite.
+            </p>
           </LegalSection>
 
           <LegalSection id="rechte" mark="11" title="Deine Rechte">
