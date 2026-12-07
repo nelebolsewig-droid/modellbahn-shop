@@ -20,9 +20,7 @@ router = APIRouter(prefix="/store", tags=["store-catalog"])
 # The catalogue's German texts, shown in the visitor's language where translated (ADR 0056):
 # product texts, category, finish and epoch names, kit parts, photo captions. Colours stay
 # German: they are keys (the colour dot, the photo for a colour); the shop translates them.
-_TEXTS: Final = frozenset(
-    {"name", "summary", "description", "prototype", "alt_text", "period"}
-)
+_TEXTS: Final = frozenset({"name", "summary", "description", "prototype", "alt_text", "period"})
 
 StoreSort = Literal["newest", "price_asc", "price_desc", "name"]
 _STORE_ORDERS: Final[dict[str, ProductOrder]] = {
