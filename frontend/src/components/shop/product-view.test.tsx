@@ -145,7 +145,7 @@ describe("ProductView", () => {
     renderWithQueryClient(<ProductView product={{ ...PRODUCT, label: "milmod" }} />);
     expect(screen.queryByLabelText("adp-Modelle")).not.toBeInTheDocument();
     expect(screen.queryByText("Bausatz · Fertigmodell")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Vehicle World" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "MilMod" })).toBeInTheDocument();
   });
 
   it("opens in the scale of the list the visitor came from", () => {

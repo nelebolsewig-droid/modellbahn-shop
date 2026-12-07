@@ -1,14 +1,10 @@
 import { labelName } from "@/lib/catalog/filters";
 import { cn } from "@/lib/utils";
 
-/**
- * The partner labels with a logo under public/partner/. MilMod products carry the Vehicle World
- * logo as well (Nele's wish, 6.12.2026).
- */
-const VEHICLE_WORLD = { src: "/partner/vehicle-world.svg", ratio: 220 / 48, name: "Vehicle World" };
+/** The partner labels with their own logo under public/partner/ (cut out, transparent). */
 const LOGOS: Record<string, { src: string; ratio: number; name: string }> = {
-  "vehicle-world": VEHICLE_WORLD,
-  milmod: VEHICLE_WORLD,
+  "vehicle-world": { src: "/partner/vehicle-world.webp", ratio: 387 / 192, name: "Vehicle World" },
+  milmod: { src: "/partner/milmod.webp", ratio: 342 / 192, name: "MilMod" },
 };
 
 /** Is ``label`` a partner's (not adp's own)? */
@@ -26,7 +22,7 @@ export function PartnerLogo({ label, className }: { label: string; className?: s
     return <span className={cn("font-bold text-ink", className)}>{labelName(label)}</span>;
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise
+    // eslint-disable-next-line @next/next/no-img-element -- a small logo, nothing to optimise
     <img src={logo.src} alt={logo.name} className={cn("block w-auto", className)} style={{ aspectRatio: logo.ratio }} />
   );
 }
