@@ -76,9 +76,16 @@ export function formatShortDate(date: Date): string {
   return calendarDayFormat.format(date);
 }
 
-/** "22. Oktober 2026" */
-export function formatLongDate(date: Date): string {
-  return longDateFormat.format(date);
+const longDateFormats = new Map<string, Intl.DateTimeFormat>([[LOCALE, longDateFormat]]);
+
+/** "22. Oktober 2026"; another Intl locale ("en-GB") writes it in that language. */
+export function formatLongDate(date: Date, intlLocale: string = LOCALE): string {
+  let format = longDateFormats.get(intlLocale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(intlLocale, { timeZone: TIME_ZONE, dateStyle: "long" });
+    longDateFormats.set(intlLocale, format);
+  }
+  return format.format(date);
 }
 
 /** "Donnerstag, 22. Oktober" */

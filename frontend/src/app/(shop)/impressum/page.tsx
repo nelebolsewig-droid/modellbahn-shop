@@ -6,10 +6,14 @@ import { PageHeading } from "@/components/site/page-heading";
 import { Alert } from "@/components/ui/alert";
 import type { ImprintOut } from "@/lib/api/generated/model";
 import { loadImprint, phoneHref, providerName } from "@/lib/site/imprint";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Impressum",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Impressum"),
+  };
+}
 
 type Cell = { label: string; value: ReactNode; wide?: boolean };
 

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { PhotoMark } from "./photo-mark";
 import { ResponsivePicture, type PictureImage } from "./responsive-picture";
+import { useT } from "@/lib/i18n/client";
 
 export type StageItem = { key: string; image: PictureImage; alt: string };
 
@@ -44,6 +45,7 @@ export function ProductStage({
   plain = false,
   className,
 }: ProductStageProps) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const current = items[Math.min(index, items.length - 1)];
 
@@ -59,21 +61,21 @@ export function ProductStage({
           </div>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
-            <p className="label-caps text-ink-tertiary">Foto folgt</p>
+            <p className="label-caps text-ink-tertiary">{t("Foto folgt")}</p>
             <p className="max-w-56 text-small text-ink-tertiary">
-              Das Modell wird gerade fotografiert.
+              {t("Das Modell wird gerade fotografiert.")}
             </p>
           </div>
         )}
         {current && finishes && !plain ? <PhotoMark finishes={finishes} /> : null}
       </div>
       {items.length > 1 ? (
-        <ul aria-label="Fotos" className="mt-4 flex flex-wrap gap-3">
+        <ul aria-label={t("Fotos")} className="mt-4 flex flex-wrap gap-3">
           {items.map((item, position) => (
             <li key={item.key}>
               <button
                 type="button"
-                aria-label={`Foto ${position + 1} von ${items.length}: ${item.alt}`}
+                aria-label={`${t("Foto {n} von {count}", { n: position + 1, count: items.length })}: ${item.alt}`}
                 aria-pressed={position === index}
                 onClick={() => setIndex(position)}
                 className={cn(

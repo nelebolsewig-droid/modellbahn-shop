@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 import { Label } from "./label";
+import { useT } from "@/lib/i18n/client";
 
 /** Attributes that tie a control to its label, hint and error message. */
 export type FieldControlProps = {
@@ -28,6 +29,7 @@ type FormFieldProps = {
  * content.
  */
 export function FormField({ label, hint, error, className, children }: FormFieldProps) {
+  const t = useT();
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -55,7 +57,7 @@ export function FormField({ label, hint, error, className, children }: FormField
         aria-live="polite"
         className="text-hint font-medium text-danger not-empty:mt-1.5"
       >
-        {error}
+        {error ? t(error) : null}
       </p>
     </div>
   );

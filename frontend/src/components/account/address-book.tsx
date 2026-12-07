@@ -36,6 +36,8 @@ import { cn } from "@/lib/utils";
 import { bookEntrySchema, EMPTY_ADDRESS, type BookEntryValues, type ShippingCountry } from "@/lib/validation/checkout";
 
 import { CustomerGate } from "./customer-gate";
+import { useCountryName, useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 /** Mirrors ADDRESS_BOOK_MAX_SIZE of the sales module. */
 export const ADDRESS_BOOK_SIZE = 20;
@@ -44,21 +46,23 @@ const NEW_ENTRY = "new";
 
 /** The address book: saved shipping addresses, one of them preselected at the checkout. */
 export function AddressBook() {
-  return <CustomerGate pending="Dein Adressbuch wird geladen …">{() => <Book />}</CustomerGate>;
+  const t = useT();
+  return <CustomerGate pending={t("Dein Adressbuch wird geladen …")}>{() => <Book />}</CustomerGate>;
 }
 
 function Book() {
+  const t = useT();
   const book = useListAddresses();
   // The entry whose form is open, or NEW_ENTRY; one form at a time.
   const [editing, setEditing] = useState<string | null>(null);
 
   if (book.isPending) {
-    return <PendingNotice className="mt-10">Dein Adressbuch wird geladen …</PendingNotice>;
+    return <PendingNotice className="mt-10">{t("Dein Adressbuch wird geladen …")}</PendingNotice>;
   }
   if (book.isError) {
     return (
-      <Alert tone="danger" title="Dein Adressbuch konnte nicht geladen werden" className="mt-10 max-w-xl">
-        <p>{errorMessage(book.error)}</p>
+      <Alert tone="danger" title={t("Dein Adressbuch konnte nicht geladen werden")} className="mt-10 max-w-xl">
+        <p>{t(errorMessage(book.error))}</p>
       </Alert>
     );
   }
@@ -68,10 +72,13 @@ function Book() {
   return (
     <div className="mt-10">
       <p className="text-small text-ink-secondary">
-        <span className="tabular-nums">
-          {entries.length} von {ADDRESS_BOOK_SIZE}
-        </span>{" "}
-        Adressen. Die Standardadresse ist an der Kasse vorausgewählt.
+        {rich(t("{count} Adressen. Die Standardadresse ist an der Kasse vorausgewählt."), {
+          count: (
+            <span className="tabular-nums">
+              {t("{length} von {max}", { length: entries.length, max: ADDRESS_BOOK_SIZE })}
+            </span>
+          ),
+        })}
       </p>
       <ul className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
@@ -104,9 +111,9 @@ function Book() {
               <span aria-hidden="true" className="grid size-10 place-items-center rounded-full border border-line-control text-heading leading-none">
                 +
               </span>
-              <span className="font-medium">Neue Adresse</span>
+              <span className="font-medium">{t("Neue Adresse")}</span>
               <span className="text-hint text-ink-tertiary">
-                {full ? "Das Adressbuch ist voll." : "Für Zuhause, die Werkstatt oder den Verein"}
+                {full ? t("Das Adressbuch ist voll.") : t("Für Zuhause, die Werkstatt oder den Verein")}
               </span>
             </button>
           )}
@@ -127,6 +134,8 @@ function useBookUpdate() {
 }
 
 function EntryView({ entry, onEdit }: { entry: CustomerAddressOut; onEdit: () => void }) {
+  const t = useT();
+  const countryName = useCountryName();
   const storeBook = useBookUpdate();
   const makeDefault = useMutation<CustomerAddressOut[], ApiProblem>({
     mutationFn: () => changeAddress(entry.id, { is_default: true }),
@@ -136,8 +145,8 @@ function EntryView({ entry, onEdit }: { entry: CustomerAddressOut; onEdit: () =>
   return (
     <EntryCard className={cn("flex flex-col", entry.is_default && "border-selected shadow-[inset_0_0_0_1px_var(--selected)]")}>
       <div className="flex items-start justify-between gap-3">
-        <p className="label-caps text-ink-tertiary">{entry.label || "Adresse"}</p>
-        {entry.is_default ? <Badge tone="accent">Standard</Badge> : null}
+        <p className="label-caps text-ink-tertiary">{entry.label || t("Adresse")}</p>
+        {entry.is_default ? <Badge tone="accent">{t("Standard")}</Badge> : null}
       </div>
       <address className="mt-4 flex-1 text-small not-italic">
         <span className="block font-medium">{entry.recipient}</span>
@@ -145,14 +154,14 @@ function EntryView({ entry, onEdit }: { entry: CustomerAddressOut; onEdit: () =>
         <br />
         {entry.postal_code} {entry.city}
         <br />
-        <span className="text-ink-secondary">{entry.country_name}</span>
+        <span className="text-ink-secondary">{countryName(entry.country_code, entry.country_name)}</span>
       </address>
       <p role="alert" className="text-hint font-medium text-danger not-empty:mt-4">
-        {makeDefault.isError ? errorMessage(makeDefault.error) : null}
+        {makeDefault.isError ? t(errorMessage(makeDefault.error)) : null}
       </p>
       <div className="mt-6 flex flex-wrap gap-x-1 gap-y-2 border-t border-line pt-4">
         <Button type="button" variant="ghost" size="sm" className="px-3" onClick={onEdit}>
-          Bearbeiten
+          {t("Bearbeiten")}
         </Button>
         {!entry.is_default ? (
           <Button
@@ -164,7 +173,7 @@ function EntryView({ entry, onEdit }: { entry: CustomerAddressOut; onEdit: () =>
             aria-busy={makeDefault.isPending || undefined}
             onClick={() => makeDefault.mutate()}
           >
-            Als Standard
+            {t("Als Standard")}
           </Button>
         ) : null}
         <RemoveEntry entry={entry} />
@@ -174,6 +183,7 @@ function EntryView({ entry, onEdit }: { entry: CustomerAddressOut; onEdit: () =>
 }
 
 function RemoveEntry({ entry }: { entry: CustomerAddressOut }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const storeBook = useBookUpdate();
   const remove = useMutation<CustomerAddressOut[], ApiProblem>({
@@ -196,23 +206,22 @@ function RemoveEntry({ entry }: { entry: CustomerAddressOut }) {
     >
       <DialogTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="px-3 text-danger hover:bg-danger-subtle hover:text-danger">
-          Löschen
+          {t("Löschen")}
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogTitle>Adresse löschen?</DialogTitle>
+        <DialogTitle>{t("Adresse löschen?")}</DialogTitle>
         <DialogDescription>
-          {entry.recipient}, {entry.street}, {entry.postal_code} {entry.city} verschwindet aus dem Adressbuch. Bestellungen an
-          diese Adresse bleiben, wie sie sind.
-          {entry.is_default ? " Die älteste übrige Adresse wird Standard." : ""}
+          {t("{recipient}, {street}, {postal_code} {city} verschwindet aus dem Adressbuch. Bestellungen an diese Adresse bleiben, wie sie sind.", { recipient: entry.recipient, street: entry.street, postal_code: entry.postal_code, city: entry.city })}
+          {entry.is_default ? t(" Die älteste übrige Adresse wird Standard.") : ""}
         </DialogDescription>
         <p role="alert" className="text-small font-medium text-danger not-empty:mt-4">
-          {remove.isError ? errorMessage(remove.error) : null}
+          {remove.isError ? t(errorMessage(remove.error)) : null}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <DialogClose asChild>
             <Button type="button" variant="secondary">
-              Behalten
+              {t("Behalten")}
             </Button>
           </DialogClose>
           <Button
@@ -222,7 +231,7 @@ function RemoveEntry({ entry }: { entry: CustomerAddressOut }) {
             aria-busy={remove.isPending || undefined}
             onClick={() => remove.mutate()}
           >
-            {remove.isPending ? "Wird gelöscht …" : "Löschen"}
+            {remove.isPending ? t("Wird gelöscht …") : t("Löschen")}
           </Button>
         </div>
       </DialogContent>
@@ -239,6 +248,7 @@ type EntryFormProps = {
 };
 
 function EntryForm({ entry, first = false, onDone }: EntryFormProps) {
+  const t = useT();
   const storeBook = useBookUpdate();
   const defaults: BookEntryValues = entry
     ? {
@@ -276,31 +286,31 @@ function EntryForm({ entry, first = false, onDone }: EntryFormProps) {
   const defaultFixed = first || (entry?.is_default ?? false);
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-label={entry ? "Adresse bearbeiten" : "Neue Adresse"}>
-      <p className="label-caps text-ink-tertiary">{entry ? "Adresse bearbeiten" : "Neue Adresse"}</p>
+    <form noValidate onSubmit={onSubmit} aria-label={entry ? t("Adresse bearbeiten") : t("Neue Adresse")}>
+      <p className="label-caps text-ink-tertiary">{entry ? t("Adresse bearbeiten") : t("Neue Adresse")}</p>
       <FormError message={formError?.message} className="mt-4" />
       <div className="mt-5 space-y-5">
-        <FormField label="Bezeichnung" hint="Optional, z. B. „Werkstatt“" error={errors.label?.message}>
+        <FormField label={t("Bezeichnung")} hint={t("Optional, z. B. „Werkstatt“")} error={errors.label?.message}>
           {(control) => <Input {...control} {...register("label")} maxLength={40} />}
         </FormField>
         <AddressFields register={register} errors={errors} town={{ postalCode, city, countryCode, setCity }} />
         {defaultFixed ? (
           <p className="text-small text-ink-secondary">
-            {first ? "Die erste Adresse wird deine Standardadresse." : "Das ist deine Standardadresse."}
+            {first ? t("Die erste Adresse wird deine Standardadresse.") : t("Das ist deine Standardadresse.")}
           </p>
         ) : (
           <label className="flex items-center gap-3 text-small">
             <input type="checkbox" {...register("is_default")} className="size-4 accent-[var(--selected)]" />
-            Als Standardadresse verwenden
+            {t("Als Standardadresse verwenden")}
           </label>
         )}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <SubmitButton pending={isSubmitting} pendingLabel="Speichert …" size="sm">
-          Speichern
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Speichert …")} size="sm">
+          {t("Speichern")}
         </SubmitButton>
         <Button type="button" variant="secondary" size="sm" onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </Button>
       </div>
     </form>

@@ -12,20 +12,25 @@ import { useConfirmPasswordReset } from "@/lib/api/generated/store-account/store
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { useCustomerSessionCache } from "@/lib/session/customer";
 import { PASSWORD_MIN_LENGTH, passwordResetSchema } from "@/lib/validation/account";
+import { useT } from "@/lib/i18n/client";
 
-const NEW_LINK = (
+function NewLink() {
+  const t = useT();
+  return (
   <p>
-    <TextLink href="/konto/passwort-vergessen">Neuen Link anfordern</TextLink>
+    <TextLink href="/konto/passwort-vergessen">{t("Neuen Link anfordern")}</TextLink>
   </p>
-);
+  );
+}
 
 /** Sets a new password with the token from the reset e-mail. */
 export function PasswordResetForm({ token }: { token: string | null }) {
+  const t = useT();
   if (token === null) {
     return (
-      <ResultPanel tone="danger" title="Der Link ist unvollständig">
-        <p>Bitte öffne den Link direkt aus der E-Mail oder fordere einen neuen an.</p>
-        {NEW_LINK}
+      <ResultPanel tone="danger" title={t("Der Link ist unvollständig")}>
+        <p>{t("Bitte öffne den Link direkt aus der E-Mail oder fordere einen neuen an.")}</p>
+        <NewLink />
       </ResultPanel>
     );
   }
@@ -33,6 +38,7 @@ export function PasswordResetForm({ token }: { token: string | null }) {
 }
 
 function NewPasswordForm({ token }: { token: string }) {
+  const t = useT();
   const confirm = useConfirmPasswordReset();
   const cache = useCustomerSessionCache();
   const [done, setDone] = useState(false);
@@ -53,10 +59,10 @@ function NewPasswordForm({ token }: { token: string }) {
 
   if (done) {
     return (
-      <ResultPanel tone="success" title="Neues Passwort gespeichert">
-        <p>Zur Sicherheit haben wir dich auf allen Geräten abgemeldet.</p>
+      <ResultPanel tone="success" title={t("Neues Passwort gespeichert")}>
+        <p>{t("Zur Sicherheit haben wir dich auf allen Geräten abgemeldet.")}</p>
         <p>
-          <TextLink href="/konto/anmelden">Jetzt anmelden</TextLink>
+          <TextLink href="/konto/anmelden">{t("Jetzt anmelden")}</TextLink>
         </p>
       </ResultPanel>
     );
@@ -65,20 +71,20 @@ function NewPasswordForm({ token }: { token: string }) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <FormError message={formError?.message}>
-        {formError?.code === "invalid_token" ? NEW_LINK : null}
+        {formError?.code === "invalid_token" ? <NewLink /> : null}
       </FormError>
       <div className="space-y-5">
         <FormField
-          label="Neues Passwort"
-          hint={`Mindestens ${PASSWORD_MIN_LENGTH} Zeichen.`}
+          label={t("Neues Passwort")}
+          hint={t("Mindestens {pASSWORD_MIN_LENGTH} Zeichen.", { pASSWORD_MIN_LENGTH: PASSWORD_MIN_LENGTH })}
           error={errors.new_password?.message}
         >
           {(control) => (
             <PasswordInput {...control} {...register("new_password")} autoComplete="new-password" />
           )}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird gespeichert …" className="w-full">
-          Passwort speichern
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird gespeichert …")} className="w-full">
+          {t("Passwort speichern")}
         </SubmitButton>
       </div>
     </form>

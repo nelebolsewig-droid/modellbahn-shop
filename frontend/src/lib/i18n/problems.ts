@@ -1,9 +1,10 @@
 import { isApiProblem } from "@/lib/api/problem";
+import { m } from "@/lib/i18n/locale";
 
 type Messages = Readonly<Record<string, string>>;
 
 const INVALID_LINK =
-  "Dieser Link ist ungültig, abgelaufen oder wurde schon benutzt. Fordere bitte einen neuen an.";
+  m("Dieser Link ist ungültig, abgelaufen oder wurde schon benutzt. Fordere bitte einen neuen an.");
 
 /**
  * German texts for the backend's problem codes (`code` of every RFC 9457 response,
@@ -12,17 +13,17 @@ const INVALID_LINK =
  */
 export const PROBLEM_MESSAGES: Messages = {
   // Identity
-  invalid_credentials: "E-Mail-Adresse oder Passwort ist falsch.",
+  invalid_credentials: m("E-Mail-Adresse oder Passwort ist falsch."),
   email_not_verified:
-    "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt.",
+    m("Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt."),
   invalid_token: INVALID_LINK,
-  invalid_password: "Das Passwort ist nicht richtig.",
+  invalid_password: m("Das Passwort ist nicht richtig."),
   not_authenticated:
-    "Du bist nicht mehr angemeldet. Bitte melde dich erneut an.",
+    m("Du bist nicht mehr angemeldet. Bitte melde dich erneut an."),
 
   // Roles
   insufficient_role:
-    "Deine Rolle erlaubt das nicht. Bitte wende dich an den Inhaber.",
+    m("Deine Rolle erlaubt das nicht. Bitte wende dich an den Inhaber."),
 
   // Catalogue
   drafts_only: "Du kannst nur Entwürfe bearbeiten. Dieses Modell ist schon im Shop oder archiviert.",
@@ -115,44 +116,44 @@ export const PROBLEM_MESSAGES: Messages = {
   asset_in_use: "Das Bild wird noch verwendet, zum Beispiel in einer Galerie.",
 
   // Sales
-  variant_unavailable: "Diese Ausführung ist gerade nicht erhältlich.",
-  cart_full: "Mehr verschiedene Artikel passen nicht in den Warenkorb.",
-  cart_empty: "Dein Warenkorb ist leer.",
+  variant_unavailable: m("Diese Ausführung ist gerade nicht erhältlich."),
+  cart_full: m("Mehr verschiedene Artikel passen nicht in den Warenkorb."),
+  cart_empty: m("Dein Warenkorb ist leer."),
   cart_items_unavailable:
-    "Einige Artikel in deinem Warenkorb gibt es nicht mehr. Bitte entferne sie, dann geht es weiter.",
+    m("Einige Artikel in deinem Warenkorb gibt es nicht mehr. Bitte entferne sie, dann geht es weiter."),
   price_changed:
-    "Die Preise haben sich gerade geändert. Bitte sieh dir die neue Summe an und bestelle dann erneut.",
+    m("Die Preise haben sich gerade geändert. Bitte sieh dir die neue Summe an und bestelle dann erneut."),
   idempotency_key_reused:
-    "Diese Anfrage wurde schon mit anderen Angaben gestellt. Bitte lade die Seite neu.",
-  order_not_found: "Diese Bestellung gibt es nicht.",
-  order_not_payable: "Diese Bestellung wartet nicht (mehr) auf eine Zahlung.",
+    m("Diese Anfrage wurde schon mit anderen Angaben gestellt. Bitte lade die Seite neu."),
+  order_not_found: m("Diese Bestellung gibt es nicht."),
+  order_not_payable: m("Diese Bestellung wartet nicht (mehr) auf eine Zahlung."),
   checkout_closed:
-    "Im Moment nehmen wir keine Bestellungen an. Bitte versuche es später noch einmal.",
+    m("Im Moment nehmen wir keine Bestellungen an. Bitte versuche es später noch einmal."),
   refund_not_possible:
-    "So viel ist für diese Bestellung nicht mehr offen; es wurde nichts erstattet.",
+    m("So viel ist für diese Bestellung nicht mehr offen; es wurde nichts erstattet."),
   refund_rejected:
-    "SumUp hat die Erstattung abgelehnt; es ging kein Geld zurück. Erstatte den Betrag im SumUp-Konto selbst und vermerke es dann hier.",
+    m("SumUp hat die Erstattung abgelehnt; es ging kein Geld zurück. Erstatte den Betrag im SumUp-Konto selbst und vermerke es dann hier."),
   invalid_order_state:
-    "Das ist im aktuellen Zustand der Bestellung nicht möglich.",
+    m("Das ist im aktuellen Zustand der Bestellung nicht möglich."),
   payment_unavailable:
-    "Der Zahlungsdienst ist gerade nicht erreichbar. Es wurde nichts abgebucht; versuche es bitte gleich noch einmal.",
-  address_not_found: "Diese Adresse gibt es nicht mehr.",
+    m("Der Zahlungsdienst ist gerade nicht erreichbar. Es wurde nichts abgebucht; versuche es bitte gleich noch einmal."),
+  address_not_found: m("Diese Adresse gibt es nicht mehr."),
   address_book_full:
-    "Dein Adressbuch ist voll. Lösche bitte zuerst eine Adresse.",
+    m("Dein Adressbuch ist voll. Lösche bitte zuerst eine Adresse."),
   insufficient_stock:
-    "So viele haben wir gerade nicht vorrätig. Bitte verringere die Menge oder sieh später noch einmal nach.",
+    m("So viele haben wir gerade nicht vorrätig. Bitte verringere die Menge oder sieh später noch einmal nach."),
   order_pieces_missing:
-    "Noch nicht alles da: Mindestens ein Stück wartet auf die Fertigung. Es wurde nichts verschickt; im Lager steht, was fehlt.",
+    m("Noch nicht alles da: Mindestens ein Stück wartet auf die Fertigung. Es wurde nichts verschickt; im Lager steht, was fehlt."),
   marketplace_order:
-    "Diese Bestellung kam über eBay. Storniere sie auf eBay; der Shop übernimmt die Stornierung dann selbst.",
+    m("Diese Bestellung kam über eBay. Storniere sie auf eBay; der Shop übernimmt die Stornierung dann selbst."),
   carrier_unavailable:
-    "DHL ist gerade nicht erreichbar. Es wurde kein Label gebucht oder storniert; versuche es bitte gleich noch einmal.",
+    m("DHL ist gerade nicht erreichbar. Es wurde kein Label gebucht oder storniert; versuche es bitte gleich noch einmal."),
   carrier_rejected:
-    "DHL hat das abgelehnt. Prüfe Adresse und Gewicht; DHLs Begründung steht darunter.",
+    m("DHL hat das abgelehnt. Prüfe Adresse und Gewicht; DHLs Begründung steht darunter."),
   label_exists:
-    "Für diese Bestellung gibt es schon ein Label. Storniere es zuerst, wenn du ein neues brauchst.",
-  label_not_found: "Für diese Bestellung gibt es kein gültiges Label.",
-  invoice_not_found: "Diese Rechnung gibt es zu dieser Bestellung nicht.",
+    m("Für diese Bestellung gibt es schon ein Label. Storniere es zuerst, wenn du ein neues brauchst."),
+  label_not_found: m("Für diese Bestellung gibt es kein gültiges Label."),
+  invoice_not_found: m("Diese Rechnung gibt es zu dieser Bestellung nicht."),
 
   // eBay
   ebay_off: "eBay ist auf diesem Server ausgeschaltet.",
@@ -212,90 +213,90 @@ export const PROBLEM_MESSAGES: Messages = {
     "Ein Stück dieses Scans wurde inzwischen weiter gebucht (umgelagert, reserviert, kommissioniert oder ausgebucht). Rückgängig ist deshalb nicht mehr möglich.",
 
   // Platform
-  validation_failed: "Bitte prüfe deine Eingaben.",
+  validation_failed: m("Bitte prüfe deine Eingaben."),
   csrf_header_missing:
-    "Die Anfrage wurde aus Sicherheitsgründen abgelehnt. Bitte lade die Seite neu und versuche es noch einmal.",
+    m("Die Anfrage wurde aus Sicherheitsgründen abgelehnt. Bitte lade die Seite neu und versuche es noch einmal."),
   unsupported_media_type:
-    "Die Anfrage hatte ein unerwartetes Format. Bitte lade die Seite neu und versuche es noch einmal.",
-  bad_request: "Die Anfrage konnte nicht verarbeitet werden.",
-  forbidden: "Dafür fehlt dir die Berechtigung.",
-  not_found: "Die angefragte Adresse gibt es nicht.",
-  method_not_allowed: "Diese Aktion ist an dieser Stelle nicht möglich.",
-  conflict: "Die Daten wurden inzwischen geändert. Bitte lade die Seite neu.",
+    m("Die Anfrage hatte ein unerwartetes Format. Bitte lade die Seite neu und versuche es noch einmal."),
+  bad_request: m("Die Anfrage konnte nicht verarbeitet werden."),
+  forbidden: m("Dafür fehlt dir die Berechtigung."),
+  not_found: m("Die angefragte Adresse gibt es nicht."),
+  method_not_allowed: m("Diese Aktion ist an dieser Stelle nicht möglich."),
+  conflict: m("Die Daten wurden inzwischen geändert. Bitte lade die Seite neu."),
   too_many_requests:
-    "Zu viele Versuche in kurzer Zeit. Bitte warte ein paar Minuten und versuche es dann noch einmal.",
+    m("Zu viele Versuche in kurzer Zeit. Bitte warte ein paar Minuten und versuche es dann noch einmal."),
   database_unavailable:
-    "Die Datenbank ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+    m("Die Datenbank ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."),
   service_unavailable:
-    "Der Dienst ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+    m("Der Dienst ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."),
   internal_error:
-    "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später noch einmal.",
+    m("Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später noch einmal."),
 
   // Assigned by the client
   network_error:
-    "Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.",
+    m("Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung."),
   unexpected_response:
-    "Der Server hat unerwartet geantwortet. Bitte versuche es später noch einmal.",
+    m("Der Server hat unerwartet geantwortet. Bitte versuche es später noch einmal."),
 };
 
 export const FALLBACK_PROBLEM_MESSAGE =
-  "Das hat leider nicht geklappt. Bitte versuche es später noch einmal.";
+  m("Das hat leider nicht geklappt. Bitte versuche es später noch einmal.");
 
 /**
  * Field-level codes of a 422 `validation_failed` problem (`errors[].code`): the
  * backend reduces Pydantic's and the password policy's errors to these.
  */
 export const FIELD_MESSAGES: Messages = {
-  required: "Bitte fülle dieses Feld aus.",
-  too_short: "Die Eingabe ist zu kurz.",
-  too_long: "Die Eingabe ist zu lang.",
-  invalid_type: "Die Eingabe hat ein ungültiges Format.",
-  invalid: "Die Eingabe ist ungültig.",
-  invalid_json: "Die Anfrage war fehlerhaft. Bitte lade die Seite neu.",
+  required: m("Bitte fülle dieses Feld aus."),
+  too_short: m("Die Eingabe ist zu kurz."),
+  too_long: m("Die Eingabe ist zu lang."),
+  invalid_type: m("Die Eingabe hat ein ungültiges Format."),
+  invalid: m("Die Eingabe ist ungültig."),
+  invalid_json: m("Die Anfrage war fehlerhaft. Bitte lade die Seite neu."),
   unknown_field:
-    "Die Anfrage enthielt ein unbekanntes Feld. Bitte lade die Seite neu.",
-  equals_email: "Das Passwort darf nicht deine E-Mail-Adresse sein.",
-  unknown: "Diesen Eintrag gibt es nicht.",
-  out_of_range: "Der Wert liegt außerhalb des erlaubten Bereichs.",
-  duplicate: "Dieser Eintrag ist doppelt.",
-  cycle: "Eine Kategorie kann nicht unter sich selbst liegen.",
-  not_above_price: "Der frühere Preis muss über dem Preis liegen.",
-  not_uploaded: "Das Bild ist noch nicht vollständig hochgeladen.",
-  gallery_full: "Die Galerie ist voll (höchstens 40 Bilder).",
-  unsupported_type: "Bilder bitte als JPEG, PNG, WebP, AVIF oder HEIC.",
-  too_large: "Die Datei ist größer als 50 MB.",
-  invalid_filename: "Der Dateiname ist leer oder zu lang.",
-  not_shipped: "Dorthin liefern wir leider nicht.",
-  invalid_parent: "Diese Art von Platz gehört nicht an diese Stelle.",
+    m("Die Anfrage enthielt ein unbekanntes Feld. Bitte lade die Seite neu."),
+  equals_email: m("Das Passwort darf nicht deine E-Mail-Adresse sein."),
+  unknown: m("Diesen Eintrag gibt es nicht."),
+  out_of_range: m("Der Wert liegt außerhalb des erlaubten Bereichs."),
+  duplicate: m("Dieser Eintrag ist doppelt."),
+  cycle: m("Eine Kategorie kann nicht unter sich selbst liegen."),
+  not_above_price: m("Der frühere Preis muss über dem Preis liegen."),
+  not_uploaded: m("Das Bild ist noch nicht vollständig hochgeladen."),
+  gallery_full: m("Die Galerie ist voll (höchstens 40 Bilder)."),
+  unsupported_type: m("Bilder bitte als JPEG, PNG, WebP, AVIF oder HEIC."),
+  too_large: m("Die Datei ist größer als 50 MB."),
+  invalid_filename: m("Der Dateiname ist leer oder zu lang."),
+  not_shipped: m("Dorthin liefern wir leider nicht."),
+  invalid_parent: m("Diese Art von Platz gehört nicht an diese Stelle."),
   holds_no_goods:
-    "Auf diesen Platz kommt keine Ware: nur Fächer, Boxen und Ablagen nehmen Ware auf.",
+    m("Auf diesen Platz kommt keine Ware: nur Fächer, Boxen und Ablagen nehmen Ware auf."),
   not_colored:
-    "Ein Bausatz kommt ohne Farbe. Farben gibt es nur beim Fertigmodell.",
-  not_offered: "Diese Ausführung bieten wir nicht mehr an.",
-  wrong_scale: "Das Teil gehört zu einem anderen Maßstab.",
-  wrong_technology: "Das passt nicht zur Drucktechnik (Filament oder Resin).",
-  archived: "Dieses Teil ist archiviert und wird nicht mehr gedruckt.",
-  incomplete: "Bitte alle drei Maße angeben oder keines.",
-  too_many: "Das sind zu viele Einträge.",
+    m("Ein Bausatz kommt ohne Farbe. Farben gibt es nur beim Fertigmodell."),
+  not_offered: m("Diese Ausführung bieten wir nicht mehr an."),
+  wrong_scale: m("Das Teil gehört zu einem anderen Maßstab."),
+  wrong_technology: m("Das passt nicht zur Drucktechnik (Filament oder Resin)."),
+  archived: m("Dieses Teil ist archiviert und wird nicht mehr gedruckt."),
+  incomplete: m("Bitte alle drei Maße angeben oder keines."),
+  too_many: m("Das sind zu viele Einträge."),
   slice_file_unreadable:
-    "Das ist keine geslicte Druckdatei, die das System lesen kann. Bitte die .ctb aus Chitubox wählen, nicht die .chitubox- oder STL-Datei.",
+    m("Das ist keine geslicte Druckdatei, die das System lesen kann. Bitte die .ctb aus Chitubox wählen, nicht die .chitubox- oder STL-Datei."),
 };
 
 const PASSWORD_MESSAGES: Messages = {
-  too_short: "Das Passwort muss mindestens 10 Zeichen lang sein.",
-  too_long: "Das Passwort darf höchstens 256 Zeichen lang sein.",
+  too_short: m("Das Passwort muss mindestens 10 Zeichen lang sein."),
+  too_long: m("Das Passwort darf höchstens 256 Zeichen lang sein."),
 };
 
 /** Messages that depend on the field as well as on the code. */
 const FIELD_SPECIFIC_MESSAGES: Readonly<Record<string, Messages>> = {
   email: {
-    invalid: "Bitte gib eine gültige E-Mail-Adresse ein.",
-    invalid_type: "Bitte gib eine gültige E-Mail-Adresse ein.",
+    invalid: m("Bitte gib eine gültige E-Mail-Adresse ein."),
+    invalid_type: m("Bitte gib eine gültige E-Mail-Adresse ein."),
   },
   display_name: {
-    too_short: "Bitte gib einen Namen ein.",
-    too_long: "Der Name darf höchstens 80 Zeichen lang sein.",
-    invalid: "Der Name enthält unzulässige Zeichen.",
+    too_short: m("Bitte gib einen Namen ein."),
+    too_long: m("Der Name darf höchstens 80 Zeichen lang sein."),
+    invalid: m("Der Name enthält unzulässige Zeichen."),
   },
   password: PASSWORD_MESSAGES,
   new_password: PASSWORD_MESSAGES,
@@ -306,70 +307,70 @@ const FIELD_SPECIFIC_MESSAGES: Readonly<Record<string, Messages>> = {
   },
   slug: {
     invalid:
-      "Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche, z. B. stellwerk-altenau.",
-    too_long: "Die Adresse darf höchstens 80 Zeichen lang sein.",
+      m("Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche, z. B. stellwerk-altenau."),
+    too_long: m("Die Adresse darf höchstens 80 Zeichen lang sein."),
   },
   name: {
-    required: "Bitte gib einen Namen ein.",
-    too_long: "Der Name ist zu lang.",
-    duplicate: "Diesen Namen trägt schon ein anderer Maßstab.",
+    required: m("Bitte gib einen Namen ein."),
+    too_long: m("Der Name ist zu lang."),
+    duplicate: m("Diesen Namen trägt schon ein anderer Maßstab."),
   },
   code: {
-    invalid: "Ein bis vier Großbuchstaben oder Ziffern, z. B. H0 oder 124.",
-    duplicate: "Diesen Code gibt es schon.",
+    invalid: m("Ein bis vier Großbuchstaben oder Ziffern, z. B. H0 oder 124."),
+    duplicate: m("Diesen Code gibt es schon."),
   },
   ratio_denominator: {
-    invalid: "Bitte eine Zahl mit höchstens einer Nachkommastelle, z. B. 22,5.",
-    out_of_range: "Bitte ein Verhältnis zwischen 1:1 und 1:1000.",
+    invalid: m("Bitte eine Zahl mit höchstens einer Nachkommastelle, z. B. 22,5."),
+    out_of_range: m("Bitte ein Verhältnis zwischen 1:1 und 1:1000."),
   },
   track_gauge_mm: {
-    invalid: "Bitte eine Zahl mit höchstens einer Nachkommastelle, z. B. 16,5.",
-    out_of_range: "Bitte eine Spurweite über 0 mm.",
+    invalid: m("Bitte eine Zahl mit höchstens einer Nachkommastelle, z. B. 16,5."),
+    out_of_range: m("Bitte eine Spurweite über 0 mm."),
   },
   postal_code: {
-    invalid: "Bitte prüfe die Postleitzahl für das gewählte Land.",
+    invalid: m("Bitte prüfe die Postleitzahl für das gewählte Land."),
   },
   ends_on: {
-    before_start: "Der letzte Tag liegt vor dem ersten.",
-    too_long: "Eine Messe dauert hier höchstens 14 Tage.",
+    before_start: m("Der letzte Tag liegt vor dem ersten."),
+    too_long: m("Eine Messe dauert hier höchstens 14 Tage."),
   },
   website_url: {
     invalid:
-      "Bitte eine vollständige Adresse mit https://, z. B. https://www.messe.de.",
+      m("Bitte eine vollständige Adresse mit https://, z. B. https://www.messe.de."),
   },
   consent: {
     required:
-      "Bitte setz den Haken, damit wir dir die Messe-Post schicken dürfen.",
+      m("Bitte setz den Haken, damit wir dir die Messe-Post schicken dürfen."),
   },
   segment: {
-    invalid: "Ein bis acht Großbuchstaben oder Ziffern, z. B. R02 oder B12.",
+    invalid: m("Ein bis acht Großbuchstaben oder Ziffern, z. B. R02 oder B12."),
   },
   color: {
-    too_long: "Die Farbe darf höchstens 40 Zeichen lang sein.",
+    too_long: m("Die Farbe darf höchstens 40 Zeichen lang sein."),
     required:
-      "Bitte gib eine Farbe an: Das Fertigmodell gibt es hier schon in Farben.",
+      m("Bitte gib eine Farbe an: Das Fertigmodell gibt es hier schon in Farben."),
     unnamed_sibling:
-      "Gib zuerst der Ausführung ohne Farbe ihre Farbe; dann kann eine weitere dazukommen.",
+      m("Gib zuerst der Ausführung ohne Farbe ihre Farbe; dann kann eine weitere dazukommen."),
   },
   location_code: {
-    required: "Bitte den Platz wählen, in dem die Stücke liegen.",
-    too_short: "Bitte den Platz wählen, in dem die Stücke liegen.",
+    required: m("Bitte den Platz wählen, in dem die Stücke liegen."),
+    too_short: m("Bitte den Platz wählen, in dem die Stücke liegen."),
   },
   "context.reason": {
     invalid:
-      "Diesen Grund zum Ausbuchen gibt es nicht. Bitte die Seite neu laden.",
+      m("Diesen Grund zum Ausbuchen gibt es nicht. Bitte die Seite neu laden."),
   },
   lead_time_min_weeks: { out_of_range: "Bitte 1 bis 52 Wochen." },
   lead_time_max_weeks: {
-    out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen.",
+    out_of_range: m("Bitte nicht weniger als „von“ und höchstens 52 Wochen."),
   },
   default_lead_time_min_weeks: { out_of_range: "Bitte 1 bis 52 Wochen." },
   default_lead_time_max_weeks: {
-    out_of_range: "Bitte nicht weniger als „von“ und höchstens 52 Wochen.",
+    out_of_range: m("Bitte nicht weniger als „von“ und höchstens 52 Wochen."),
   },
-  recipient: { required: "Bitte gib den Namen für das Paket ein." },
-  street: { required: "Bitte gib Straße und Hausnummer ein." },
-  city: { required: "Bitte gib den Ort ein." },
+  recipient: { required: m("Bitte gib den Namen für das Paket ein.") },
+  street: { required: m("Bitte gib Straße und Hausnummer ein.") },
+  city: { required: m("Bitte gib den Ort ein.") },
 };
 
 function lookup(

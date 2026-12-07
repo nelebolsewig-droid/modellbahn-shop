@@ -1,9 +1,10 @@
 import { Wordmark } from "@/components/site/wordmark";
 import { PartnerLogo } from "@/components/ui/partner-logo";
 import { cn } from "@/lib/utils";
+import { m } from "@/lib/i18n/locale";
 
 /** The names of the finishes as the shop says them; an unknown code is shown as it is. */
-const FINISH_NAMES: Record<string, string> = { unpainted: "Bausatz", painted: "Fertigmodell", decal: "Decal" };
+const FINISH_NAMES: Record<string, string> = { unpainted: m("Bausatz"), painted: m("Fertigmodell"), decal: m("Decal") };
 
 /** "unpainted" → "Bausatz". */
 export function finishName(code: string): string {

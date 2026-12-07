@@ -8,28 +8,32 @@ import { fairPicture } from "@/lib/site/fair-image";
 import { loadProjects } from "@/lib/site/projects";
 import { ROADMAP_STAGES } from "@/lib/site/roadmap";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Projekte",
-  description: "Diese Modelle entstehen gerade in der Werkstatt: von der Idee über den Probedruck bis in den Shop.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Projekte"),
+    description: t("Diese Modelle entstehen gerade in der Werkstatt: von der Idee über den Probedruck bis in den Shop."),
+  };
+}
 
 export default async function RoadmapPage() {
+  const t = await getT();
   const order = ROADMAP_STAGES.map((stage) => stage.code);
   const entries = await loadProjects();
   return (
     <>
       <div className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-8 lg:pt-20 lg:pb-16">
-        <PageHeading caption="Projekte" title="Was wir als Nächstes bauen">
+        <PageHeading caption={t("Projekte")} title={t("Was wir als Nächstes bauen")}>
           <p>
-            Ein Blick auf die Werkbank: Diese Modelle entstehen gerade. Vom ersten Entwurf bis zum fertigen Bausatz
-            durchläuft jedes Modell vier Stationen.
+            {t("Ein Blick auf die Werkbank: Diese Modelle entstehen gerade. Vom ersten Entwurf bis zum fertigen Bausatz durchläuft jedes Modell vier Stationen.")}
           </p>
         </PageHeading>
       </div>
 
       {/* The four stations as a track, the stage of each model as a lit signal. */}
-      <section aria-label="Stationen" className="border-t border-line bg-stage">
+      <section aria-label={t("Stationen")} className="border-t border-line bg-stage">
         <ol className="mx-auto grid max-w-6xl list-none gap-px p-0 px-5 py-12 sm:grid-cols-4 sm:px-8">
           {ROADMAP_STAGES.map((stage, index) => (
             <li key={stage.code} className="scroll-rise border-t-4 border-accent bg-surface p-5">
@@ -44,15 +48,14 @@ export default async function RoadmapPage() {
       <section aria-labelledby="modelle" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
           <h2 id="modelle" className="sr-only">
-            Geplante Modelle
+            {t("Geplante Modelle")}
           </h2>
           {entries.length === 0 ? (
             <div className="scroll-rise border border-line-strong bg-surface p-8 shadow-[8px_8px_0_var(--accent-subtle)] sm:p-12">
-              <p className="label-caps text-accent">Gerade auf der Werkbank</p>
-              <p className="mt-4 text-heading">Was als Nächstes kommt, verraten wir bald.</p>
+              <p className="label-caps text-accent">{t("Gerade auf der Werkbank")}</p>
+              <p className="mt-4 text-heading">{t("Was als Nächstes kommt, verraten wir bald.")}</p>
               <p className="mt-3 max-w-xl text-ink-secondary">
-                Du hast ein Vorbild, das unbedingt dazugehört? Schreib uns: Viele unserer Modelle sind aus Wünschen
-                entstanden.
+                {t("Du hast ein Vorbild, das unbedingt dazugehört? Schreib uns: Viele unserer Modelle sind aus Wünschen entstanden.")}
               </p>
             </div>
           ) : (
@@ -72,7 +75,7 @@ export default async function RoadmapPage() {
                       // The photos side by side: swipe or scroll sideways, each snaps into place.
                       <div className="relative border-b border-line">
                         <ul
-                          aria-label={`Fotos von ${entry.name}`}
+                          aria-label={t("Fotos von {name}", { name: entry.name })}
                           className="flex snap-x snap-mandatory list-none overflow-x-auto p-0 [scrollbar-width:thin]"
                         >
                           {pictures.map(({ key, picture }, index) => (
@@ -88,7 +91,7 @@ export default async function RoadmapPage() {
                         </ul>
                         {pictures.length > 1 ? (
                           <span className="pointer-events-none absolute right-3 bottom-3 bg-ink/80 px-2 py-0.5 text-hint text-canvas">
-                            {pictures.length} Fotos · wischen
+                            {t("{length} Fotos · wischen", { length: pictures.length })}
                           </span>
                         ) : null}
                       </div>
@@ -102,7 +105,7 @@ export default async function RoadmapPage() {
                         <p className="mt-2 text-small text-ink-secondary">{entry.scales.join(" · ")}</p>
                       ) : null}
                       {entry.note ? <p className="mt-3 text-ink-secondary">{entry.note}</p> : null}
-                      <ol aria-label="Stand" className="mt-6 grid list-none grid-cols-4 gap-1 p-0">
+                      <ol aria-label={t("Stand")} className="mt-6 grid list-none grid-cols-4 gap-1 p-0">
                         {ROADMAP_STAGES.map((stage, index) => (
                           <li key={stage.code} className="text-hint">
                             <span
@@ -116,7 +119,7 @@ export default async function RoadmapPage() {
                               )}
                             >
                               {stage.label}
-                              {index === reached ? <span className="sr-only"> (aktuell)</span> : null}
+                              {index === reached ? <span className="sr-only">{" "}{t("(aktuell)")}</span> : null}
                             </span>
                           </li>
                         ))}
@@ -129,10 +132,10 @@ export default async function RoadmapPage() {
           )}
           <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild>
-              <Link href="/sonderanfertigung">Wunschmodell vorschlagen</Link>
+              <Link href="/sonderanfertigung">{t("Wunschmodell vorschlagen")}</Link>
             </Button>
             <Button asChild variant="secondary">
-              <Link href="/katalog">Zu den Modellen</Link>
+              <Link href="/katalog">{t("Zu den Modellen")}</Link>
             </Button>
           </div>
         </div>

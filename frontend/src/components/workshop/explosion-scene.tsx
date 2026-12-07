@@ -24,6 +24,7 @@ import {
 } from "three";
 
 import { balloonOpacity, partShare, type ExplosionModel, type Solid } from "@/lib/workshop/explosion";
+import { useT } from "@/lib/i18n/client";
 
 type ExplosionSceneProps = {
   model: ExplosionModel;
@@ -101,6 +102,7 @@ export default function ExplosionScene({
   spinning,
   onUnavailable,
 }: ExplosionSceneProps) {
+  const t = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const balloonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -307,7 +309,7 @@ export default function ExplosionScene({
     <div ref={stageRef} className="absolute inset-0">
       <canvas
         ref={canvasRef}
-        aria-label={`3D-Ansicht: ${model.name} in ${model.parts.length} Positionen. Seitlich ziehen dreht das Modell.`}
+        aria-label={t("3D-Ansicht: {name} in {length} Positionen. Seitlich ziehen dreht das Modell.", { name: model.name, length: model.parts.length })}
         className="absolute inset-0 block size-full cursor-grab touch-pan-y active:cursor-grabbing"
       />
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">

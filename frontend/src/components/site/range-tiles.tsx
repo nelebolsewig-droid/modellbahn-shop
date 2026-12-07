@@ -8,6 +8,8 @@ import { branchCount, busiestScale, catalogPath } from "@/lib/catalog/scales";
 import { TiltField } from "./tilt-field";
 
 import "./range-tiles.css";
+import { getT } from "@/lib/i18n/server";
+import { m } from "@/lib/i18n/locale";
 
 type Tile = { title: string; text: string; href: Route; count?: number; tone?: "action" | "deep" };
 
@@ -27,14 +29,14 @@ function tilesOf(navigation: NavigationOut | null): Tile[] {
     busiest && busiest.product_count > 0
       ? [
           {
-            title: "Fertigmodelle",
-            text: "Lackiert, beschriftet, montiert.",
+            title: m("Fertigmodelle"),
+            text: m("Lackiert, beschriftet, montiert."),
             href: catalogPath({ scale: busiest.code, ausfuehrung: "fertigmodell" }),
             tone: "action",
           },
           {
-            title: "Bausätze",
-            text: "Unlackiert, zum Selberbauen.",
+            title: m("Bausätze"),
+            text: m("Unlackiert, zum Selberbauen."),
             href: catalogPath({ scale: busiest.code, ausfuehrung: "bausatz" }),
           },
         ]
@@ -52,11 +54,11 @@ function tilesOf(navigation: NavigationOut | null): Tile[] {
     });
   return [
     ...kinds,
-    { title: "Decals", text: "Schriftzüge und Zeichen zum Aufschieben.", href: "/decals" },
+    { title: m("Decals"), text: m("Schriftzüge und Zeichen zum Aufschieben."), href: "/decals" },
     ...categories,
-    { title: "Sonderanfertigung", text: "Dein Vorbild, ab einem Stück.", href: "/sonderanfertigung", tone: "deep" },
-    { title: "In Planung", text: "Schau, was gerade auf der Werkbank liegt.", href: "/projekte" },
-    { title: "So entsteht ein Modell", text: "Vom Druck bis zum Lack.", href: "/so-entsteht-ein-modell" },
+    { title: m("Sonderanfertigung"), text: m("Dein Vorbild, ab einem Stück."), href: "/sonderanfertigung", tone: "deep" },
+    { title: m("In Planung"), text: m("Schau, was gerade auf der Werkbank liegt."), href: "/projekte" },
+    { title: m("So entsteht ein Modell"), text: m("Vom Druck bis zum Lack."), href: "/so-entsteht-ein-modell" },
   ];
 }
 
@@ -71,37 +73,38 @@ function Block() {
   );
 }
 
-export function RangeTiles({ navigation }: { navigation: NavigationOut | null }) {
+export async function RangeTiles({ navigation }: { navigation: NavigationOut | null }) {
+  const t = await getT();
   const tiles = tilesOf(navigation);
   return (
     <section aria-labelledby="programm" className="border-t border-line">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 id="programm" className="text-heading">
-            Was wir bauen
+            {t("Was wir bauen")}
           </h2>
           <Link href="/katalog" className="text-small font-medium text-accent hover:underline">
-            Alle Produkte
+            {t("Alle Produkte")}
           </Link>
         </div>
         <TiltField className="range-tiles mt-8">
           {tiles.map((tile, index) => (
-            <li key={tile.title} className="tile" style={{ "--i": index } as React.CSSProperties}>
+            <li key={t(tile.title)} className="tile" style={{ "--i": index } as React.CSSProperties}>
               <span className="slab" aria-hidden="true" />
               <Link href={tile.href} className={`face ${tile.tone ?? ""}`}>
                 <span className="no" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <Block />
-                <span className="name">{tile.title}</span>
-                <span className="text">{tile.text}</span>
+                <span className="name">{t(tile.title)}</span>
+                <span className="text">{t(tile.text)}</span>
               </Link>
             </li>
           ))}
         </TiltField>
         {navigation ? (
           <p className="mt-8 flex flex-wrap items-center gap-2 text-small">
-            <span className="mr-2 text-ink-tertiary">Direkt zum Maßstab:</span>
+            <span className="mr-2 text-ink-tertiary">{t("Direkt zum Maßstab:")}</span>
             {/* Every scale the workshop builds in, also one whose products are still to come. */}
             {navigation.scales.map((scale) => (
               <Link key={scale.code} href={catalogPath({ scale: scale.code })} className="scale-chip">

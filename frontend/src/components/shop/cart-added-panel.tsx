@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/catalog/format";
 import { dismissCartAdded, useCartAdded } from "@/lib/sales/cart-added";
 import { useCart } from "@/lib/sales/cart";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * After "In den Warenkorb": what went in, the subtotal and the way to the checkout,
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
  * closes it, focus starts on "Zur Kasse".
  */
 export function CartAddedPanel() {
+  const t = useT();
   const added = useCartAdded();
   const cart = useCart();
   const pathname = usePathname();
@@ -70,10 +72,10 @@ export function CartAddedPanel() {
               >
                 <path d="m4.5 10.5 3.5 3.5 7.5-8" />
               </svg>
-              Im Warenkorb
+              {t("Im Warenkorb")}
             </Title>
             <Close
-              aria-label="Schließen"
+              aria-label={t("Schließen")}
               className="-mt-1 -mr-1 grid size-9 place-items-center text-ink-tertiary hover:bg-sunken hover:text-ink"
             >
               <svg
@@ -97,8 +99,8 @@ export function CartAddedPanel() {
               <div className="min-w-0">
                 <p className="text-small font-medium break-words">{added?.title}</p>
                 <p className="mt-1 text-hint text-ink-tertiary">
-                  {added && added.quantity > 1 ? `${added.quantity} Stück dazu · ` : ""}
-                  {line ? `${line.quantity} im Warenkorb` : "Wird geladen …"}
+                  {added && added.quantity > 1 ? `${t("{count} Stück dazu", { count: added.quantity })} · ` : ""}
+                  {line ? t("{count} im Warenkorb", { count: line.quantity }) : t("Wird geladen …")}
                 </p>
               </div>
             </Description>
@@ -106,7 +108,9 @@ export function CartAddedPanel() {
 
           {cart.data ? (
             <p className="mt-5 flex items-baseline justify-between border-t border-line pt-4 text-small">
-              <span className="text-ink-secondary">Zwischensumme · {cart.data.item_count} Artikel</span>
+              <span className="text-ink-secondary">
+                {t("Zwischensumme · {count} Artikel", { count: cart.data.item_count })}
+              </span>
               <span className="font-semibold tabular-nums">{formatPrice(cart.data.totals.subtotal_cents)}</span>
             </p>
           ) : null}
@@ -114,16 +118,16 @@ export function CartAddedPanel() {
           <div className="mt-5 grid gap-2">
             <Button asChild>
               <Link ref={checkout} href="/kasse">
-                Zur Kasse
+                {t("Zur Kasse")}
               </Link>
             </Button>
             <div className="grid grid-cols-2 gap-2">
               <Button asChild variant="secondary" size="sm">
-                <Link href="/warenkorb">Warenkorb</Link>
+                <Link href="/warenkorb">{t("Warenkorb")}</Link>
               </Button>
               <Close asChild>
                 <Button variant="secondary" size="sm">
-                  Weiter stöbern
+                  {t("Weiter stöbern")}
                 </Button>
               </Close>
             </div>

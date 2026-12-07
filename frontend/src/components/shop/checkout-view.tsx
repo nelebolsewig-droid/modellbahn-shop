@@ -39,6 +39,8 @@ import { totalsFor } from "@/lib/sales/totals";
 import { useCustomerSession } from "@/lib/session/customer";
 import { cn } from "@/lib/utils";
 import { checkoutSchema, EMPTY_ADDRESS, type CheckoutNeeds, type CheckoutValues } from "@/lib/validation/checkout";
+import { useCountryName, useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 const NEW_ADDRESS = "new";
 const CART_PROBLEMS: ReadonlySet<string> = new Set([
@@ -51,37 +53,38 @@ const FIELDS = ["email", "recipient", "street", "postal_code", "city", "country_
 
 /** The checkout: contact, shipping address and the binding order. */
 export function CheckoutView() {
+  const t = useT();
   const cart = useCart();
   const session = useCustomerSession();
   const router = useRouter();
   const [placed, setPlaced] = useState(false);
 
   if (placed) {
-    return <PendingNotice className="mt-10">Weiter zur Zahlung …</PendingNotice>;
+    return <PendingNotice className="mt-10">{t("Weiter zur Zahlung …")}</PendingNotice>;
   }
   if (cart.isPending || session.status === "loading") {
-    return <PendingNotice className="mt-10">Die Kasse wird vorbereitet …</PendingNotice>;
+    return <PendingNotice className="mt-10">{t("Die Kasse wird vorbereitet …")}</PendingNotice>;
   }
   if (cart.isError) {
     return (
-      <Alert tone="danger" title="Der Warenkorb konnte nicht geladen werden" className="mt-10 max-w-xl">
-        <p>{errorMessage(cart.error)}</p>
+      <Alert tone="danger" title={t("Der Warenkorb konnte nicht geladen werden")} className="mt-10 max-w-xl">
+        <p>{t(errorMessage(cart.error))}</p>
       </Alert>
     );
   }
   if (!cart.data.ready_for_checkout) {
     return (
       <div className="mt-10 max-w-xl space-y-6">
-        <Alert tone="info" title={cart.data.lines.length === 0 ? "Dein Warenkorb ist leer" : "Bitte prüfe deinen Warenkorb"}>
+        <Alert tone="info" title={cart.data.lines.length === 0 ? t("Dein Warenkorb ist leer") : t("Bitte prüfe deinen Warenkorb")}>
           <p>
             {cart.data.lines.length === 0
-              ? "Leg zuerst etwas in den Warenkorb, dann geht es hier weiter."
-              : "Einige Artikel sind nicht mehr erhältlich oder nicht in dieser Menge vorrätig. Passe den Warenkorb an, dann geht es weiter."}
+              ? t("Leg zuerst etwas in den Warenkorb, dann geht es hier weiter.")
+              : t("Einige Artikel sind nicht mehr erhältlich oder nicht in dieser Menge vorrätig. Passe den Warenkorb an, dann geht es weiter.")}
           </p>
         </Alert>
         <Button asChild variant="secondary">
           <Link href={cart.data.lines.length === 0 ? "/katalog" : "/warenkorb"}>
-            {cart.data.lines.length === 0 ? "Zu den Modellen" : "Zum Warenkorb"}
+            {cart.data.lines.length === 0 ? t("Zu den Modellen") : t("Zum Warenkorb")}
           </Link>
         </Button>
       </div>
@@ -107,6 +110,8 @@ type CheckoutFormProps = {
 };
 
 function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
+  const t = useT();
+  const countryName = useCountryName();
   const queryClient = useQueryClient();
   const book = useListAddresses({ query: { enabled: customer !== null } });
   const entries = customer !== null ? (book.data ?? []) : [];
@@ -178,36 +183,41 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
   return (
     <form noValidate onSubmit={onSubmit} className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
       <ol className="space-y-12">
-        <CheckoutStep number={1} title="Kontakt">
+        <CheckoutStep number={1} title={t("Kontakt")}>
           {customer !== null ? (
             <p className="text-ink-secondary">
-              Du bestellst mit deinem Kundenkonto als <span className="font-medium text-ink">{customer.display_name}</span>.
-              Die Bestellbestätigung geht an <span className="font-medium text-ink break-all">{customer.email}</span>.
+              {rich(t("Du bestellst mit deinem Kundenkonto als {name}. Die Bestellbestätigung geht an {email}."), {
+                name: <span className="font-medium text-ink">{customer.display_name}</span>,
+                email: <span className="font-medium break-all text-ink">{customer.email}</span>,
+              })}
             </p>
           ) : (
             <div className="max-w-lg space-y-4">
               <FormField
-                label="E-Mail-Adresse"
-                hint="Hierhin schicken wir die Bestellbestätigung mit dem Link zu deiner Bestellung."
+                label={t("E-Mail-Adresse")}
+                hint={t("Hierhin schicken wir die Bestellbestätigung mit dem Link zu deiner Bestellung.")}
                 error={errors.email?.message}
               >
                 {(field) => <Input {...field} {...register("email")} type="email" autoComplete="email" />}
               </FormField>
               <p className="text-hint text-ink-tertiary">
-                Schon ein Kundenkonto?{" "}
-                <Link href={loginPath(CUSTOMER_AREA, "/kasse")} className="font-medium text-accent underline-offset-4 hover:underline">
-                  Anmelden
-                </Link>
-                . Als Gast bestellst du ohne Konto; legst du später eins mit derselben Adresse an, erscheint die Bestellung dort.
+                {t("Schon ein Kundenkonto?")}{" "}
+                {rich(t("{login}. Als Gast bestellst du ohne Konto; legst du später eins mit derselben Adresse an, erscheint die Bestellung dort."), {
+                  login: (
+                    <Link href={loginPath(CUSTOMER_AREA, "/kasse")} className="font-medium text-accent underline-offset-4 hover:underline">
+                      {t("Anmelden")}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           )}
         </CheckoutStep>
 
-        <CheckoutStep number={2} title="Lieferadresse">
+        <CheckoutStep number={2} title={t("Lieferadresse")}>
           {entries.length > 0 ? (
             <RadioGroup
-              aria-label="Lieferadresse"
+              aria-label={t("Lieferadresse")}
               value={choice}
               onValueChange={setChosen}
               className="mb-6 grid gap-3 sm:grid-cols-2"
@@ -217,8 +227,8 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
                   <AddressLines address={candidate} />
                 </AddressChoice>
               ))}
-              <AddressChoice value={NEW_ADDRESS} title="Neue Adresse">
-                <span className="text-ink-tertiary">An eine andere Adresse liefern</span>
+              <AddressChoice value={NEW_ADDRESS} title={t("Neue Adresse")}>
+                <span className="text-ink-tertiary">{t("An eine andere Adresse liefern")}</span>
               </AddressChoice>
             </RadioGroup>
           ) : null}
@@ -232,7 +242,7 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
               {customer !== null ? (
                 <label className="flex items-center gap-3 text-small">
                   <input type="checkbox" {...register("save_address")} className="size-4 accent-[var(--selected)]" />
-                  Im Adressbuch speichern
+                  {t("Im Adressbuch speichern")}
                 </label>
               ) : null}
             </div>
@@ -240,8 +250,8 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
         </CheckoutStep>
       </ol>
 
-      <aside aria-label="Bestellübersicht" className="rounded-lg bg-surface p-6 sm:p-8 lg:sticky lg:top-8">
-        <h2 className="text-heading">Deine Bestellung</h2>
+      <aside aria-label={t("Bestellübersicht")} className="rounded-lg bg-surface p-6 sm:p-8 lg:sticky lg:top-8">
+        <h2 className="text-heading">{t("Deine Bestellung")}</h2>
         <ul className="mt-6 space-y-4">
           {cart.lines.map((line) => (
             <li key={line.variant_id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4">
@@ -261,18 +271,26 @@ function CheckoutForm({ cart, customer, onPlaced }: CheckoutFormProps) {
             </li>
           ))}
         </ul>
-        <OrderTotals totals={totals} countryName={country.name} className="mt-6 border-t border-line pt-6" />
+        <OrderTotals totals={totals} countryName={countryName(country.code, country.name)} className="mt-6 border-t border-line pt-6" />
         {/* The delivery time belongs on the page before the binding order. */}
         <DeliveryNote cart={cart} fromShelf className="mt-6" />
         <FormError message={formError} className="mt-6" />
         <Button type="submit" className="mt-6 w-full" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
-          {isSubmitting ? "Bestellung wird angelegt …" : "Zahlungspflichtig bestellen"}
+          {isSubmitting ? t("Bestellung wird angelegt …") : t("Zahlungspflichtig bestellen")}
         </Button>
         <p className="mt-4 text-hint text-ink-tertiary">
-          Mit der Bestellung akzeptierst du unsere{" "}
-          <Link href="/agb" className="underline underline-offset-4 hover:text-ink">AGB</Link>; die{" "}
-          <Link href="/widerruf" className="underline underline-offset-4 hover:text-ink">Widerrufsbelehrung</Link> gilt.
-          Im nächsten Schritt bezahlst du.
+          {rich(t("Mit der Bestellung akzeptierst du unsere {terms}; die {withdrawal} gilt. Im nächsten Schritt bezahlst du."), {
+            terms: (
+              <Link href="/agb" className="underline underline-offset-4 hover:text-ink">
+                {t("AGB")}
+              </Link>
+            ),
+            withdrawal: (
+              <Link href="/widerruf" className="underline underline-offset-4 hover:text-ink">
+                {t("Widerrufsbelehrung")}
+              </Link>
+            ),
+          })}
         </p>
         <WarrantyNotice compact className="mt-6" />
       </aside>
@@ -333,13 +351,14 @@ function AddressChoice({ value, title, children }: { value: string; title: strin
 }
 
 function AddressLines({ address }: { address: CustomerAddressOut }) {
+  const countryName = useCountryName();
   return (
     <span className="block text-ink-secondary">
       {address.recipient}
       <br />
       {address.street}
       <br />
-      {address.postal_code} {address.city}, {address.country_name}
+      {address.postal_code} {address.city}, {countryName(address.country_code, address.country_name)}
     </span>
   );
 }

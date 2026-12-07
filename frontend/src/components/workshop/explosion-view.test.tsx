@@ -32,7 +32,7 @@ function stubVisible() {
 describe("ExplosionView", () => {
   beforeEach(() => stubMotion(false));
 
-  it("lists every position with its print time and the sum", () => {
+  it("lists every position with its print time and the sum", async () => {
     render(<ExplosionView model={PLACEHOLDER_MODEL} />);
     // The list stands beside the drawing on wide screens and below it on phones.
     const [table] = screen.getAllByRole("table");
@@ -42,20 +42,20 @@ describe("ExplosionView", () => {
     expect(rows.at(-1)).toHaveTextContent("Summe2326 h 40");
   });
 
-  it("says that the model is a placeholder with example values", () => {
+  it("says that the model is a placeholder with example values", async () => {
     render(<ExplosionView model={PLACEHOLDER_MODEL} />);
     expect(screen.getAllByText(/Teile und Zeiten sind Beispielwerte/)[0]).toBeInTheDocument();
     expect(screen.getByText(`${PLACEHOLDER_MODEL.name}, Platzhalter`)).toBeInTheDocument();
   });
 
-  it("lets the slider take the model apart by hand", () => {
+  it("lets the slider take the model apart by hand", async () => {
     render(<ExplosionView model={PLACEHOLDER_MODEL} />);
     const slider = screen.getByRole("slider", { name: "Zerlegt" });
     fireEvent.change(slider, { target: { value: "60" } });
     expect(screen.getByText("60 %")).toBeInTheDocument();
   });
 
-  it("lights up the row under the pointer", () => {
+  it("lights up the row under the pointer", async () => {
     render(<ExplosionView model={PLACEHOLDER_MODEL} />);
     const [table] = screen.getAllByRole("table");
     const row = within(table!).getByRole("row", { name: /Geräteaufbau/ });
@@ -78,7 +78,7 @@ describe("ExplosionView", () => {
     ).toBeInTheDocument();
   });
 
-  it("stands still, taken apart, for visitors who asked for less motion", () => {
+  it("stands still, taken apart, for visitors who asked for less motion", async () => {
     stubMotion(true);
     render(<ExplosionView model={PLACEHOLDER_MODEL} />);
     expect(screen.getByText("100 %")).toBeInTheDocument();
@@ -87,8 +87,8 @@ describe("ExplosionView", () => {
 });
 
 describe("MakingOfTeaser", () => {
-  it("leads to the drawing and keeps a placeholder's figures off the start page", () => {
-    render(<MakingOfTeaser />);
+  it("leads to the drawing and keeps a placeholder's figures off the start page", async () => {
+    render(await MakingOfTeaser());
     expect(screen.getByRole("link", { name: "Zur Explosionszeichnung" })).toHaveAttribute(
       "href",
       "/so-entsteht-ein-modell",

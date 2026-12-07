@@ -12,6 +12,8 @@ import { useSubscribeFairNews } from "@/lib/api/generated/store-site/store-site"
 import { SHOP_NAME } from "@/lib/config";
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { fairNewsSchema } from "@/lib/validation/site";
+import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 /**
  * Sign-up for the fair news with double opt-in: the API mails a link, and only that
@@ -22,6 +24,7 @@ import { fairNewsSchema } from "@/lib/validation/site";
  * site/domain/model.py); a change of its meaning needs a new version there.
  */
 export function FairNewsForm() {
+  const t = useT();
   const subscribe = useSubscribeFairNews();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { form, onSubmit, formError } = useApiForm({
@@ -39,21 +42,22 @@ export function FairNewsForm() {
 
   if (sentTo !== null) {
     return (
-      <ResultPanel tone="success" title="Fast geschafft – bitte bestätige noch">
+      <ResultPanel tone="success" title={t("Fast geschafft – bitte bestätige noch")}>
         <p>
-          Wir haben dir an <strong className="break-all">{sentTo}</strong> einen Link geschickt. Erst wenn du
-          ihn anklickst, bekommst du die Messe-Post. Er ist sieben Tage gültig.
+          {rich(t("Wir haben dir an {email} einen Link geschickt. Erst wenn du ihn anklickst, bekommst du die Messe-Post. Er ist sieben Tage gültig."), {
+            email: <strong className="break-all">{sentTo}</strong>,
+          })}
         </p>
-        <p className="mt-2">Ist die Adresse schon eingetragen, bleibt alles, wie es ist.</p>
+        <p className="mt-2">{t("Ist die Adresse schon eingetragen, bleibt alles, wie es ist.")}</p>
       </ResultPanel>
     );
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-label="Messe-Post bestellen">
+    <form noValidate onSubmit={onSubmit} aria-label={t("Messe-Post bestellen")}>
       <FormError message={formError?.message} />
       <div className="space-y-5">
-        <FormField label="E-Mail-Adresse" error={errors.email?.message}>
+        <FormField label={t("E-Mail-Adresse")} error={errors.email?.message}>
           {(control) => (
             <Input
               {...control}
@@ -76,9 +80,15 @@ export function FairNewsForm() {
               className="mt-1 size-4 shrink-0 accent-[var(--selected)]"
             />
             <span>
-              Ja, schickt mir eine E-Mail, wenn <span className="whitespace-nowrap">{SHOP_NAME}</span> eine neue
-              Messe ankündigt. Abmelden kann ich mich
-              jederzeit mit dem Link in jeder Mail. Mehr dazu im <TextLink href="/datenschutz">Datenschutz</TextLink>.
+              {rich(
+                t(
+                  "Ja, schickt mir eine E-Mail, wenn {shop} eine neue Messe ankündigt. Abmelden kann ich mich jederzeit mit dem Link in jeder Mail. Mehr dazu im {privacy}.",
+                ),
+                {
+                  shop: <span className="whitespace-nowrap">{SHOP_NAME}</span>,
+                  privacy: <TextLink href="/datenschutz">{t("Datenschutz")}</TextLink>,
+                },
+              )}
             </span>
           </label>
           {errors.consent?.message ? (
@@ -87,8 +97,8 @@ export function FairNewsForm() {
             </p>
           ) : null}
         </div>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird gesendet …" className="w-full">
-          Messe-Post bestellen
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird gesendet …")} className="w-full">
+          {t("Messe-Post bestellen")}
         </SubmitButton>
       </div>
     </form>

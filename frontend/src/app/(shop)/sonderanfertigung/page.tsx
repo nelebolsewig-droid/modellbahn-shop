@@ -6,15 +6,21 @@ import { PageHeading } from "@/components/site/page-heading";
 import { LaserScene, PrintScene } from "@/components/site/technique-scenes";
 import { Button } from "@/components/ui/button";
 import { loadImprint, phoneHref } from "@/lib/site/imprint";
+import { getT } from "@/lib/i18n/server";
+import { m } from "@/lib/i18n/locale";
 
-export const metadata: Metadata = {
-  title: "Sonderanfertigung",
-  description: "Einzelstücke und Kleinserien im 3D-Druck und Lasercutting, nach deinen Vorstellungen.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Sonderanfertigung"),
+    description: t("Einzelstücke und Kleinserien im 3D-Druck und Lasercutting, nach deinen Vorstellungen."),
+  };
+}
 
 type TechniqueProps = { title: string; drawing: ReactNode; items: readonly [string, string][] };
 
-function Technique({ title, drawing, items }: TechniqueProps) {
+async function Technique({ title, drawing, items }: TechniqueProps) {
+  const t = await getT();
   return (
     <section aria-labelledby={`verfahren-${title}`} className="overflow-hidden rounded-lg bg-surface">
       <div className="border-b border-line bg-[linear-gradient(var(--canvas),var(--stage))] px-8 pt-8 pb-6">
@@ -27,8 +33,8 @@ function Technique({ title, drawing, items }: TechniqueProps) {
         <ul className="mt-5 space-y-4">
           {items.map(([head, text]) => (
             <li key={head} className="border-t border-line pt-4">
-              <p className="font-medium">{head}</p>
-              <p className="mt-1 text-small text-ink-secondary">{text}</p>
+              <p className="font-medium">{t(head)}</p>
+              <p className="mt-1 text-small text-ink-secondary">{t(text)}</p>
             </li>
           ))}
         </ul>
@@ -38,56 +44,56 @@ function Technique({ title, drawing, items }: TechniqueProps) {
 }
 
 const STEPS = [
-  { title: "Schreib uns", text: "Schick uns Maßstab, Stückzahl und Fotos oder eine Zeichnung vom Vorbild. Je mehr wir wissen, desto besser." },
-  { title: "Dein Angebot", text: "Wir sagen dir, was sich umsetzen lässt, in welchem Material und was es kostet." },
-  { title: "Fertigung", text: "Wir drucken, schneiden und prüfen dein Teil und schicken es dir zu." },
+  { title: m("Schreib uns"), text: m("Schick uns Maßstab, Stückzahl und Fotos oder eine Zeichnung vom Vorbild. Je mehr wir wissen, desto besser.") },
+  { title: m("Dein Angebot"), text: m("Wir sagen dir, was sich umsetzen lässt, in welchem Material und was es kostet.") },
+  { title: m("Fertigung"), text: m("Wir drucken, schneiden und prüfen dein Teil und schicken es dir zu.") },
 ] as const;
 
 export default async function CustomWorkPage() {
+  const t = await getT();
   await connection();
   const imprint = await loadImprint();
-  const mail = imprint?.email ? `mailto:${imprint.email}?subject=${encodeURIComponent("Sonderanfertigung")}` : null;
+  const mail = imprint?.email ? `mailto:${imprint.email}?subject=${encodeURIComponent(t("Sonderanfertigung"))}` : null;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
-      <PageHeading caption="Service" title="Sonderanfertigung">
+      <PageHeading caption={t("Service")} title={t("Sonderanfertigung")}>
         <p>
-          Ein Modell, das es nirgends gibt? Ein Bauteil, das fehlt? Wir drucken oder lasern es dir, als
-          Einzelstück oder kleine Serie.
+          {t("Ein Modell, das es nirgends gibt? Ein Bauteil, das fehlt? Wir drucken oder lasern es dir, als Einzelstück oder kleine Serie.")}
         </p>
       </PageHeading>
 
       <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-2">
         <Technique
-          title="3D-Druck"
+          title={t("3D-Druck")}
           drawing={<PrintScene />}
           items={[
-            ["Prototypen und Einzelstücke", "Vom ersten Probedruck bis zum Teil, das genau auf deine Anlage passt."],
-            ["Kleinserien", "Ob ein Teil oder zwanzig: Wir drucken genau so viele, wie du brauchst."],
-            ["Das passende Material", "Wir überlegen mit dir, welches Material am besten passt."],
+            [t("Prototypen und Einzelstücke"), t("Vom ersten Probedruck bis zum Teil, das genau auf deine Anlage passt.")],
+            [t("Kleinserien"), t("Ob ein Teil oder zwanzig: Wir drucken genau so viele, wie du brauchst.")],
+            [t("Das passende Material"), t("Wir überlegen mit dir, welches Material am besten passt.")],
           ]}
         />
         <Technique
-          title="Lasercutting"
+          title={t("Lasercutting")}
           drawing={<LaserScene />}
           items={[
-            ["Präzisionsschnitt", "Holz, Acryl und mehr, auf den Zehntelmillimeter genau."],
-            ["Gravuren", "Schilder, Geschenke und Dekorationen mit deinem Motiv."],
-            ["Gemischt", "Holz, Acryl und Druckteile in einem Stück."],
+            [t("Präzisionsschnitt"), t("Holz, Acryl und mehr, auf den Zehntelmillimeter genau.")],
+            [t("Gravuren"), t("Schilder, Geschenke und Dekorationen mit deinem Motiv.")],
+            [t("Gemischt"), t("Holz, Acryl und Druckteile in einem Stück.")],
           ]}
         />
       </div>
 
       <section aria-labelledby="ablauf" className="mt-16 lg:mt-24">
         <h2 id="ablauf" className="text-heading">
-          So kommst du zu deinem Teil
+          {t("So kommst du zu deinem Teil")}
         </h2>
         <ol className="mt-8 grid gap-8 sm:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="border-t border-line-strong pt-5">
+            <li key={t(step.title)} className="border-t border-line-strong pt-5">
               <p className="font-mono text-hint text-ink-tertiary">0{index + 1}</p>
-              <p className="mt-2 text-[1.25rem] leading-7 tracking-[-0.01em]">{step.title}</p>
-              <p className="mt-2 text-ink-secondary">{step.text}</p>
+              <p className="mt-2 text-[1.25rem] leading-7 tracking-[-0.01em]">{t(step.title)}</p>
+              <p className="mt-2 text-ink-secondary">{t(step.text)}</p>
             </li>
           ))}
         </ol>
@@ -100,14 +106,14 @@ export default async function CustomWorkPage() {
         >
           <div>
             <h2 id="anfrage" className="text-heading">
-              Erzähl uns von deinem Projekt
+              {t("Erzähl uns von deinem Projekt")}
             </h2>
-            <p className="mt-2 text-on-selected/80">Wir schauen es uns an und schicken dir ein unverbindliches Angebot.</p>
+            <p className="mt-2 text-on-selected/80">{t("Wir schauen es uns an und schicken dir ein unverbindliches Angebot.")}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {mail ? (
               <Button asChild className="bg-canvas text-ink hover:bg-stage">
-                <a href={mail}>E-Mail schreiben</a>
+                <a href={mail}>{t("E-Mail schreiben")}</a>
               </Button>
             ) : null}
             {imprint.phone ? (

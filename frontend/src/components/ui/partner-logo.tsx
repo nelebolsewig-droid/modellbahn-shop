@@ -1,9 +1,10 @@
 import { labelName } from "@/lib/catalog/filters";
 import { cn } from "@/lib/utils";
+import { m } from "@/lib/i18n/locale";
 
 /** The partner labels with their own logo under public/partner/ (cut out, transparent). */
 const LOGOS: Record<string, { src: string; ratio: number; name: string }> = {
-  "vehicle-world": { src: "/partner/vehicle-world.webp", ratio: 387 / 192, name: "Vehicle World" },
+  "vehicle-world": { src: "/partner/vehicle-world.webp", ratio: 387 / 192, name: m("Vehicle World") },
   milmod: { src: "/partner/milmod.webp", ratio: 342 / 192, name: "MilMod" },
 };
 

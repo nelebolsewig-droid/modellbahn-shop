@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/server";
+
 import { ApiProblem } from "./problem";
 
 /*
@@ -31,7 +33,10 @@ export async function fetchStore<T>(path: string, params: Params = {}): Promise<
   try {
     // Prices and the gallery change in the admin area at any time; the API sends
     // Cache-Control for intermediaries, the page itself is rendered per request.
-    response = await fetch(storeUrl(path, params), {
+    // The texts the staff write come in the visitor's language where translated (ADR 0056).
+    const locale = await getLocale();
+    const localized = locale === "de" ? params : { ...params, lang: locale };
+    response = await fetch(storeUrl(path, localized), {
       headers: { Accept: "application/json, application/problem+json" },
       cache: "no-store",
     });

@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { useCustomerSession } from "@/lib/session/customer";
+import { useT } from "@/lib/i18n/client";
 
 /** "Anmelden" or "Mein Konto", depending on what the API says about the session. */
 export function AccountLink() {
+  const t = useT();
   const session = useCustomerSession();
 
   if (session.status === "loading") {
@@ -16,13 +18,13 @@ export function AccountLink() {
   if (session.status === "authenticated") {
     return (
       <Button asChild variant="secondary" size="sm" className="max-sm:px-3">
-        <Link href="/konto">Mein Konto</Link>
+        <Link href="/konto">{t("Mein Konto")}</Link>
       </Button>
     );
   }
   return (
     <Button asChild variant="secondary" size="sm" className="max-sm:px-3">
-      <Link href="/konto/anmelden">Anmelden</Link>
+      <Link href="/konto/anmelden">{t("Anmelden")}</Link>
     </Button>
   );
 }

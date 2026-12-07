@@ -8,15 +8,20 @@
 
 import type { StatusTone } from "@/components/ui/status-badge";
 import type { Availability, CartLineOut, VariantAvailabilityOut } from "@/lib/api/generated/model";
+import { INTL_LOCALES, type Locale, type Translate } from "@/lib/i18n/locale";
+
+/** No translation: the German text itself (the Stellwerk, tests). */
+const german: Translate = (text, vars) =>
+  vars ? text.replace(/\{(\w+)\}/g, (match, name: string) => String(vars[name] ?? match)) : text;
 
 export type LeadTime = readonly [min: number, max: number];
 
 /** "4–6 Wochen", "3 Wochen", "1 Woche". */
-export function leadTimeText([min, max]: LeadTime): string {
+export function leadTimeText([min, max]: LeadTime, t: Translate = german): string {
   if (min === max) {
-    return min === 1 ? "1 Woche" : `${min} Wochen`;
+    return min === 1 ? t("1 Woche") : t("{count} Wochen", { count: min });
   }
-  return `${min}–${max} Wochen`;
+  return t("{min}–{max} Wochen", { min, max });
 }
 
 /** The day by which a lead time counted from ``from`` runs out (its longer end). */
@@ -57,9 +62,13 @@ type Making = {
 };
 
 /** "15. Januar 2027" for an ISO day ("2027-01-15"), in German. */
-export function dayText(iso: string): string {
+export function dayText(iso: string, locale: Locale = "de"): string {
   const [year = 0, month = 1, day = 1] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(year, month - 1, day).toLocaleDateString(INTL_LOCALES[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 /** Whether an ISO day ("2027-01-15") is still ahead of today, in the shop's time. */
@@ -72,21 +81,21 @@ export function isAhead(iso: string, today: Date = new Date()): boolean {
  * "voraussichtlich lieferbar ab 15. Januar 2027" for a pre-order whose day is still ahead,
  * else "Lieferzeit 2–4 Wochen".
  */
-function whenText(making: Making, weeks: LeadTime | null): string | null {
+function whenText(making: Making, weeks: LeadTime | null, t: Translate, locale: Locale): string | null {
   if (making.preorder && making.available_from && isAhead(making.available_from)) {
-    return `voraussichtlich lieferbar ab ${dayText(making.available_from)}`;
+    return t("voraussichtlich lieferbar ab {day}", { day: dayText(making.available_from, locale) });
   }
-  return weeks ? `Lieferzeit ${leadTimeText(weeks)}` : null;
+  return weeks ? t("Lieferzeit {weeks}", { weeks: leadTimeText(weeks, t) }) : null;
 }
 
 /** The words for pieces beyond the stock: "Vorbestellung" or "Auf Wunsch gefertigt". */
-function madeLabel(making: Making): string {
-  return making.preorder ? "Vorbestellung" : "Auf Wunsch gefertigt";
+function madeLabel(making: Making, t: Translate): string {
+  return making.preorder ? t("Vorbestellung") : t("Auf Wunsch gefertigt");
 }
 
 /** The button: "Vorbestellen" when what is added is a pre-order, else "In den Warenkorb". */
-export function buyLabel(availability: Availability | null, making: Making | undefined): string {
-  return availability === "made_to_order" && making?.preorder ? "Vorbestellen" : "In den Warenkorb";
+export function buyLabel(availability: Availability | null, making: Making | undefined, t: Translate = german): string {
+  return availability === "made_to_order" && making?.preorder ? t("Vorbestellen") : t("In den Warenkorb");
 }
 
 /** Up to this many pieces on the shelf, the shop says how few are left. */
@@ -102,29 +111,31 @@ export function availabilityNote(
   availability: Availability,
   freeUnits: number,
   leadTime: Making,
+  t: Translate = german,
+  locale: Locale = "de",
 ): AvailabilityNote {
   const weeks = leadTimeOf(leadTime.lead_time_min_weeks, leadTime.lead_time_max_weeks);
   const few = freeUnits > 0 && freeUnits <= FEW;
   if (weeks !== null && availability !== "unavailable" && freeUnits > 0 && (few || availability === "made_to_order")) {
-    const more = leadTime.preorder ? "weitere vorbestellbar" : "weitere auf Wunsch gefertigt";
+    const more = leadTime.preorder ? t("weitere vorbestellbar") : t("weitere auf Wunsch gefertigt");
     return {
-      label: `Nur noch ${freeUnits} Stück sofort lieferbar`,
+      label: t("Nur noch {count} Stück sofort lieferbar", { count: freeUnits }),
       tone: availability === "in_stock" ? "success" : "accent",
-      detail: `– ${more} (${whenText(leadTime, weeks)})`,
+      detail: `– ${more} (${whenText(leadTime, weeks, t, locale)})`,
     };
   }
   if (availability === "in_stock") {
     return {
-      label: "Sofort lieferbar",
+      label: t("Sofort lieferbar"),
       tone: "success",
       // Honest scarcity: only shown when it is really just a few.
-      detail: few ? `Nur noch ${freeUnits} Stück` : null,
+      detail: few ? t("Nur noch {count} Stück", { count: freeUnits }) : null,
     };
   }
   if (availability === "made_to_order") {
-    return { label: madeLabel(leadTime), tone: "accent", detail: whenText(leadTime, weeks) };
+    return { label: madeLabel(leadTime, t), tone: "accent", detail: whenText(leadTime, weeks, t, locale) };
   }
-  return { label: "Derzeit nicht lieferbar", tone: "neutral", detail: null };
+  return { label: t("Derzeit nicht lieferbar"), tone: "neutral", detail: null };
 }
 
 /**
@@ -132,22 +143,24 @@ export function availabilityNote(
  * gefertigt · Lieferzeit 2–4 Wochen", "Auf Wunsch gefertigt · Lieferzeit …", or the same
  * with "vorbestellt" / "Vorbestellung" for a pre-order.
  */
-export function cartLineNote(line: CartLineOut): AvailabilityNote {
+export function cartLineNote(line: CartLineOut, t: Translate = german, locale: Locale = "de"): AvailabilityNote {
   const weeks = leadTimeOf(line.lead_time_min_weeks, line.lead_time_max_weeks);
   if (line.availability === "in_stock") {
-    return { label: "Sofort lieferbar", tone: "success", detail: null };
+    return { label: t("Sofort lieferbar"), tone: "success", detail: null };
   }
   if (line.availability === "unavailable") {
-    return availabilityNote(line.availability, line.free_units, line);
+    return availabilityNote(line.availability, line.free_units, line, t, locale);
   }
-  const detail = whenText(line, weeks);
+  const detail = whenText(line, weeks, t, locale);
   const fromShelf = Math.min(line.free_units, line.quantity);
   if (fromShelf <= 0) {
-    return { label: madeLabel(line), tone: "accent", detail };
+    return { label: madeLabel(line, t), tone: "accent", detail };
   }
   const made = line.quantity - fromShelf;
   return {
-    label: `${fromShelf} sofort lieferbar, ${made} ${line.preorder ? "vorbestellt" : "auf Wunsch gefertigt"}`,
+    label: line.preorder
+      ? t("{now} sofort lieferbar, {made} vorbestellt", { now: fromShelf, made })
+      : t("{now} sofort lieferbar, {made} auf Wunsch gefertigt", { now: fromShelf, made }),
     tone: "accent",
     detail,
   };

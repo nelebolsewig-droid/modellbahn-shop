@@ -3,25 +3,29 @@ import type { Metadata } from "next";
 import { PasswordForgotten } from "@/components/account/password-forgotten";
 import { FormPage } from "@/components/site/form-page";
 import { TextLink } from "@/components/ui/text-link";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Passwort vergessen",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Passwort vergessen"),
+  };
+}
 
-export default function PasswordForgottenPage() {
+export default async function PasswordForgottenPage() {
+  const t = await getT();
   return (
     <FormPage
-      caption="Kundenkonto"
-      title="Passwort vergessen"
+      caption={t("Kundenkonto")}
+      title={t("Passwort vergessen")}
       intro={
         <p>
-          Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein
-          neues Passwort festlegst.
+          {t("Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.")}
         </p>
       }
       footer={
         <p>
-          Doch wieder eingefallen? <TextLink href="/konto/anmelden">Anmelden</TextLink>
+          {t("Doch wieder eingefallen?")}{" "}<TextLink href="/konto/anmelden">{t("Anmelden")}</TextLink>
         </p>
       }
     >

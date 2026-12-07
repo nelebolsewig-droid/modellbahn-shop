@@ -1,7 +1,11 @@
+"use client";
+
 import type { ShippingCountryOut, TotalsOut } from "@/lib/api/generated/model";
 import { formatPrice } from "@/lib/catalog/format";
 import { missingForFreeShipping } from "@/lib/sales/totals";
 import { cn } from "@/lib/utils";
+import { useCountryName, useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 type OrderTotalsProps = {
   totals: TotalsOut;
@@ -14,26 +18,27 @@ const ROW = "col-span-2 grid grid-cols-subgrid";
 
 /** Goods, shipping, total and the VAT contained in it, aligned on the right. */
 export function OrderTotals({ totals, countryName, className }: OrderTotalsProps) {
+  const t = useT();
   return (
     // Each row a subgrid on the same two columns: the amounts line up, and the rule
     // above the total runs unbroken across both.
     <dl className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 text-small", className)}>
       <div className={ROW}>
-        <dt className="text-ink-secondary">Zwischensumme</dt>
+        <dt className="text-ink-secondary">{t("Zwischensumme")}</dt>
         <dd className="text-right tabular-nums">{formatPrice(totals.subtotal_cents)}</dd>
       </div>
       <div className={ROW}>
-        <dt className="text-ink-secondary">Versand nach {countryName}</dt>
+        <dt className="text-ink-secondary">{t("Versand nach {countryName}", { countryName: countryName })}</dt>
         <dd className="text-right tabular-nums">
           {totals.shipping_cents === 0 ? "kostenlos" : formatPrice(totals.shipping_cents)}
         </dd>
       </div>
       <div className={cn(ROW, "mt-3 items-baseline border-t border-line pt-3")}>
-        <dt className="text-body font-medium">Summe</dt>
+        <dt className="text-body font-medium">{t("Summe")}</dt>
         <dd className="text-right text-heading tabular-nums">{formatPrice(totals.total_cents)}</dd>
       </div>
       <div className={ROW}>
-        <dt className="text-hint text-ink-tertiary">darin enthalten 19 % MwSt.</dt>
+        <dt className="text-hint text-ink-tertiary">{t("darin enthalten 19 % MwSt.")}</dt>
         <dd className="text-right text-hint text-ink-tertiary tabular-nums">{formatPrice(totals.tax_cents)}</dd>
       </div>
     </dl>
@@ -51,6 +56,8 @@ type FreeShippingMeterProps = {
  * the sleepers stay, the rails turn black as the goods add up.
  */
 export function FreeShippingMeter({ country, subtotalCents, className }: FreeShippingMeterProps) {
+  const t = useT();
+  const countryName = useCountryName();
   const missing = missingForFreeShipping(country, subtotalCents);
   // Nothing to fill up where shipping is never free.
   if (subtotalCents === 0 || missing === null || country.free_from_cents === null) {
@@ -61,17 +68,18 @@ export function FreeShippingMeter({ country, subtotalCents, className }: FreeShi
     <div className={className}>
       <p className="text-hint text-ink-secondary">
         {missing === 0 ? (
-          <>Der Versand nach {country.name} ist kostenlos.</>
+          <>{t("Der Versand nach {name} ist kostenlos.", { name: country.name })}</>
         ) : (
           <>
-            Noch <span className="font-medium text-ink tabular-nums">{formatPrice(missing)}</span> bis zum
-            kostenlosen Versand nach {country.name}.
+            {rich(t("Noch {price} bis zum kostenlosen Versand nach {name}.", { name: countryName(country.code, country.name) }), {
+              price: <span className="font-medium text-ink tabular-nums">{formatPrice(missing)}</span>,
+            })}
           </>
         )}
       </p>
       <div
         role="meter"
-        aria-label="Weg zum kostenlosen Versand"
+        aria-label={t("Weg zum kostenlosen Versand")}
         aria-valuemin={0}
         aria-valuemax={country.free_from_cents}
         aria-valuenow={Math.min(subtotalCents, country.free_from_cents)}

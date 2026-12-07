@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+import { translator } from "@/lib/i18n/locale";
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(() => {
@@ -15,3 +17,10 @@ class NoopResizeObserver {
   disconnect(): void {}
 }
 globalThis.ResizeObserver ??= NoopResizeObserver;
+
+// Server components read the language from the request's cookies; tests have no request
+// and render the German original.
+vi.mock("@/lib/i18n/server", () => ({
+  getLocale: () => Promise.resolve("de"),
+  getT: () => Promise.resolve(translator({})),
+}));

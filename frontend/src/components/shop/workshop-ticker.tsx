@@ -1,10 +1,14 @@
-import type { OrderOut } from "@/lib/api/generated/model";
-import { formatClock, formatLongDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+"use client";
 
-const PAINTED_STEPS = ["Eingeplant", "Im Drucker", "Lackieren und Montage", "Verpacken"] as const;
+import type { OrderOut } from "@/lib/api/generated/model";
+import { formatClock } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { useLongDate, useT } from "@/lib/i18n/client";
+import { m } from "@/lib/i18n/locale";
+
+const PAINTED_STEPS = [m("Eingeplant"), m("Im Drucker"), m("Lackieren und Montage"), m("Verpacken")] as const;
 /** Kits and decals get no paint: their pieces go from the printer straight to packing. */
-const KIT_STEPS = ["Eingeplant", "Im Drucker", "Verpacken"] as const;
+const KIT_STEPS = [m("Eingeplant"), m("Im Drucker"), m("Verpacken")] as const;
 
 /**
  * Werkstatt-Ticker (ADR 0034): for a paid order whose pieces are made for the customer,
@@ -12,6 +16,8 @@ const KIT_STEPS = ["Eingeplant", "Im Drucker", "Verpacken"] as const;
  * when the first one is on the printer, the ticker says since when.
  */
 export function WorkshopTicker({ order, className }: { order: OrderOut; className?: string }) {
+  const t = useT();
+  const longDate = useLongDate();
   const madeToOrder = order.lead_time_min_weeks !== null && order.lead_time_min_weeks !== undefined;
   const started = order.making_started_at ? new Date(order.making_started_at) : null;
   if (order.status !== "paid" || (!madeToOrder && started === null)) {
@@ -28,25 +34,25 @@ export function WorkshopTicker({ order, className }: { order: OrderOut; classNam
           <span className="absolute inset-0 animate-lamp-pulse rounded-full bg-accent" />
         </span>
         <h2 id="werkstatt" className="label-caps whitespace-nowrap text-ink-secondary">
-          Werkstatt-Ticker
+          {t("Werkstatt-Ticker")}
         </h2>
-        <span className="ml-auto font-mono text-hint text-ink-tertiary max-sm:hidden">live aus der Werkstatt</span>
+        <span className="ml-auto font-mono text-hint text-ink-tertiary max-sm:hidden">{t("live aus der Werkstatt")}</span>
       </div>
       <div className="px-5 py-5">
         <p className="text-body-lg" aria-live="polite">
           {finishing ? (
             <>
-              Seit {formatLongDate(finishing)}, {formatClock(finishing)} Uhr wird dein Modell lackiert und montiert.
+              {t("Seit {longDate}, {clock} Uhr wird dein Modell lackiert und montiert.", { longDate: longDate(finishing), clock: formatClock(finishing) })}
             </>
           ) : started ? (
             <>
-              Seit {formatLongDate(started)}, {formatClock(started)} Uhr läuft der Drucker für dich.
+              {t("Seit {longDate}, {clock} Uhr läuft der Drucker für dich.", { longDate: longDate(started), clock: formatClock(started) })}
             </>
           ) : (
-            <>Deine Teile stehen auf dem Druckplan. Der Drucker legt bald los.</>
+            <>{t("Deine Teile stehen auf dem Druckplan. Der Drucker legt bald los.")}</>
           )}
         </p>
-        <ol className={cn("mt-5 grid gap-1.5", painted ? "grid-cols-4" : "grid-cols-3")} aria-label="Fortschritt in der Werkstatt">
+        <ol className={cn("mt-5 grid gap-1.5", painted ? "grid-cols-4" : "grid-cols-3")} aria-label={t("Fortschritt in der Werkstatt")}>
           {steps.map((step, index) => (
             <li key={step} aria-current={index === current ? "step" : undefined} className="min-w-0">
               <span
@@ -56,7 +62,7 @@ export function WorkshopTicker({ order, className }: { order: OrderOut; classNam
                   index < current ? "bg-ink" : index === current ? "animate-lamp-pulse bg-accent" : "bg-line",
                 )}
               />
-              <span className={cn("mt-2 block text-hint", index <= current ? "text-ink" : "text-ink-tertiary")}>{step}</span>
+              <span className={cn("mt-2 block text-hint", index <= current ? "text-ink" : "text-ink-tertiary")}>{t(step)}</span>
             </li>
           ))}
         </ol>

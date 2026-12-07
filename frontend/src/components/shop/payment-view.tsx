@@ -33,7 +33,7 @@ import {
 } from "@/lib/api/generated/store-sales/store-sales";
 import { isApiProblem, type ApiProblem } from "@/lib/api/problem";
 import { formatPrice } from "@/lib/catalog/format";
-import { formatLongDate, formatClock } from "@/lib/format";
+import { formatClock } from "@/lib/format";
 import { errorMessage } from "@/lib/i18n/problems";
 import {
   IDEMPOTENCY_HEADER,
@@ -42,6 +42,8 @@ import {
 import { TEST_PAYMENT_METHODS } from "@/lib/sales/labels";
 import { openPaymentPage, reloadPaymentPage } from "@/lib/sales/payment-page";
 import { cn } from "@/lib/utils";
+import { useLongDate, useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 /** How often the page asks SumUp after the customer came back, and how far apart. */
 export const RETURN_CHECKS = 3;
@@ -55,17 +57,18 @@ export const RETURN_CHECK_INTERVAL_MS = 3000;
  * (ADR 0022); the page then shows what to transfer.
  */
 export function PaymentView({ token }: { token: string }) {
+  const t = useT();
   const order = useGetOrderByToken(token);
   const provider = useGetPaymentProvider();
   const statusHref = `/bestellung/${token}` as Route;
 
   if (order.isPending || provider.isPending) {
-    return <PendingNotice>Die Zahlung wird vorbereitet …</PendingNotice>;
+    return <PendingNotice>{t("Die Zahlung wird vorbereitet …")}</PendingNotice>;
   }
   if (order.isError || provider.isError) {
     return (
-      <Alert tone="danger" title="Die Bestellung konnte nicht geladen werden">
-        <p>{errorMessage(order.error ?? provider.error)}</p>
+      <Alert tone="danger" title={t("Die Bestellung konnte nicht geladen werden")}>
+        <p>{t(errorMessage(order.error ?? provider.error))}</p>
       </Alert>
     );
   }
@@ -76,14 +79,14 @@ export function PaymentView({ token }: { token: string }) {
           tone="info"
           title={
             order.data.status === "cancelled"
-              ? "Diese Bestellung ist storniert"
-              : "Diese Bestellung ist bezahlt"
+              ? t("Diese Bestellung ist storniert")
+              : t("Diese Bestellung ist bezahlt")
           }
         >
-          <p>Hier gibt es nichts mehr zu bezahlen.</p>
+          <p>{t("Hier gibt es nichts mehr zu bezahlen.")}</p>
         </Alert>
         <Button asChild variant="secondary">
-          <Link href={statusHref}>Zur Bestellung</Link>
+          <Link href={statusHref}>{t("Zur Bestellung")}</Link>
         </Button>
       </div>
     );
@@ -121,10 +124,9 @@ export function PaymentView({ token }: { token: string }) {
     case "off":
       return (
         <PaymentFrame order={order.data} statusHref={statusHref}>
-          <Alert tone="info" title="Bezahlen ist gerade nicht möglich">
+          <Alert tone="info" title={t("Bezahlen ist gerade nicht möglich")}>
             <p>
-              Im Moment nehmen wir keine Zahlungen an. Wir melden uns per E-Mail
-              bei dir.
+              {t("Im Moment nehmen wir keine Zahlungen an. Wir melden uns per E-Mail bei dir.")}
             </p>
           </Alert>
         </PaymentFrame>
@@ -179,6 +181,7 @@ function usePayment(token: string, onAnswer: (updated: OrderOut) => void) {
 }
 
 function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
+  const t = useT();
   const show = useShowOrder(token, statusHref);
   const [way, setWay] = useState<Way>("provider");
   const pay = usePayment(token, (updated) => {
@@ -234,28 +237,27 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
       >
         {check.isPending ? (
           <PendingNotice>
-            Wir fragen bei SumUp nach, wie die Zahlung ausging …
+            {t("Wir fragen bei SumUp nach, wie die Zahlung ausging …")}
           </PendingNotice>
         ) : (
           <div className="space-y-6">
             {check.isError ? (
-              <Alert tone="danger" title="SumUp antwortet gerade nicht">
-                <p>{errorMessage(check.error)}</p>
+              <Alert tone="danger" title={t("SumUp antwortet gerade nicht")}>
+                <p>{t(errorMessage(check.error))}</p>
               </Alert>
             ) : (
               <Callout
                 tone="info"
-                title="Die Zahlung ist noch nicht abgeschlossen"
+                title={t("Die Zahlung ist noch nicht abgeschlossen")}
               >
                 <p>
-                  Hast du gerade bezahlt? Dann kann die Bestätigung einen Moment
-                  dauern. Sobald das Geld da ist, schicken wir dir eine E-Mail.
+                  {t("Hast du gerade bezahlt? Dann kann die Bestätigung einen Moment dauern. Sobald das Geld da ist, schicken wir dir eine E-Mail.")}
                 </p>
               </Callout>
             )}
             <div className="flex flex-wrap gap-3">
               <Button asChild>
-                <a href={pageUrl}>Weiter zu SumUp</a>
+                <a href={pageUrl}>{t("Weiter zu SumUp")}</a>
               </Button>
               <Button
                 variant="secondary"
@@ -263,26 +265,29 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
                 disabled={check.isFetching}
                 aria-busy={check.isFetching || undefined}
               >
-                {check.isFetching ? "Wird geprüft …" : "Erneut prüfen"}
+                {check.isFetching ? t("Wird geprüft …") : t("Erneut prüfen")}
               </Button>
             </div>
             {offersTransfer ? (
               <p className="text-small text-ink-secondary">
-                Lieber per Überweisung?{" "}
+                {t("Lieber per Überweisung?")}{" "}
+                {rich(t("{choose}; die Seite bei SumUp schließen wir dann."), {
+                  choose: (
                 <button
                   type="button"
                   onClick={() => pay.mutate("bank_transfer")}
                   disabled={pay.isPending}
                   className="font-medium text-ink underline underline-offset-4 hover:text-accent"
                 >
-                  Vorkasse wählen
+                  {t("Vorkasse wählen")}
                 </button>
-                ; die Seite bei SumUp schließen wir dann.
+                  ),
+                })}
               </p>
             ) : null}
             {pay.isError ? (
               <p className="text-small font-medium text-danger">
-                {errorMessage(pay.error)}
+                {t(errorMessage(pay.error))}
               </p>
             ) : null}
           </div>
@@ -302,20 +307,20 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
     >
       {offersTransfer ? (
         <RadioGroup
-          aria-label="Wie möchtest du bezahlen?"
+          aria-label={t("Wie möchtest du bezahlen?")}
           value={way}
           onValueChange={(value) => setWay(value as Way)}
           className="mb-6 space-y-3"
         >
           <ChoiceItem
             value="provider"
-            label="Sofort bezahlen"
-            description="Karte, PayPal, Apple Pay oder Google Pay, auf der sicheren Seite von SumUp."
+            label={t("Sofort bezahlen")}
+            description={t("Karte, PayPal, Apple Pay oder Google Pay, auf der sicheren Seite von SumUp.")}
           />
           <ChoiceItem
             value="bank_transfer"
-            label="Vorkasse per Überweisung"
-            description="Du überweist innerhalb von zehn Tagen; wir verschicken, sobald das Geld da ist."
+            label={t("Vorkasse per Überweisung")}
+            description={t("Du überweist innerhalb von zehn Tagen; wir verschicken, sobald das Geld da ist.")}
           />
         </RadioGroup>
       ) : null}
@@ -328,19 +333,18 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
       )}
       <p className="text-small text-ink-secondary">
         {way === "bank_transfer"
-          ? "Du bekommst gleich unsere Bankverbindung, die Bestellnummer als Verwendungszweck und einen GiroCode für deine Banking-App, auch per E-Mail."
-          : "Du bezahlst auf der sicheren Seite von SumUp, unserem Zahlungsdienst: mit Kredit- oder Debitkarte, PayPal und je nach Gerät auch mit Apple Pay oder Google Pay. Danach kommst du hierher zurück."}
+          ? t("Du bekommst gleich unsere Bankverbindung, die Bestellnummer als Verwendungszweck und einen GiroCode für deine Banking-App, auch per E-Mail.")
+          : t("Du bezahlst auf der sicheren Seite von SumUp, unserem Zahlungsdienst: mit Kredit- oder Debitkarte, PayPal und je nach Gerät auch mit Apple Pay oder Google Pay. Danach kommst du hierher zurück.")}
       </p>
       <div role="alert" className="not-empty:mt-6">
         {expired && !pay.isError ? (
           <p className="text-small text-ink-secondary">
-            Die letzte Bezahlseite ist abgelaufen, es wurde nichts abgebucht.
-            Starte die Zahlung einfach neu.
+            {t("Die letzte Bezahlseite ist abgelaufen, es wurde nichts abgebucht. Starte die Zahlung einfach neu.")}
           </p>
         ) : null}
         {pay.isError ? (
           <p className="text-small font-medium text-danger">
-            {errorMessage(pay.error)}
+            {t(errorMessage(pay.error))}
           </p>
         ) : null}
       </div>
@@ -352,10 +356,10 @@ function SumUpSheet({ order, token, statusHref, offersTransfer }: ChoiceProps) {
       >
         {way === "bank_transfer"
           ? pay.isPending
-            ? "Wird vorbereitet …"
-            : "Per Überweisung bezahlen"
+            ? t("Wird vorbereitet …")
+            : t("Per Überweisung bezahlen")
           : pay.isPending || pay.isSuccess
-            ? "SumUp wird geöffnet …"
+            ? t("SumUp wird geöffnet …")
             : `${formatPrice(order.totals.total_cents)} bezahlen`}
       </Button>
     </PaymentFrame>
@@ -369,6 +373,7 @@ function BankTransferSheet({
   statusHref,
   transfer,
 }: SheetProps & { transfer: BankTransferOut }) {
+  const t = useT();
   return (
     <PaymentFrame
       order={order}
@@ -377,10 +382,7 @@ function BankTransferSheet({
       byTransfer
     >
       <p className="text-small text-ink-secondary">
-        Bitte überweise den Betrag auf unser Konto und gib als Verwendungszweck
-        nur die Bestellnummer an; so ordnen wir deine Zahlung sicher zu. Sobald
-        das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket
-        fertig.
+        {t("Bitte überweise den Betrag auf unser Konto und gib als Verwendungszweck nur die Bestellnummer an; so ordnen wir deine Zahlung sicher zu. Sobald das Geld da ist, bekommst du eine E-Mail und wir machen dein Paket fertig.")}
       </p>
       <BankTransferDetails transfer={transfer} token={token} className="mt-6" />
     </PaymentFrame>
@@ -388,6 +390,7 @@ function BankTransferSheet({
 }
 
 function TransferBadge() {
+  const t = useT();
   return (
     <span className="inline-flex items-center gap-2 rounded-none border border-line px-3 py-1 text-hint font-medium text-ink-secondary">
       <svg
@@ -400,7 +403,7 @@ function TransferBadge() {
       >
         <path d="M2 6.5 8 3l6 3.5M3 6.5V12m3.33-5.5V12m3.34-5.5V12M13 6.5V12M2 13.5h12" />
       </svg>
-      Vorkasse · Überweisung
+      {t("Vorkasse · Überweisung")}
     </span>
   );
 }
@@ -438,6 +441,7 @@ function ChoiceItem({
 }
 
 function SumUpBadge() {
+  const t = useT();
   return (
     <span className="inline-flex items-center gap-2 rounded-none border border-line px-3 py-1 text-hint font-medium text-ink-secondary">
       <svg
@@ -451,7 +455,7 @@ function SumUpBadge() {
         <rect x="3" y="7" width="10" height="7" rx="1.5" />
         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
       </svg>
-      Sicher bezahlen mit SumUp
+      {t("Sicher bezahlen mit SumUp")}
     </span>
   );
 }
@@ -462,6 +466,7 @@ function TestPaymentSheet({
   statusHref,
   offersTransfer,
 }: ChoiceProps) {
+  const t = useT();
   const show = useShowOrder(token, statusHref);
   const [method, setMethod] = useState<PaymentInMethod>("succeeds");
   const pay = usePayment(token, show);
@@ -478,18 +483,17 @@ function TestPaymentSheet({
       onSubmit={() => pay.mutate(method)}
       badge={
         <span className="rounded-none border border-dashed border-warning px-3 py-1 text-hint font-medium text-warning">
-          Testzahlung · kein echtes Geld
+          {t("Testzahlung · kein echtes Geld")}
         </span>
       }
     >
       <fieldset>
-        <legend className="sr-only">Ergebnis der Testzahlung</legend>
+        <legend className="sr-only">{t("Ergebnis der Testzahlung")}</legend>
         <p className="text-small text-ink-secondary">
-          Noch ist kein Zahlungsdienst angebunden. Wähle, wie die Zahlung
-          ausgehen soll:
+          {t("Noch ist kein Zahlungsdienst angebunden. Wähle, wie die Zahlung ausgehen soll:")}
         </p>
         <RadioGroup
-          aria-label="Ergebnis der Testzahlung"
+          aria-label={t("Ergebnis der Testzahlung")}
           value={method}
           onValueChange={(value) => setMethod(value as PaymentInMethod)}
           className="mt-5 space-y-3"
@@ -505,21 +509,20 @@ function TestPaymentSheet({
           {offersTransfer ? (
             <ChoiceItem
               value="bank_transfer"
-              label="Vorkasse per Überweisung"
-              description="Wartet zehn Tage auf das Geld; im Stellwerk als eingegangen buchen."
+              label={t("Vorkasse per Überweisung")}
+              description={t("Wartet zehn Tage auf das Geld; im Stellwerk als eingegangen buchen.")}
             />
           ) : null}
         </RadioGroup>
         <div role="alert" className="not-empty:mt-6">
           {declined ? (
             <p className="text-small font-medium text-danger">
-              Die Zahlung wurde abgelehnt. Es wurde nichts abgebucht; du kannst
-              es gleich noch einmal versuchen.
+              {t("Die Zahlung wurde abgelehnt. Es wurde nichts abgebucht; du kannst es gleich noch einmal versuchen.")}
             </p>
           ) : null}
           {pay.isError ? (
             <p className="text-small font-medium text-danger">
-              {errorMessage(pay.error)}
+              {t(errorMessage(pay.error))}
             </p>
           ) : null}
         </div>
@@ -530,7 +533,7 @@ function TestPaymentSheet({
           aria-busy={pay.isPending || undefined}
         >
           {pay.isPending
-            ? "Zahlung läuft …"
+            ? t("Zahlung läuft …")
             : `${formatPrice(order.totals.total_cents)} bezahlen`}
         </Button>
       </fieldset>
@@ -555,12 +558,14 @@ function PaymentFrame({
   byTransfer?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
+  const longDate = useLongDate();
   const body = <div className="px-6 py-6 sm:px-8">{children}</div>;
   const sheet = (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line px-6 py-6 sm:px-8">
         <div>
-          <p className="label-caps text-ink-tertiary">Zu zahlen</p>
+          <p className="label-caps text-ink-tertiary">{t("Zu zahlen")}</p>
           <p className="mt-2 text-display tabular-nums">
             {formatPrice(order.totals.total_cents)}
           </p>
@@ -575,9 +580,9 @@ function PaymentFrame({
   return (
     <div>
       <p className="font-mono text-hint text-ink-tertiary">
-        Bestellung {order.number}
+        {t("Bestellung {number}", { number: order.number })}
       </p>
-      <h1 className="mt-4 text-title">Bezahlen</h1>
+      <h1 className="mt-4 text-title">{t("Bezahlen")}</h1>
       {onSubmit ? (
         <form
           className={frame}
@@ -593,24 +598,24 @@ function PaymentFrame({
       )}
       <p className="mt-6 text-hint text-ink-tertiary">
         {byTransfer ? (
-          "Bankverbindung und GiroCode stehen auch in der E-Mail zu deiner Bestellung. "
+          `${t("Bankverbindung und GiroCode stehen auch in der E-Mail zu deiner Bestellung.")} `
         ) : (
           <>
-            Du kannst auch später bezahlen
             {order.payment_due_at
-              ? `, bis ${formatLongDate(new Date(order.payment_due_at))}, ${formatClock(new Date(order.payment_due_at))} Uhr`
-              : ""}
-            : Die E-Mail zu deiner Bestellung enthält den Link hierher.{" "}
+              ? t("Du kannst auch später bezahlen, bis {longDate}, {clock} Uhr: Die E-Mail zu deiner Bestellung enthält den Link hierher.", {
+                  longDate: longDate(new Date(order.payment_due_at)),
+                  clock: formatClock(new Date(order.payment_due_at)),
+                })
+              : t("Du kannst auch später bezahlen: Die E-Mail zu deiner Bestellung enthält den Link hierher.")}{" "}
           </>
         )}
-        Zur{" "}
-        <Link
-          href={statusHref}
-          className="underline underline-offset-4 hover:text-ink"
-        >
-          Übersicht der Bestellung
-        </Link>
-        .
+        {rich(t("Zur {overview}."), {
+          overview: (
+            <Link href={statusHref} className="underline underline-offset-4 hover:text-ink">
+              {t("Übersicht der Bestellung")}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );

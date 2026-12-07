@@ -6,34 +6,37 @@ import { Button } from "@/components/ui/button";
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { fairPicture } from "@/lib/site/fair-image";
 import { loadHelpTopics } from "@/lib/site/help";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Hilfestellung",
-  description:
-    "Tipps aus unserer Werkstatt für den Zusammenbau deiner Bausätze: mit Fotos Schritt für Schritt erklärt.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Hilfestellung"),
+    description: t("Tipps aus unserer Werkstatt für den Zusammenbau deiner Bausätze: mit Fotos Schritt für Schritt erklärt."),
+  };
+}
 
 export default async function HelpPage() {
+  const t = await getT();
   const topics = await loadHelpTopics();
   return (
     <>
       <div className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-8 lg:pt-20 lg:pb-16">
-        <PageHeading caption="Hilfestellung" title="Gut gebaut ist halb gewonnen">
+        <PageHeading caption={t("Hilfestellung")} title={t("Gut gebaut ist halb gewonnen")}>
           <p>
-            Hier zeigen wir dir, wie wir es in der Werkstatt machen: vom Lösen der Teile bis zum letzten Tropfen Kleber.
-            Such dir ein Thema aus.
+            {t("Hier zeigen wir dir, wie wir es in der Werkstatt machen: vom Lösen der Teile bis zum letzten Tropfen Kleber. Such dir ein Thema aus.")}
           </p>
         </PageHeading>
       </div>
 
-      <section aria-label="Themen" className="border-t border-line bg-stage">
+      <section aria-label={t("Themen")} className="border-t border-line bg-stage">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
           {topics.length === 0 ? (
             <div className="scroll-rise border border-line-strong bg-surface p-8 shadow-[8px_8px_0_var(--accent-subtle)] sm:p-12">
-              <p className="label-caps text-accent">Gerade in Arbeit</p>
-              <p className="mt-4 text-heading">Die ersten Tipps schreiben wir gerade auf.</p>
+              <p className="label-caps text-accent">{t("Gerade in Arbeit")}</p>
+              <p className="mt-4 text-heading">{t("Die ersten Tipps schreiben wir gerade auf.")}</p>
               <p className="mt-3 max-w-xl text-ink-secondary">
-                Du hängst beim Zusammenbau fest? Schreib uns einfach, wir helfen dir gern weiter.
+                {t("Du hängst beim Zusammenbau fest? Schreib uns einfach, wir helfen dir gern weiter.")}
               </p>
             </div>
           ) : (
@@ -62,7 +65,7 @@ export default async function HelpPage() {
                         )}
                         {topic.photos.length > 1 ? (
                           <span className="absolute right-3 bottom-3 bg-ink/80 px-2 py-0.5 text-hint text-canvas">
-                            {topic.photos.length} Fotos
+                            {t("{length} Fotos", { length: topic.photos.length })}
                           </span>
                         ) : null}
                       </div>
@@ -75,7 +78,7 @@ export default async function HelpPage() {
                         </h2>
                         {topic.summary ? <p className="mt-2 text-small text-ink-secondary">{topic.summary}</p> : null}
                         <span className="mt-auto pt-5 text-small font-medium text-accent group-hover:underline group-hover:underline-offset-4">
-                          Anschauen
+                          {t("Anschauen")}
                         </span>
                       </div>
                     </Link>
@@ -86,10 +89,10 @@ export default async function HelpPage() {
           )}
           <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild variant="secondary">
-              <Link href="/der-weg-zum-perfekten-modell">Zur Bauanleitung</Link>
+              <Link href="/der-weg-zum-perfekten-modell">{t("Zur Bauanleitung")}</Link>
             </Button>
             <Button asChild variant="secondary">
-              <Link href="/katalog">Zu den Produkten</Link>
+              <Link href="/katalog">{t("Zu den Produkten")}</Link>
             </Button>
           </div>
         </div>

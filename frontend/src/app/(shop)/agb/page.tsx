@@ -6,10 +6,14 @@ import { PageHeading } from "@/components/site/page-heading";
 import { Alert } from "@/components/ui/alert";
 import { TextLink } from "@/components/ui/text-link";
 import { loadImprint, postalAddress, providerName, WITHDRAWAL_FUNCTION_PATH } from "@/lib/site/imprint";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Allgemeine Geschäftsbedingungen",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Allgemeine Geschäftsbedingungen"),
+  };
+}
 
 /**
  * The terms of the shop, with the provider details from MB_IMPRINT_*. They describe the

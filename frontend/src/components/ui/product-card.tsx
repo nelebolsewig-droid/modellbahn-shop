@@ -7,6 +7,7 @@ import { isPartnerLabel } from "./partner-logo";
 import { PhotoMark } from "./photo-mark";
 import { ResponsivePicture, type PictureImage } from "./responsive-picture";
 import { SpecLine } from "./spec-line";
+import { translator, type Translate } from "@/lib/i18n/locale";
 
 type ProductCardProps = {
   href: Route;
@@ -16,6 +17,8 @@ type ProductCardProps = {
   priceFromCents: number | null;
   /** Several prices behind it (kit and finished model, other scales): "ab" before the price. */
   priceVaries?: boolean;
+  /** The visitor's language for the card's own words (server and client parents pass theirs). */
+  t?: Translate;
   image: PictureImage | null;
   /** What the model is sold as, by name ("Bausatz", "Fertigmodell"), shown on the photo. */
   finishes?: readonly string[];
@@ -39,6 +42,7 @@ export function ProductCard({
   finishes = [],
   label,
   priority = false,
+  t = translator({}),
 }: ProductCardProps) {
   const partner = isPartnerLabel(label) ? label : null;
   return (
@@ -58,7 +62,7 @@ export function ProductCard({
           </>
         ) : (
           <p className="absolute inset-0 flex items-center justify-center label-caps text-ink-tertiary">
-            Foto folgt
+            {t("Foto folgt")}
           </p>
         )}
       </div>
@@ -70,7 +74,7 @@ export function ProductCard({
         {scales.length > 0 ? <SpecLine values={scales} size="small" /> : <span />}
         {priceFromCents !== null ? (
           <p className="shrink-0 text-small text-ink-secondary tabular-nums">
-            {priceVaries ? `ab ${formatPrice(priceFromCents)}` : formatPrice(priceFromCents)}
+            {priceVaries ? t("ab {price}", { price: formatPrice(priceFromCents) }) : formatPrice(priceFromCents)}
           </p>
         ) : null}
       </div>

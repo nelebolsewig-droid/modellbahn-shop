@@ -1,4 +1,8 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
+import { m } from "@/lib/i18n/locale";
 
 /*
  * The marks of the ways to pay on SumUp's page, unchanged in shape and in each brand's own
@@ -27,10 +31,10 @@ export const SUMUP_METHODS: readonly {
   name: string;
   marks: readonly Mark[];
 }[] = [
-  { name: "Karte", marks: ["card"] },
+  { name: m("Karte"), marks: ["card"] },
   { name: "PayPal", marks: ["paypal"] },
-  { name: "Apple Pay", marks: ["applepay"] },
-  { name: "Google Pay", marks: ["googlepay"] },
+  { name: m("Apple Pay"), marks: ["applepay"] },
+  { name: m("Google Pay"), marks: ["googlepay"] },
 ];
 
 /** adp's own card: a raised plate in the shop's orange, with chip and stripe. */
@@ -87,6 +91,7 @@ export function PaymentBadges({
   onChoose?: () => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   const tile = cn(
     "flex items-center gap-2 rounded-md border border-line-strong bg-white font-semibold text-ink",
     "shadow-[0_1px_0_var(--line-strong),0_3px_8px_-4px_rgb(38_33_30/0.35)]",
@@ -100,7 +105,7 @@ export function PaymentBadges({
   );
   return (
     <ul
-      aria-label="Zahlungsarten"
+      aria-label={t("Zahlungsarten")}
       className={cn("flex flex-wrap gap-2", className)}
     >
       {SUMUP_METHODS.map((method) => {
@@ -113,7 +118,7 @@ export function PaymentBadges({
                 className={size === "lg" ? "size-7" : "size-5"}
               />
             ))}
-            <span>{method.name}</span>
+            <span>{t(method.name)}</span>
           </>
         );
         return (
@@ -124,7 +129,7 @@ export function PaymentBadges({
                 className={pressable}
                 onClick={onChoose}
                 disabled={disabled}
-                aria-label={`Mit ${method.name} bezahlen`}
+                aria-label={t("Mit {name} bezahlen", { name: t(method.name) })}
               >
                 {content}
               </button>

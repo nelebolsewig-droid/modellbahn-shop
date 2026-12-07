@@ -3,6 +3,8 @@
  * comma, lengths in millimetres, the readable product number.
  */
 
+import { translator, type Translate } from "@/lib/i18n/locale";
+
 const LOCALE = "de-DE";
 
 const priceFormat = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "EUR" });
@@ -36,29 +38,35 @@ export function finishLabel(finish: string, color: string): string {
 }
 
 /** The technical line of a scale: ["H0", "1:87", "Gleis 16,5 mm"]; ["1:24"] for a road scale. */
-export function scaleSpec(scale: { name: string; ratio: string; track_gauge_mm: number | null }): string[] {
+export function scaleSpec(
+  scale: { name: string; ratio: string; track_gauge_mm: number | null },
+  t: Translate = translator({}),
+): string[] {
   return [
     scale.name,
     ...(scale.name === scale.ratio ? [] : [scale.ratio]),
-    ...(scale.track_gauge_mm === null ? [] : [`Gleis ${formatMillimetres(scale.track_gauge_mm)}`]),
+    ...(scale.track_gauge_mm === null ? [] : [t("Gleis {gauge}", { gauge: formatMillimetres(scale.track_gauge_mm) })]),
   ];
 }
 
 /** "Länge 112,5 mm · Breite 64 mm" for whatever dimensions are known. */
-export function dimensionsLine(dimensions: {
-  length_mm: number | null;
-  width_mm: number | null;
-  height_mm: number | null;
-}): string[] {
+export function dimensionsLine(
+  dimensions: {
+    length_mm: number | null;
+    width_mm: number | null;
+    height_mm: number | null;
+  },
+  t: Translate = translator({}),
+): string[] {
   const parts: string[] = [];
   if (dimensions.length_mm !== null) {
-    parts.push(`L ${formatMillimetres(dimensions.length_mm)}`);
+    parts.push(`${t("L")} ${formatMillimetres(dimensions.length_mm)}`);
   }
   if (dimensions.width_mm !== null) {
-    parts.push(`B ${formatMillimetres(dimensions.width_mm)}`);
+    parts.push(`${t("B")} ${formatMillimetres(dimensions.width_mm)}`);
   }
   if (dimensions.height_mm !== null) {
-    parts.push(`H ${formatMillimetres(dimensions.height_mm)}`);
+    parts.push(`${t("H")} ${formatMillimetres(dimensions.height_mm)}`);
   }
   return parts;
 }

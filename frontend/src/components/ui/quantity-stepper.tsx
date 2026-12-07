@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 type QuantityStepperProps = {
   value: number;
@@ -28,6 +29,7 @@ export function QuantityStepper({
   disabled = false,
   className,
 }: QuantityStepperProps) {
+  const t = useT();
   const step = (delta: number) => {
     const next = Math.min(max, Math.max(min, value + delta));
     if (next !== value) {
@@ -44,13 +46,13 @@ export function QuantityStepper({
         className,
       )}
     >
-      <StepButton label="Eins weniger" disabled={disabled || value <= min} onClick={() => step(-1)}>
+      <StepButton label={t("Eins weniger")} disabled={disabled || value <= min} onClick={() => step(-1)}>
         <path d="M5 10h10" />
       </StepButton>
       <output aria-live="polite" className="w-8 text-center text-sm font-medium tabular-nums">
         {value}
       </output>
-      <StepButton label="Eins mehr" disabled={disabled || value >= max} onClick={() => step(1)}>
+      <StepButton label={t("Eins mehr")} disabled={disabled || value >= max} onClick={() => step(1)}>
         <path d="M5 10h10M10 5v10" />
       </StepButton>
     </div>

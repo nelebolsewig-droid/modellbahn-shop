@@ -23,13 +23,16 @@ import { SHOP_NAME } from "@/lib/config";
 import { loadImprint } from "@/lib/site/imprint";
 import { publicBaseUrl } from "@/lib/site/sitemap";
 import { storeJsonLd } from "@/lib/site/structured-data";
+import { getT } from "@/lib/i18n/server";
 
 // The words people search for (ADR 0051): what the models are and what they are for.
-export const metadata: Metadata = {
-  title: { absolute: `${SHOP_NAME} – Fahrzeugmodelle für die Modellbahn aus dem 3D-Druck` },
-  description:
-    "Handgefertigte Resin-Modelle in Kleinserie: Lkw, Autokrane, Pkw und Schienenfahrzeuge nach DDR-Vorbild für Modellbahn und Sammler.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: { absolute: `${SHOP_NAME} – ${t("Fahrzeugmodelle für die Modellbahn aus dem 3D-Druck")}` },
+    description: t("Handgefertigte Resin-Modelle in Kleinserie: Lkw, Autokrane, Pkw und Schienenfahrzeuge nach DDR-Vorbild für Modellbahn und Sammler."),
+  };
+}
 
 const NEWEST_COUNT = "4";
 
@@ -63,6 +66,7 @@ async function navigationOrNull(): Promise<NavigationOut | null> {
 }
 
 export default async function HomePage() {
+  const t = await getT();
   // Rendered per request, so a newly published model shows up at once.
   await connection();
   const [newest, navigation, fair, imprint] = await Promise.all([
@@ -86,10 +90,10 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <h2 id="neu" className="text-heading">
-                Neu aus der Werkstatt
+                {t("Neu aus der Werkstatt")}
               </h2>
               <Link href="/katalog" className="text-small font-medium text-accent hover:underline">
-                Alle Produkte
+                {t("Alle Produkte")}
               </Link>
             </div>
             <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
