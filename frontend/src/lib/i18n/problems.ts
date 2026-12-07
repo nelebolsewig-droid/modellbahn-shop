@@ -25,6 +25,7 @@ export const PROBLEM_MESSAGES: Messages = {
     "Deine Rolle erlaubt das nicht. Bitte wende dich an den Inhaber.",
 
   // Catalogue
+  drafts_only: "Du kannst nur Entwürfe bearbeiten. Dieses Modell ist schon im Shop oder archiviert.",
   product_not_found: "Dieses Modell gibt es nicht (mehr).",
   product_scale_not_found: "Diesen Maßstab gibt es an dem Modell nicht mehr.",
   variant_not_found: "Diese Ausführung gibt es nicht mehr.",

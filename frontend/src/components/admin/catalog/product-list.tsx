@@ -5,6 +5,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { useMayPublish } from "@/components/admin/marketplace/use-ebay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OptionGroup, OptionPill } from "@/components/ui/option-pill";
@@ -95,6 +96,8 @@ export function ProductList({ decals = false }: { decals?: boolean }) {
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<string | null>(null);
   const bench = useMediaQuery(BENCH);
+  // Partners see their drafts; stock, eBay and publishing are not theirs (ADR 0055).
+  const mayPublish = useMayPublish();
   const products = useInfiniteQuery<ProductPageOut, ApiProblem>({
     queryKey: [...ADMIN_PRODUCTS_KEY, { status: filter === "draft" ? "draft" : null, query, decals }],
     queryFn: ({ pageParam, signal }) =>
@@ -112,12 +115,13 @@ export function ProductList({ decals = false }: { decals?: boolean }) {
     getNextPageParam: (page) => page.next_cursor,
   });
   const stock = useListProductStock({
-    query: { select: (data) => new Map(data.items.map((line) => [line.product_id, line])) },
+    query: { enabled: mayPublish, select: (data) => new Map(data.items.map((line) => [line.product_id, line])) },
   });
   // eBay may not be connected: then no model shows the mark, and nothing complains.
   const ebay = useQuery({
     queryKey: [...getListEbayListingsQueryKey(), "active-products"],
     queryFn: ({ signal }) => activeOnEbay(signal),
+    enabled: mayPublish,
     retry: false,
   });
   const stockByProduct = stock.data ?? new Map<string, ProductStockOut>();
@@ -158,7 +162,7 @@ export function ProductList({ decals = false }: { decals?: boolean }) {
           </Button>
         </form>
       </div>
-      {filter === "draft" ? <PublishReady /> : null}
+      {filter === "draft" && mayPublish ? <PublishReady /> : null}
 
       <div className="mt-6">
         {products.isPending ? (

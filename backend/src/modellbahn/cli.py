@@ -137,6 +137,28 @@ def list_staff() -> None:
         typer.echo(f"{member.email}  {role}  {member.display_name}")
 
 
+@app.command("set-staff-role")
+def set_staff_role(
+    email: Annotated[str, typer.Option(help="E-Mail-Adresse des Mitarbeiterkontos.")],
+    role: Annotated[StaffRole, typer.Option(help="Neue Rolle im Admin-Bereich.")],
+) -> None:
+    """Rolle eines Mitarbeiterkontos ändern, z. B. auf partner (nur Entwürfe, nie veröffentlichen).
+
+    Laufende Anmeldungen enden; mit der nächsten Anmeldung gilt die neue Rolle.
+    """
+    try:
+        asyncio.run(
+            _with_service(
+                Settings(), lambda service: service.change_staff_role(email=email, role=role)
+            )
+        )
+    except AccountNotFoundError:
+        _fail(f"Es gibt kein aktives Mitarbeiterkonto mit der Adresse {email}.")
+    except LastOwnerError:
+        _fail(f"{email} ist das letzte Inhaberkonto und bleibt Inhaber.")
+    typer.echo(f"Rolle geändert: {email} ist jetzt {role.value}")
+
+
 @app.command("delete-staff")
 def delete_staff(
     email: Annotated[str, typer.Option(help="E-Mail-Adresse des Mitarbeiterkontos.")],

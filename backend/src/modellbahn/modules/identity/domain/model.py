@@ -72,6 +72,8 @@ class StaffRole(StrEnum):
     OWNER = "owner"
     STAFF = "staff"
     PACKER = "packer"
+    # A partner workshop: keeps drafts of its own models, never publishes (ADR 0055).
+    PARTNER = "partner"
 
 
 class AccountStatus(StrEnum):
@@ -268,6 +270,14 @@ class Account:
     def record_correct_password(self, now: datetime) -> None:
         """The password was right, even if the login cannot complete (unverified address)."""
         self.unlock(now)
+
+    def change_role(self, role: StaffRole, now: datetime) -> None:
+        """Give a staff account another role; it holds from the account's next request."""
+        if self.role is None:
+            raise ValueError("Only staff accounts have a role.")
+        if self.role is not role:
+            self.role = role
+            self.updated_at = now
 
     def unlock(self, now: datetime) -> None:
         """Lift a lock and forget earlier failed logins.

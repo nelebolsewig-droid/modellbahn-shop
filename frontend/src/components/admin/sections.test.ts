@@ -5,6 +5,12 @@ import { activeSection, barSections, railSections, moreSections } from "./sectio
 const labels = (sections: readonly { label: string }[]) => sections.map((section) => section.label);
 
 describe("Stellwerk sections", () => {
+  it("shows a partner only the models", () => {
+    expect(labels(railSections("partner"))).toEqual(["Modelle"]);
+    expect(labels(barSections("partner"))).toEqual(["Modelle"]);
+    expect(labels(moreSections("partner"))).toEqual([]);
+  });
+
   it("shows a packer only what a packer can use", () => {
     expect(labels(railSections("packer"))).toEqual(["Heute", "Bestellungen", "Lager", "Fertigung"]);
     expect(labels(barSections("packer"))).toEqual(["Bestellungen", "Scannen", "Lager"]);

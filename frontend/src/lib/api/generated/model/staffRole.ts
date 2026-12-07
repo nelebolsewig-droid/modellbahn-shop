@@ -19,4 +19,5 @@ export const StaffRole = {
   owner: 'owner',
   staff: 'staff',
   packer: 'packer',
+  partner: 'partner',
 } as const;

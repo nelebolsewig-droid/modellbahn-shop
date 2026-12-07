@@ -15,6 +15,7 @@ from modellbahn.modules.catalog.api.articles import articles_csv
 from modellbahn.modules.catalog.api.deps import (
     CatalogEditor,
     CatalogOwner,
+    CatalogPublisher,
     CatalogServiceDep,
     IfMatch,
     ScaleServiceDep,
@@ -56,6 +57,7 @@ from modellbahn.modules.catalog.api.schemas import (
 )
 from modellbahn.modules.catalog.application.services import ProductDetails
 from modellbahn.modules.catalog.domain.model import UNSET, ProductStatus
+from modellbahn.modules.identity.contracts.auth import StaffRole
 from modellbahn.platform.errors import problems
 
 router = APIRouter(prefix="/admin", tags=["admin-catalog"])
@@ -131,7 +133,7 @@ async def change_production(
         **problems(ACCESS, unsafe=False, validated=False),
     },
 )
-async def export_articles(_: CatalogEditor, service: CatalogServiceDep) -> Response:
+async def export_articles(_: CatalogPublisher, service: CatalogServiceDep) -> Response:
     return Response(
         content=articles_csv(await service.articles()),
         media_type="text/csv; charset=utf-8",
@@ -160,7 +162,7 @@ async def list_categories(_: CatalogEditor, service: CatalogServiceDep) -> list[
     responses=problems({**ACCESS, 409: ["slug_taken"]}),
 )
 async def create_category(
-    body: CategoryCreateIn, _: CatalogEditor, service: CatalogServiceDep
+    body: CategoryCreateIn, _: CatalogPublisher, service: CatalogServiceDep
 ) -> CategoryOut:
     category = await service.create_category(
         name=body.name, slug=body.slug, parent_id=body.parent_id, position=body.position
@@ -175,7 +177,7 @@ async def create_category(
     responses=problems({**ACCESS, 404: ["category_not_found"], 409: ["slug_taken"]}),
 )
 async def update_category(
-    category_id: UUID, body: CategoryPatchIn, _: CatalogEditor, service: CatalogServiceDep
+    category_id: UUID, body: CategoryPatchIn, _: CatalogPublisher, service: CatalogServiceDep
 ) -> CategoryOut:
     category = await service.change_category(
         category_id,
@@ -210,7 +212,7 @@ async def list_scales(_: CatalogEditor, service: ScaleServiceDep) -> list[AdminS
     responses=problems(ACCESS),
 )
 async def create_scale(
-    body: ScaleCreateIn, _: CatalogEditor, service: ScaleServiceDep
+    body: ScaleCreateIn, _: CatalogPublisher, service: ScaleServiceDep
 ) -> AdminScaleOut:
     usage = await service.create_scale(
         code=body.code,
@@ -228,7 +230,7 @@ async def create_scale(
     responses=problems({**ACCESS, **_SCALE_MISSING}),
 )
 async def update_scale(
-    code: str, body: ScalePatchIn, _: CatalogEditor, service: ScaleServiceDep
+    code: str, body: ScalePatchIn, _: CatalogPublisher, service: ScaleServiceDep
 ) -> AdminScaleOut:
     ratio = _given(body, "ratio_denominator")
     gauge = _given(body, "track_gauge_mm", nullable=True)
@@ -248,7 +250,7 @@ async def update_scale(
     summary="Remove a scale no product and no photo uses",
     responses=problems({**ACCESS, **_SCALE_MISSING, 409: ["scale_in_use"]}),
 )
-async def delete_scale(code: str, _: CatalogEditor, service: ScaleServiceDep) -> None:
+async def delete_scale(code: str, _: CatalogPublisher, service: ScaleServiceDep) -> None:
     await service.delete_scale(code)
 
 
@@ -311,7 +313,7 @@ async def create_product(
     responses=problems({**ACCESS, **PRODUCT_NOT_FOUND, 409: ["slug_taken"]}),
 )
 async def create_quick_entry(
-    body: QuickEntryIn, response: Response, _: CatalogEditor, service: CatalogServiceDep
+    body: QuickEntryIn, response: Response, editor: CatalogEditor, service: CatalogServiceDep
 ) -> QuickEntryOut:
     """Made for the phone, shelf by shelf: what is missing is created, what exists is reused.
 
@@ -329,6 +331,7 @@ async def create_quick_entry(
         price_cents=body.price_cents,
         allow_backorder=body.allow_backorder,
         asset_id=body.asset_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
     )
     set_etag(response, entry.details.product.version)
     return QuickEntryOut(
@@ -345,7 +348,7 @@ async def create_quick_entry(
     summary="Put every draft into the shop that meets the rules",
     responses=problems(ACCESS),
 )
-async def publish_ready(_: CatalogEditor, service: CatalogServiceDep) -> PublishedOut:
+async def publish_ready(_: CatalogPublisher, service: CatalogServiceDep) -> PublishedOut:
     """Drafts that still lack a category, an active variant or a ready photo stay drafts."""
     published = await service.publish_ready()
     return PublishedOut(
@@ -377,13 +380,15 @@ async def update_product(
     product_id: UUID,
     body: ProductPatchIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """Needs ``If-Match``. On a product in the shop, the shop's rules must still hold."""
     details = await service.change_product(
         product_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=True),
         name=_given(body, "name"),
         slug=_given(body, "slug"),
@@ -447,7 +452,7 @@ async def delete_product(
 async def publish_product(
     product_id: UUID,
     response: Response,
-    _: CatalogEditor,
+    _: CatalogPublisher,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
@@ -469,7 +474,7 @@ async def publish_product(
 async def archive_product(
     product_id: UUID,
     response: Response,
-    _: CatalogEditor,
+    _: CatalogPublisher,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
@@ -493,12 +498,14 @@ async def add_product_scale(
     product_id: UUID,
     body: ProductScaleIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     details = await service.add_scale(
         product_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=False),
         scale_code=body.scale_code,
         dimensions=body.to_dimensions(),
@@ -516,13 +523,15 @@ async def update_product_scale(
     product_scale_id: UUID,
     body: DimensionsIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """Replaces all four values; null means unknown."""
     details = await service.change_scale(
         product_scale_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=False),
         dimensions=body.to_dimensions(),
     )
@@ -546,13 +555,16 @@ async def update_product_scale(
 async def delete_product_scale(
     product_scale_id: UUID,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """Removes its variants too; answers with the changed product."""
     details = await service.remove_scale(
-        product_scale_id, expected_version=expected_version(if_match, required=False)
+        product_scale_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
+        expected_version=expected_version(if_match, required=False),
     )
     return _product(details, response)
 
@@ -568,13 +580,15 @@ async def add_variant(
     product_scale_id: UUID,
     body: VariantCreateIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """SKU and internal EAN-13 are assigned automatically."""
     details = await service.add_variant(
         product_scale_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=False),
         finish_code=body.finish_code,
         color=body.color,
@@ -607,13 +621,15 @@ async def update_variant(
     variant_id: UUID,
     body: VariantPatchIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """Only the fields sent change; ``compare_at_price_cents: null`` removes the former price."""
     details = await service.change_variant(
         variant_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=False),
         price_cents=_given(body, "price_cents"),
         compare_at_price_cents=_given(body, "compare_at_price_cents", nullable=True),
@@ -648,12 +664,15 @@ async def update_variant(
 async def delete_variant(
     variant_id: UUID,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     details = await service.remove_variant(
-        variant_id, expected_version=expected_version(if_match, required=False)
+        variant_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
+        expected_version=expected_version(if_match, required=False),
     )
     return _product(details, response)
 
@@ -671,7 +690,8 @@ async def attach_image(
     product_id: UUID,
     body: GalleryAttachIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
 ) -> ProductOut:
     """Takes images whose upload is complete, even while they are still processed.
@@ -679,7 +699,11 @@ async def attach_image(
     Needs no ``If-Match``: several uploads may append to the same gallery at once.
     """
     details = await service.attach_image(
-        product_id, asset_id=body.asset_id, alt_text=body.alt_text, color=body.color
+        product_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
+        asset_id=body.asset_id,
+        alt_text=body.alt_text,
+        color=body.color,
     )
     return _product(details, response)
 
@@ -696,13 +720,15 @@ async def arrange_gallery(
     product_id: UUID,
     body: GalleryIn,
     response: Response,
-    _: CatalogEditor,
+    *,
+    editor: CatalogEditor,
     service: CatalogServiceDep,
     if_match: IfMatch = None,
 ) -> ProductOut:
     """Needs ``If-Match``. Images left out are removed from the gallery (not deleted)."""
     details = await service.arrange_gallery(
         product_id,
+        drafts_only=editor.role is StaffRole.PARTNER,
         expected_version=expected_version(if_match, required=True),
         entries=[entry.to_entry() for entry in body.entries],
     )

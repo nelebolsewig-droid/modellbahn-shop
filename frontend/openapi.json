@@ -11324,7 +11324,8 @@
         "enum": [
           "owner",
           "staff",
-          "packer"
+          "packer",
+          "partner"
         ],
         "title": "StaffRole",
         "type": "string"
@@ -15561,6 +15562,16 @@
               }
             },
             "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `insufficient_role`."
           },
           "422": {
             "content": {

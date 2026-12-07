@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { ConnectionLamp } from "@/components/admin/connection-lamp";
 import { ProductBomPanel } from "@/components/admin/manufacturing/bom-panel";
 import { ProductEbayPanel } from "@/components/admin/marketplace/product-ebay-panel";
-import { useIsOwner } from "@/components/admin/marketplace/use-ebay";
+import { useIsOwner, useMayPublish } from "@/components/admin/marketplace/use-ebay";
 import { Panel } from "@/components/admin/panel";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,8 @@ type ProductEditorProps = { productId: string; onStreamClosed: () => void };
 export function ProductEditor({ productId, onStreamClosed }: ProductEditorProps) {
   const queryClient = useQueryClient();
   const product = useProduct(productId);
+  // Partners keep drafts only (ADR 0055): no live feed, stock, eBay or bill of materials.
+  const office = useMayPublish();
   const references = useReferences();
   const categories = useCategories();
   const mediaIds = new Set(product.data?.media.map((item) => item.asset_id) ?? []);
@@ -72,6 +74,7 @@ export function ProductEditor({ productId, onStreamClosed }: ProductEditorProps)
       }
     },
     onClosed: onStreamClosed,
+    enabled: office,
   });
 
   if (product.isPending || references.isPending || categories.isPending) {
@@ -94,8 +97,8 @@ export function ProductEditor({ productId, onStreamClosed }: ProductEditorProps)
   const data = product.data;
   return (
     <div className="space-y-6">
-      <EditorHeader product={data} stream={<ConnectionLamp state={stream.state} onReconnect={stream.reconnect} />} />
-      <ModelStock product={data} references={references.data} />
+      <EditorHeader product={data} stream={office ? <ConnectionLamp state={stream.state} onReconnect={stream.reconnect} /> : null} />
+      {office ? <ModelStock product={data} references={references.data} /> : null}
       <div className="space-y-3">
         <Section title="Fotos">
           <ProductGallery product={data} references={references.data} />
@@ -109,14 +112,18 @@ export function ProductEditor({ productId, onStreamClosed }: ProductEditorProps)
         <Section title="Shop: veröffentlichen, archivieren, löschen">
           <PublishPanel product={data} />
         </Section>
-        <Section title="eBay">
-          <ProductEbayPanel product={data} />
-        </Section>
-        <Section title="Stückliste für die Fertigung">
-          <ProductBomPanel product={data} />
-        </Section>
+        {office ? (
+          <>
+            <Section title="eBay">
+              <ProductEbayPanel product={data} />
+            </Section>
+            <Section title="Stückliste für die Fertigung">
+              <ProductBomPanel product={data} />
+            </Section>
+          </>
+        ) : null}
       </div>
-      <ModelHistory productId={data.id} />
+      {office ? <ModelHistory productId={data.id} /> : null}
     </div>
   );
 }
@@ -187,6 +194,7 @@ function EditorHeader({ product, stream }: { product: ProductOut; stream: ReactN
 
 function PublishPanel({ product }: { product: ProductOut }) {
   const isOwner = useIsOwner();
+  const mayPublish = useMayPublish();
   const queryClient = useQueryClient();
   const command = useProductCommand(product.id);
   const blockers = new Set(product.publish_blockers);
@@ -218,7 +226,13 @@ function PublishPanel({ product }: { product: ProductOut }) {
       </ul>
 
       <div className="mt-6 flex flex-col gap-2">
-        {product.status !== "active" ? (
+        {!mayPublish ? (
+          <p className="text-small text-ink-secondary">
+            {product.status === "draft"
+              ? "Dein Entwurf ist gespeichert. In den Shop stellt ihn adp-Modelle, sobald alles passt."
+              : "Dieses Modell ist schon im Shop oder archiviert. Ändern kann es nur adp-Modelle."}
+          </p>
+        ) : product.status !== "active" ? (
           <Button
             type="button"
             disabled={blockers.size > 0 || command.isPending}
