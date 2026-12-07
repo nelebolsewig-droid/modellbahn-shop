@@ -5,6 +5,7 @@ routes only: the order form and its prices. Ending it (or a fair day passing) lo
 """
 
 from typing import Annotated, Final
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response, Security, status
 from fastapi.security import APIKeyCookie
@@ -13,6 +14,7 @@ from modellbahn.modules.sales.api.deps import (
     PRIVATE_CACHE_CONTROL,
     CheckoutServiceDep,
     IdempotencyKey,
+    OrderManager,
     OrderViewer,
     SettingsDep,
     limit_checkouts,
@@ -20,10 +22,13 @@ from modellbahn.modules.sales.api.deps import (
 from modellbahn.modules.sales.api.errors import STAFF_ACCESS
 from modellbahn.modules.sales.api.schemas import (
     CartOut,
+    FairWishListOut,
+    FairWishOut,
     KioskOrderIn,
     KioskOrderOut,
     KioskOut,
     KioskQuoteIn,
+    KioskWishIn,
     TotalsOut,
 )
 from modellbahn.modules.sales.application.checkout import FairOrderRequest
@@ -204,3 +209,44 @@ async def place_kiosk_order(
             tax_cents=order.tax_cents,
         ),
     )
+
+
+@router.post(
+    "/wishes",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="placeKioskWish",
+    summary="Note a model the shop does not offer (Sonderwunsch)",
+    responses=problems({**KIOSK_ACCESS, 422: ["validation_failed"]}, rate_limited=True),
+    dependencies=[Depends(limit_checkouts)],
+)
+async def place_kiosk_wish(
+    body: KioskWishIn, kiosk: RunningKiosk, service: KioskServiceDep, response: Response
+) -> FairWishOut:
+    """No price and no order: the team sees it in the Stellwerk and gets back to the customer."""
+    _private(response)
+    wish = await service.wish(
+        kiosk, name=body.name, email=body.email, phone=body.phone, text=body.text
+    )
+    return FairWishOut.from_wish(wish)
+
+
+@admin_router.get(
+    "/wishes",
+    operation_id="listKioskWishes",
+    summary="Wishes from the fair's iPad, open ones first",
+    responses=problems(STAFF_ACCESS),
+)
+async def list_kiosk_wishes(_: OrderViewer, service: KioskServiceDep) -> FairWishListOut:
+    return FairWishListOut(items=[FairWishOut.from_wish(w) for w in await service.wishes()])
+
+
+@admin_router.post(
+    "/wishes/{wish_id}/done",
+    operation_id="markKioskWishDone",
+    summary="Mark a wish from the fair's iPad as answered",
+    responses=problems({**STAFF_ACCESS, 404: ["wish_not_found"]}),
+)
+async def mark_kiosk_wish_done(
+    wish_id: UUID, _: OrderManager, service: KioskServiceDep
+) -> FairWishOut:
+    return FairWishOut.from_wish(await service.mark_wish_done(wish_id))

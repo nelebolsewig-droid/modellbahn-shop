@@ -1,4 +1,4 @@
-"""The fair's iPad (ADR 0057): kiosk tokens, fair orders, payment at the stand.
+"""The fair's iPad (ADR 0057): kiosk tokens, fair orders, payment at the stand, wishes.
 
 Revision ID: 0048
 Revises: 0047
@@ -30,6 +30,27 @@ def upgrade() -> None:
         sa.UniqueConstraint("token_hash", name="uq_kiosks_token_hash"),
         schema="sales",
     )
+    op.create_table(
+        "fair_wishes",
+        sa.Column("id", sa.Uuid(), nullable=False),
+        sa.Column("kiosk_id", sa.Uuid(), nullable=False),
+        sa.Column("name", sa.Text(), nullable=False),
+        sa.Column("email", sa.Text(), nullable=False),
+        sa.Column("phone", sa.Text(), nullable=False, server_default=""),
+        sa.Column("text", sa.Text(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("done_at", sa.DateTime(timezone=True), nullable=True),
+        sa.CheckConstraint("text <> ''", name="ck_fair_wishes_text"),
+        sa.ForeignKeyConstraint(
+            ["kiosk_id"],
+            ["sales.kiosks.id"],
+            name="fk_fair_wishes_kiosk_id_kiosks",
+            ondelete="CASCADE",
+        ),
+        sa.PrimaryKeyConstraint("id", name="pk_fair_wishes"),
+        schema="sales",
+    )
+    op.create_index("fair_wishes_created_idx", "fair_wishes", ["created_at"], schema="sales")
     op.add_column(
         "orders",
         sa.Column("taken_at_fair", sa.Boolean(), nullable=False, server_default=sa.false()),
@@ -55,4 +76,6 @@ def downgrade() -> None:
         schema="sales",
     )
     op.drop_column("orders", "taken_at_fair", schema="sales")
+    op.drop_index("fair_wishes_created_idx", "fair_wishes", schema="sales")
+    op.drop_table("fair_wishes", schema="sales")
     op.drop_table("kiosks", schema="sales")

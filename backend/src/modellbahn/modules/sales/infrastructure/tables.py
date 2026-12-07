@@ -411,3 +411,20 @@ kiosks = Table(
     CheckConstraint("expires_at > started_at", name="expires_after_start"),
     schema=SCHEMA,
 )
+
+# What a customer wished for on the fair's iPad, beyond the shop (ADR 0057).
+fair_wishes = Table(
+    "fair_wishes",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("kiosk_id", Uuid, ForeignKey("sales.kiosks.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("email", Text, nullable=False),
+    Column("phone", Text, nullable=False, server_default=text("''")),
+    Column("text", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("done_at", DateTime(timezone=True)),
+    CheckConstraint("text <> ''", name="text"),
+    Index("fair_wishes_created_idx", "created_at"),
+    schema=SCHEMA,
+)

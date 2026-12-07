@@ -152,5 +152,9 @@ class CarrierRejectedError(SalesError):
         self.reason = reason
 
 
+class WishNotFoundError(SalesError):
+    """There is no such wish from the fair's iPad."""
+
+
 class KioskNotActiveError(SalesError):
     """The device carries no running kiosk token (never started, ended or expired)."""

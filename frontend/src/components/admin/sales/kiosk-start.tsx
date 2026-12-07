@@ -34,6 +34,7 @@ export function KioskStart() {
           <li>Das iPad zeigt nur noch die Messe-Bestellung: Kunden wählen Modelle, tragen Name, E-Mail und Adresse ein und bestellen.</li>
           <li>Bezahlt wird am Stand (SumUp-Kartenleser oder bar) oder per Überweisung. Die Bestellung erscheint sofort unter „Bestellungen“ mit dem Zeichen „Messe“.</li>
           <li>Nach dem Kassieren in der Bestellung auf „Am Stand bezahlt“ tippen; dann geht sie wie gewohnt in die Fertigung.</li>
+          <li>Gibt es ein Modell nicht im Shop, tippt der Kunde auf „Sonderwunsch“. Die Wünsche stehen unten auf dieser Seite.</li>
           <li>Abends „Beenden“ oben rechts auf dem iPad, spätestens nach 16 Stunden sperrt es sich selbst.</li>
         </ol>
         <p className="mt-5 text-small text-ink-tertiary">

@@ -8,8 +8,8 @@ from uuid import UUID
 from modellbahn.modules.sales.application.cart import CartView, price_cart
 from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.mails import SHOP_TIME_ZONE
-from modellbahn.modules.sales.domain.errors import KioskNotActiveError
-from modellbahn.modules.sales.domain.kiosks import Kiosk
+from modellbahn.modules.sales.domain.errors import KioskNotActiveError, WishNotFoundError
+from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
 from modellbahn.modules.sales.domain.model import Cart, Totals, shipping_zone
 from modellbahn.platform.clock import Clock
 from modellbahn.platform.security import generate_token, hash_token
@@ -67,3 +67,31 @@ class KioskService:
         async with self._uow() as uow:
             fair = await uow.fairs.next_fair(today)
         return fair.name if fair is not None else None
+
+    async def wish(self, kiosk: Kiosk, *, name: str, email: str, phone: str, text: str) -> FairWish:
+        """Note a model the shop does not offer; the team gets back to the customer."""
+        wish = FairWish.note(
+            kiosk_id=kiosk.id,
+            name=name,
+            email=email,
+            phone=phone,
+            text=text,
+            now=self._clock.now(),
+        )
+        async with self._uow() as uow:
+            uow.kiosks.add_wish(wish)
+            await uow.commit()
+        return wish
+
+    async def wishes(self, limit: int = 100) -> list[FairWish]:
+        async with self._uow() as uow:
+            return await uow.kiosks.wishes(limit)
+
+    async def mark_wish_done(self, wish_id: UUID) -> FairWish:
+        async with self._uow() as uow:
+            wish = await uow.kiosks.wish(wish_id)
+            if wish is None:
+                raise WishNotFoundError
+            wish.mark_done(self._clock.now())
+            await uow.commit()
+            return wish

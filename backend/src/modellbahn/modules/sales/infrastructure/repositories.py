@@ -43,7 +43,7 @@ from modellbahn.modules.sales.application.ports import (
     SoldLine,
 )
 from modellbahn.modules.sales.domain.invoices import Invoice, InvoiceKind
-from modellbahn.modules.sales.domain.kiosks import Kiosk
+from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
 from modellbahn.modules.sales.domain.labels import LabelStatus, ShippingLabel
 from modellbahn.modules.sales.domain.model import (
     BANK_TRANSFER,
@@ -64,6 +64,7 @@ from modellbahn.modules.sales.infrastructure.tables import (
     carts,
     customer_addresses,
     daily_digests,
+    fair_wishes,
     invoice_counters,
     invoices,
     kiosks,
@@ -626,6 +627,21 @@ class SqlKioskRepository:
     async def by_token_hash(self, token_hash: str) -> Kiosk | None:
         statement = select(Kiosk).where(kiosks.c.token_hash == token_hash)
         return (await self._session.execute(statement)).scalar_one_or_none()
+
+    def add_wish(self, wish: FairWish) -> None:
+        self._session.add(wish)
+
+    async def wish(self, wish_id: UUID) -> FairWish | None:
+        return await self._session.get(FairWish, wish_id, with_for_update=True)
+
+    async def wishes(self, limit: int) -> list[FairWish]:
+        # Open ones first, newest on top; done ones after them.
+        statement = (
+            select(FairWish)
+            .order_by(fair_wishes.c.done_at.is_not(None), fair_wishes.c.created_at.desc())
+            .limit(limit)
+        )
+        return list((await self._session.execute(statement)).scalars())
 
 
 class SqlSalesUnitOfWork(UnitOfWork):

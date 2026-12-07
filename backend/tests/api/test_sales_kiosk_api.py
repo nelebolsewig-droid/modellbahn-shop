@@ -140,3 +140,32 @@ class TestFairKiosk:
     async def test_ending_locks_the_device(self, ipad: AsyncClient, painted: UUID) -> None:
         assert (await ipad.delete(KIOSK)).status_code == 204
         assert_problem(await ipad.get(KIOSK), 403, "kiosk_not_active")
+
+    async def test_a_wish_reaches_the_stellwerk(
+        self, ipad: AsyncClient, staff_client: AsyncClient
+    ) -> None:
+        response = await ipad.post(
+            f"{KIOSK}/wishes",
+            json={
+                "text": "  Kraz 255 als Kipper in TT  ",
+                "name": "Erika Mustermann",
+                "email": CUSTOMER,
+            },
+        )
+        assert response.status_code == 201, response.text
+        assert response.json()["text"] == "Kraz 255 als Kipper in TT"
+        assert_problem(await ipad.get(f"{START}/wishes"), 401, "not_authenticated")
+
+        (wish,) = (await staff_client.get(f"{START}/wishes")).json()["items"]
+        assert (wish["name"], wish["phone"], wish["done_at"]) == ("Erika Mustermann", "", None)
+        done = await staff_client.post(f"{START}/wishes/{wish['id']}/done")
+        assert done.status_code == 200, done.text
+        assert done.json()["done_at"] is not None
+        missing = await staff_client.post(f"{START}/wishes/{uuid4()}/done")
+        assert_problem(missing, 404, "wish_not_found")
+
+    async def test_a_wish_needs_a_text(self, ipad: AsyncClient) -> None:
+        response = await ipad.post(
+            f"{KIOSK}/wishes", json={"text": "   ", "name": "Erika", "email": CUSTOMER}
+        )
+        assert_problem(response, 422, "validation_failed")

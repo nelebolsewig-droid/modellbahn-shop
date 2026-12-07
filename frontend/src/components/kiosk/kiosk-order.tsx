@@ -10,7 +10,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Input } from "@/components/ui/input";
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import { Select } from "@/components/ui/select";
-import { endKiosk, getKiosk, placeKioskOrder, quoteKiosk } from "@/lib/api/generated/kiosk/kiosk";
+import { endKiosk, getKiosk, placeKioskOrder, placeKioskWish, quoteKiosk } from "@/lib/api/generated/kiosk/kiosk";
 import type { CartOut, KioskOrderInPayment, KioskOrderOut, StoreProductCardOut } from "@/lib/api/generated/model";
 import { getStoreProduct, listStoreProducts } from "@/lib/api/generated/store-catalog/store-catalog";
 import type { ApiProblem } from "@/lib/api/problem";
@@ -23,12 +23,12 @@ import { cn } from "@/lib/utils";
 /** After the thank-you page, the iPad starts over by itself for the next customer. */
 const RESET_AFTER_MS = 60_000;
 
-type Step = "pick" | "details" | "pay" | "done";
+type Step = "pick" | "details" | "pay" | "done" | "wish" | "wished";
 type Picked = { variantId: string; quantity: number };
 type Details = { recipient: string; email: string; street: string; postal_code: string; city: string; country_code: string };
 
 const EMPTY_DETAILS: Details = { recipient: "", email: "", street: "", postal_code: "", city: "", country_code: "DE" };
-const STEPS: readonly { key: Exclude<Step, "done">; label: string }[] = [
+const STEPS: readonly { key: Exclude<Step, "done" | "wish" | "wished">; label: string }[] = [
   { key: "pick", label: "Modelle wählen" },
   { key: "details", label: "Deine Daten" },
   { key: "pay", label: "Bezahlen" },
@@ -134,7 +134,7 @@ function OrderFlow({ fairName, bankTransfer }: { fairName: string | null; bankTr
   };
 
   useEffect(() => {
-    if (step !== "done") {
+    if (step !== "done" && step !== "wished") {
       return;
     }
     const timer = window.setTimeout(startOver, RESET_AFTER_MS);
@@ -165,20 +165,27 @@ function OrderFlow({ fairName, bankTransfer }: { fairName: string | null; bankTr
         </div>
       }
     >
-      {step !== "done" ? <StepRail step={step} /> : null}
+      {step === "pick" || step === "details" || step === "pay" ? <StepRail step={step} /> : null}
 
       {step === "pick" ? (
         <div className="grid flex-1 gap-8 px-8 pb-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Catalogue onPick={(variantId) => setPicked((current) => add(current, variantId))} />
-          <Basket
-            quote={quote.data}
-            onQuantity={(variantId, quantity) => setPicked((current) => setQuantity(current, variantId, quantity))}
-            action={
-              <Button type="button" className="h-16 w-full text-lg" disabled={count === 0 || !quote.data?.ready_for_checkout} onClick={() => setStep("details")}>
-                Weiter zu deinen Daten
-              </Button>
-            }
-          />
+          <div className="space-y-6">
+            <Basket
+              quote={quote.data}
+              onQuantity={(variantId, quantity) => setPicked((current) => setQuantity(current, variantId, quantity))}
+              action={
+                <Button type="button" className="h-16 w-full text-lg" disabled={count === 0 || !quote.data?.ready_for_checkout} onClick={() => setStep("details")}>
+                  Weiter zu deinen Daten
+                </Button>
+              }
+            />
+            <button type="button" onClick={() => setStep("wish")} className={cn(RAISED, PRESS, "block w-full p-6 text-left hover:border-action")}>
+              <span className="label-caps block text-ink-tertiary">Nicht dabei?</span>
+              <span className="mt-2 block text-body-lg font-semibold">Sonderwunsch äußern</span>
+              <span className="mt-1 block text-body text-ink-secondary">Beschreib uns dein Wunschmodell. Wir prüfen es und melden uns bei dir.</span>
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -244,6 +251,10 @@ function OrderFlow({ fairName, bankTransfer }: { fairName: string | null; bankTr
       ) : null}
 
       {step === "done" && placed ? <ThankYou placed={placed} onNext={startOver} /> : null}
+
+      {step === "wish" ? <WishForm onBack={() => setStep("pick")} onSent={() => setStep("wished")} /> : null}
+
+      {step === "wished" ? <WishThanks onNext={startOver} /> : null}
 
       <Dialog open={ending} onOpenChange={setEnding}>
         <DialogContent>
@@ -601,6 +612,102 @@ function ThankYou({ placed, onNext }: { placed: KioskOrderOut; onNext: () => voi
       </div>
       <Button type="button" className="mt-8 h-16 self-start px-10 text-lg" onClick={onNext}>
         Neue Bestellung
+      </Button>
+    </div>
+  );
+}
+
+function WishForm({ onBack, onSent }: { onBack: () => void; onSent: () => void }) {
+  const [wish, setWish] = useState({ text: "", name: "", email: "", phone: "" });
+  const [checked, setChecked] = useState(false);
+  const send = useMutation<unknown, ApiProblem>({
+    mutationFn: () => placeKioskWish({ text: wish.text.trim(), name: wish.name.trim(), email: wish.email.trim(), phone: wish.phone.trim() }),
+    onSuccess: onSent,
+  });
+  const problems = {
+    text: wish.text.trim() ? null : "Bitte beschreib dein Wunschmodell.",
+    name: wish.name.trim() ? null : "Bitte gib deinen Namen ein.",
+    email: EMAIL_PATTERN.test(wish.email.trim()) ? null : "Bitte gib eine gültige E-Mail-Adresse ein.",
+  };
+  const valid = Object.values(problems).every((p) => p === null);
+  const input = (key: "name" | "email" | "phone", label: string, props: { type?: string; inputMode?: "email" | "tel" } = {}) => (
+    <label className="block">
+      <span className="text-body font-medium">{label}</span>
+      <Input
+        {...props}
+        autoComplete="off"
+        value={wish[key]}
+        onChange={(event) => setWish({ ...wish, [key]: event.target.value })}
+        aria-invalid={checked && key !== "phone" && problems[key] !== null ? true : undefined}
+        className="mt-2 h-16 rounded-md px-5 text-lg"
+      />
+      {checked && key !== "phone" && problems[key] ? <span className="mt-1 block text-small text-danger">{problems[key]}</span> : null}
+    </label>
+  );
+  return (
+    <form
+      className="mx-auto w-full max-w-3xl flex-1 px-8 py-8"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setChecked(true);
+        if (valid) {
+          send.mutate();
+        }
+      }}
+    >
+      <p className="label-caps text-ink-tertiary">Sonderwunsch</p>
+      <h2 className="mt-3 text-heading">Welches Modell wünschst du dir?</h2>
+      <p className="mt-2 text-body-lg text-ink-secondary">
+        Fahrzeug, Maßstab, Farbe, Bausatz oder fertig: Je genauer, desto besser. Wir prüfen, ob wir es drucken können, und melden uns mit einem Angebot.
+      </p>
+      <div className={cn(RAISED, "mt-8 grid gap-6 p-8 sm:grid-cols-2")}>
+        <label className="block sm:col-span-2">
+          <span className="text-body font-medium">Dein Wunsch</span>
+          <textarea
+            value={wish.text}
+            onChange={(event) => setWish({ ...wish, text: event.target.value })}
+            rows={5}
+            maxLength={2000}
+            placeholder="z. B. Kraz 255 als Kipper in TT, fertig lackiert in Blau"
+            aria-invalid={checked && problems.text !== null ? true : undefined}
+            className="mt-2 block w-full rounded-md border border-line-control bg-surface px-5 py-4 text-lg text-ink placeholder:text-ink-tertiary aria-invalid:border-danger"
+          />
+          {checked && problems.text ? <span className="mt-1 block text-small text-danger">{problems.text}</span> : null}
+        </label>
+        <div className="sm:col-span-2">{input("name", "Vor- und Nachname")}</div>
+        {input("email", "E-Mail-Adresse", { type: "email", inputMode: "email" })}
+        {input("phone", "Telefon (freiwillig)", { type: "tel", inputMode: "tel" })}
+      </div>
+      {send.isError ? (
+        <p role="alert" className="mt-6 rounded-md border border-danger bg-danger-subtle px-5 py-4 text-body text-ink">
+          {errorMessage(send.error)}
+        </p>
+      ) : null}
+      <div className="mt-8 flex flex-wrap gap-4">
+        <Button type="button" variant="secondary" className="h-16 px-8 text-lg" onClick={onBack}>
+          Zurück
+        </Button>
+        <Button type="submit" className="h-16 flex-1 px-8 text-lg" disabled={send.isPending} aria-busy={send.isPending || undefined}>
+          {send.isPending ? "Wird gesendet …" : "Wunsch abschicken"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function WishThanks({ onNext }: { onNext: () => void }) {
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-8 py-12">
+      <div className={cn(RAISED, "p-10")}>
+        <p className="label-caps text-ink-tertiary">Vielen Dank!</p>
+        <h1 className="mt-3 text-title">Dein Wunsch ist bei uns.</h1>
+        <p className="mt-6 text-body-lg text-ink-secondary">
+          Wir schauen ihn uns nach der Messe in Ruhe an und melden uns per E-Mail bei dir. Bestellt ist damit noch nichts.
+        </p>
+      </div>
+      <Button type="button" className="mt-8 h-16 self-start px-10 text-lg" onClick={onNext}>
+        Fertig
       </Button>
     </div>
   );

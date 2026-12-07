@@ -26,6 +26,11 @@ dabei nichts anderes vom Stellwerk zeigen.
   Zahlung am Stand bekommt keine Zahlungserinnerung, hat aber dieselbe Frist von zehn
   Tagen; Erstattungen laufen von Hand.
 
+- Sonderwunsch: Gibt es ein Modell nicht im Shop, beschreibt der Kunde es frei (Text,
+  Name, E-Mail, Telefon freiwillig), ohne Preis und ohne Bestellung
+  (`POST /kiosk/wishes`, Tabelle `sales.fair_wishes`). Das Team sieht die Wünsche auf
+  „Messe-iPad“, offene zuerst, und hakt sie nach der Antwort als erledigt ab.
+
 ## Folgen
 - Am Stand nicht doppelt buchen: Den Kartenleser-Betrag nicht zusätzlich über die Kasse
   (ADR 0041) einem Artikel zuordnen, sonst zählt der Verkauf zweimal.

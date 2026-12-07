@@ -12,16 +12,27 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  FairWishListOut,
+  FairWishOut,
   KioskOut,
   Problem,
   ValidationProblem
@@ -34,6 +45,21 @@ import type { ErrorType } from '../../fetcher';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export const getStartKioskUrl = () => {
 
@@ -109,4 +135,177 @@ export const useStartKiosk = <TError = ErrorType<Problem | ValidationProblem>,
         TContext
       > => {
       return useMutation(getStartKioskMutationOptions(options), queryClient);
+    }
+    export const getListKioskWishesUrl = () => {
+
+
+
+
+  return `/api/v1/admin/kiosk/wishes`
+}
+
+/**
+ * @summary Wishes from the fair's iPad, open ones first
+ */
+export const listKioskWishes = async ( options?: Parameters<typeof apiFetch>[1]): Promise<FairWishListOut> => {
+
+  return apiFetch<FairWishListOut>(getListKioskWishesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListKioskWishesQueryKey = () => {
+    return [
+    `/api/v1/admin/kiosk/wishes`
+    ] as const;
+    }
+
+
+export const getListKioskWishesQueryOptions = <TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListKioskWishesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listKioskWishes>>> = ({ signal }) => listKioskWishes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListKioskWishesQueryResult = NonNullable<Awaited<ReturnType<typeof listKioskWishes>>>
+export type ListKioskWishesQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listKioskWishes>>,
+          TError,
+          Awaited<ReturnType<typeof listKioskWishes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listKioskWishes>>,
+          TError,
+          Awaited<ReturnType<typeof listKioskWishes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Wishes from the fair's iPad, open ones first
+ */
+
+export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKioskWishes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListKioskWishesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMarkKioskWishDoneUrl = (wishId: string,) => {
+
+
+
+
+  return `/api/v1/admin/kiosk/wishes/${wishId}/done`
+}
+
+/**
+ * @summary Mark a wish from the fair's iPad as answered
+ */
+export const markKioskWishDone = async (wishId: string, options?: Parameters<typeof apiFetch>[1]): Promise<FairWishOut> => {
+
+  return apiFetch<FairWishOut>(getMarkKioskWishDoneUrl(wishId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkKioskWishDoneMutationKey = () => ['markKioskWishDone'] as const;
+
+export const getMarkKioskWishDoneMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markKioskWishDone>>, TError,MarkKioskWishDoneMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markKioskWishDone>>, TError,MarkKioskWishDoneMutationVariables, TContext> => {
+
+const mutationKey = getMarkKioskWishDoneMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markKioskWishDone>>, MarkKioskWishDoneMutationVariables> = (props) => {
+          const {wishId} = props ?? {};
+
+          return  markKioskWishDone(wishId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkKioskWishDoneMutationResult = NonNullable<Awaited<ReturnType<typeof markKioskWishDone>>>
+
+    export type MarkKioskWishDoneMutationError = ErrorType<Problem | ValidationProblem>
+    export type MarkKioskWishDoneMutationVariables = {wishId: string}
+
+    /**
+ * @summary Mark a wish from the fair's iPad as answered
+ */
+export const useMarkKioskWishDone = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markKioskWishDone>>, TError,MarkKioskWishDoneMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markKioskWishDone>>,
+        TError,
+        MarkKioskWishDoneMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkKioskWishDoneMutationOptions(options), queryClient);
     }

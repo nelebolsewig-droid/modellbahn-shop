@@ -9,8 +9,11 @@ from datetime import datetime, timedelta
 from typing import Final
 from uuid import UUID
 
+from modellbahn.modules.sales.domain.errors import InvalidFieldError
 from modellbahn.platform.ids import new_id
 
+WISH_TEXT_MAX_LENGTH: Final = 2000
+WISH_FIELD_MAX_LENGTH: Final = 200
 KIOSK_LIFETIME: Final = timedelta(hours=16)
 """One fair day, with setting up and packing away."""
 
@@ -40,3 +43,50 @@ class Kiosk:
     def end(self, now: datetime) -> None:
         if self.ended_at is None:
             self.ended_at = now
+
+
+def _clean(value: str, field: str, max_length: int, *, required: bool = True) -> str:
+    cleaned = value.strip()
+    if required and not cleaned:
+        raise InvalidFieldError(field, "required", "must not be empty")
+    if len(cleaned) > max_length:
+        raise InvalidFieldError(field, "too_long", f"at most {max_length} characters")
+    return cleaned
+
+
+@dataclass(eq=False)
+class FairWish:
+    """A model the shop does not offer, described by a customer on the fair's iPad.
+
+    No price, no order: the team gets back to the customer (ADR 0057).
+    """
+
+    id: UUID
+    kiosk_id: UUID
+    name: str
+    email: str
+    phone: str
+    text: str
+    created_at: datetime
+    done_at: datetime | None = None
+
+    @classmethod
+    def note(
+        cls, *, kiosk_id: UUID, name: str, email: str, phone: str, text: str, now: datetime
+    ) -> "FairWish":
+        cleaned_email = _clean(email, "email", WISH_FIELD_MAX_LENGTH)
+        if "@" not in cleaned_email:
+            raise InvalidFieldError("email", "invalid", "not an e-mail address")
+        return cls(
+            id=new_id(),
+            kiosk_id=kiosk_id,
+            name=_clean(name, "name", WISH_FIELD_MAX_LENGTH),
+            email=cleaned_email,
+            phone=_clean(phone, "phone", WISH_FIELD_MAX_LENGTH, required=False),
+            text=_clean(text, "text", WISH_TEXT_MAX_LENGTH),
+            created_at=now,
+        )
+
+    def mark_done(self, now: datetime) -> None:
+        if self.done_at is None:
+            self.done_at = now

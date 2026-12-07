@@ -18,6 +18,7 @@ from modellbahn.modules.sales.application.ports import ReportChannel, SoldKind, 
 from modellbahn.modules.sales.application.report import SalesReport
 from modellbahn.modules.sales.application.withdrawals import WithdrawalState, WithdrawalView
 from modellbahn.modules.sales.domain.invoices import Invoice, InvoiceKind
+from modellbahn.modules.sales.domain.kiosks import FairWish
 from modellbahn.modules.sales.domain.labels import (
     LABEL_WEIGHT_MAX_G,
     LABEL_WEIGHT_MIN_G,
@@ -950,3 +951,38 @@ class KioskOrderOut(BaseModel):
     email: str
     payment: Literal["stand", "bank_transfer"]
     totals: TotalsOut
+
+
+class KioskWishIn(_Request):
+    """A model the shop does not offer, as the customer describes it."""
+
+    text: str = Field(min_length=1, max_length=2000)
+    name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=200)
+    phone: str = Field(default="", max_length=200)
+
+
+class FairWishOut(BaseModel):
+    id: UUID
+    name: str
+    email: str
+    phone: str
+    text: str
+    created_at: datetime
+    done_at: datetime | None
+
+    @classmethod
+    def from_wish(cls, wish: FairWish) -> Self:
+        return cls(
+            id=wish.id,
+            name=wish.name,
+            email=wish.email,
+            phone=wish.phone,
+            text=wish.text,
+            created_at=wish.created_at,
+            done_at=wish.done_at,
+        )
+
+
+class FairWishListOut(BaseModel):
+    items: list[FairWishOut]
