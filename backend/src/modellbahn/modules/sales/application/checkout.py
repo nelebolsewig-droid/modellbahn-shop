@@ -39,6 +39,7 @@ from modellbahn.modules.sales.domain.errors import (
 )
 from modellbahn.modules.sales.domain.model import (
     ADDRESS_BOOK_MAX_SIZE,
+    AT_STAND,
     BANK_TRANSFER,
     Cart,
     CustomerAddress,
@@ -89,6 +90,18 @@ class CheckoutRequest:
     address: AddressInput | None = None
     address_id: UUID | None = None
     save_address: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class FairOrderRequest:
+    """What the customer typed on the fair's iPad (ADR 0057): what, where, how to pay."""
+
+    lines: tuple[tuple[UUID, int], ...]
+    email: str
+    address: AddressInput
+    payment: str
+    """``stand`` (paid at the stand right away) or ``bank_transfer``."""
+    expected_total_cents: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,6 +189,66 @@ class CheckoutService:
                 raise RuntimeError("checkout key conflict without an order")
             return replay
 
+    async def place_fair_order(
+        self, *, request: FairOrderRequest, idempotency_key: UUID
+    ) -> CheckoutResult:
+        """An order the customer placed on the fair's iPad (ADR 0057).
+
+        No cart of the shop's: the lines come with the request. The order counts as a fair
+        sale and waits for its payment at the stand or by bank transfer, chosen right here;
+        the staff book either by hand.
+        """
+        if request.payment == BANK_TRANSFER and not self._bank_transfer:
+            raise InvalidFieldError("payment", "unknown", "no bank account configured")
+        if request.payment not in {BANK_TRANSFER, AT_STAND}:
+            raise InvalidFieldError("payment", "unknown", "not a payment method")
+        request_fingerprint = fingerprint({"fair": asdict(request)})
+        now = self._clock.now()
+        cart = Cart.start(now)
+        for variant_id, quantity in request.lines:
+            cart.set_quantity(variant_id, quantity, now)
+        checkout = CheckoutRequest(
+            expected_total_cents=request.expected_total_cents,
+            email=request.email,
+            address=request.address,
+        )
+        try:
+            async with self._uow() as uow:
+                replay = await self._replay_checkout(uow, idempotency_key, request_fingerprint)
+                if replay is not None:
+                    return replay
+                order = await self._place(
+                    uow,
+                    cart,
+                    checkout,
+                    None,
+                    idempotency_key=idempotency_key,
+                    request_fingerprint=request_fingerprint,
+                )
+                order.taken_at_fair = True
+                choose = (
+                    order.choose_stand_payment
+                    if request.payment == AT_STAND
+                    else order.choose_bank_transfer
+                )
+                events = choose(
+                    payment_id=new_id(),
+                    idempotency_key=new_id(),
+                    request_fingerprint=request_fingerprint,
+                    now=now,
+                )
+                uow.publish(*events)
+                await uow.commit()
+                return CheckoutResult(details=await order_details(uow, order), replayed=False)
+        except UniqueViolationError as exc:
+            if exc.constraint != "uq_orders_checkout_key":
+                raise
+        async with self._uow() as uow:
+            replay = await self._replay_checkout(uow, idempotency_key, request_fingerprint)
+            if replay is None:  # pragma: no cover - the winner committed before we failed
+                raise RuntimeError("checkout key conflict without an order")
+            return replay
+
     async def pay(self, *, public_token: str, method: str, idempotency_key: UUID) -> CheckoutResult:
         """Pay for the order: the test payment answers at once, SumUp on its page, a bank
         transfer within ten days (ADR 0022).
@@ -202,8 +275,8 @@ class CheckoutService:
                 # recorded; the order then refuses a payment it no longer needs.
                 waiting = order.pending_payment
                 if waiting is not None:
-                    if waiting.by_transfer:
-                        pass  # Waits for the transfer: the same details again.
+                    if waiting.by_hand:
+                        pass  # Waits for the transfer or the stand: the same again.
                     elif method == BANK_TRANSFER:
                         # Off the provider's page to pay by transfer: close the page, or
                         # learn that the customer paid there after all.

@@ -14,7 +14,7 @@ import { RefundPanel } from "@/components/admin/sales/refund-panel";
 import { RefundRefusal, refusalOf } from "@/components/admin/sales/refund-refusal";
 import { RepaymentPanel, hasRepayment } from "@/components/admin/sales/repayment-panel";
 import { LabelReprint, ShippingLabelDesk, useActiveLabel } from "@/components/admin/sales/shipping-label";
-import { TransferBooking, awaitedTransfer, paidByTransfer } from "@/components/admin/sales/transfer-booking";
+import { TransferBooking, atStand, awaitedTransfer, paidByTransfer } from "@/components/admin/sales/transfer-booking";
 import { OrderWithdrawals } from "@/components/admin/sales/withdrawals";
 import { FormError } from "@/components/forms/form-error";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -151,7 +151,7 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="label-caps text-ink-tertiary">Bestellung</span>
             <StatusBadge tone={ORDER_STATUS_TONES[data.status]}>{ORDER_STATUS_LABELS[data.status]}</StatusBadge>
-            {fromEbay ? <ChannelBadge /> : null}
+            {fromEbay ? <ChannelBadge /> : data.taken_at_fair ? <ChannelBadge label="Messe" /> : null}
           </p>
           <h1 className="mt-3 font-mono text-heading sm:text-title">{data.number}</h1>
           <p className="mt-2 text-small text-ink-secondary">
@@ -204,7 +204,7 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
             </Panel>
           ) : null}
           {awaitedTransfer(data) && MAY_CANCEL.has(staffRole) ? (
-            <Panel title="Überweisung" id={ACTION_ANCHORS.transfer}>
+            <Panel title={atStand(data) ? "Zahlung am Stand" : "Überweisung"} id={ACTION_ANCHORS.transfer}>
               <TransferBooking order={data} onBooked={store} />
             </Panel>
           ) : null}

@@ -127,6 +127,7 @@ export const PROBLEM_MESSAGES: Messages = {
     m("Diese Anfrage wurde schon mit anderen Angaben gestellt. Bitte lade die Seite neu."),
   order_not_found: m("Diese Bestellung gibt es nicht."),
   order_not_payable: m("Diese Bestellung wartet nicht (mehr) auf eine Zahlung."),
+  kiosk_not_active: m("Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an."),
   checkout_closed:
     m("Im Moment nehmen wir keine Bestellungen an. Bitte versuche es später noch einmal."),
   refund_not_possible:

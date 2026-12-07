@@ -64,6 +64,8 @@ export interface AdminOrderOut {
   shipped_at: string | null;
   shipping_address: AddressOut;
   status: OrderStatus;
+  /** Placed by the customer on the fair's iPad (ADR 0057). */
+  taken_at_fair?: boolean;
   totals: TotalsOut;
   tracking_number: string;
 }

@@ -93,6 +93,7 @@ def test_upgrade_downgrade_upgrade(scratch_database_url: str) -> None:
         "sales.shipping_labels",
         "sales.invoices",
         "sales.invoice_counters",
+        "sales.kiosks",
         "sales.daily_digests",
         "inventory.locations",
         "inventory.allocations",

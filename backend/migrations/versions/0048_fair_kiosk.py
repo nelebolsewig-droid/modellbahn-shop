@@ -1,0 +1,58 @@
+"""The fair's iPad (ADR 0057): kiosk tokens, fair orders, payment at the stand.
+
+Revision ID: 0048
+Revises: 0047
+Create Date: 2026-12-07
+"""
+
+from collections.abc import Sequence
+
+import sqlalchemy as sa
+from alembic import op
+
+revision: str = "0048"
+down_revision: str | None = "0047"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        "kiosks",
+        sa.Column("id", sa.Uuid(), nullable=False),
+        sa.Column("token_hash", sa.CHAR(64), nullable=False),
+        sa.Column("started_by", sa.Uuid(), nullable=False),
+        sa.Column("started_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("ended_at", sa.DateTime(timezone=True), nullable=True),
+        sa.CheckConstraint("expires_at > started_at", name="ck_kiosks_expires_after_start"),
+        sa.PrimaryKeyConstraint("id", name="pk_kiosks"),
+        sa.UniqueConstraint("token_hash", name="uq_kiosks_token_hash"),
+        schema="sales",
+    )
+    op.add_column(
+        "orders",
+        sa.Column("taken_at_fair", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="sales",
+    )
+    op.drop_constraint("ck_payments_checkout_url", "payments", schema="sales")
+    op.create_check_constraint(
+        "ck_payments_checkout_url",
+        "payments",
+        "(status = 'pending' AND provider NOT IN ('bank_transfer', 'stand')) "
+        "= (checkout_url IS NOT NULL)",
+        schema="sales",
+    )
+
+
+def downgrade() -> None:
+    op.execute("DELETE FROM sales.payments WHERE provider = 'stand' AND status = 'pending'")
+    op.drop_constraint("ck_payments_checkout_url", "payments", schema="sales")
+    op.create_check_constraint(
+        "ck_payments_checkout_url",
+        "payments",
+        "(status = 'pending' AND provider <> 'bank_transfer') = (checkout_url IS NOT NULL)",
+        schema="sales",
+    )
+    op.drop_column("orders", "taken_at_fair", schema="sales")
+    op.drop_table("kiosks", schema="sales")

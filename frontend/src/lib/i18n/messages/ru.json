@@ -941,5 +941,10 @@
   "Überweisung eingegangen": "Перевод получен",
   "Überweisung nicht eingegangen": "Перевод не получен",
   "Übrige EU-Länder": "Остальные страны ЕС",
-  "← Weiter einkaufen": "← Продолжить покупки"
+  "← Weiter einkaufen": "← Продолжить покупки",
+  "Deine Bestellung ist angelegt. Du bezahlst direkt bei uns am Messestand; danach bekommst du eine E-Mail und wir legen los.": "Твой заказ оформлен. Ты оплачиваешь прямо у нас на выставочном стенде; затем получишь e-mail, и мы приступим к работе.",
+  "Zahlung am Messestand offen": "Оплата на стенде ожидается",
+  "Am Messestand bezahlt": "Оплачено на стенде",
+  "Am Messestand nicht bezahlt": "Не оплачено на стенде",
+  "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "Это устройство не настроено как выставочный iPad. Пожалуйста, обратись к нам на стенде."
 }

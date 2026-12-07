@@ -34,6 +34,8 @@ export const CANCEL_REASON_LABELS = {
 /** "Bezahlt", or "Teilweise erstattet (49,90 €)" once part of a captured payment went back. */
 /** The provider of payment in advance (ADR 0022): no page, the staff book the transfer. */
 export const BANK_TRANSFER = "bank_transfer";
+/** Paid at the fair stand after ordering on the fair's iPad (ADR 0057); the staff book it. */
+export const AT_STAND = "stand";
 
 export function paymentLabel(
   payment: Pick<PaymentOut, "status" | "refunded_cents" | "provider">,
@@ -45,6 +47,9 @@ export function paymentLabel(
   if (payment.provider === BANK_TRANSFER) {
     return t(BANK_TRANSFER_STATUS_LABELS[payment.status]);
   }
+  if (payment.provider === AT_STAND) {
+    return t(AT_STAND_STATUS_LABELS[payment.status]);
+  }
   return t(PAYMENT_STATUS_LABELS[payment.status]);
 }
 
@@ -53,6 +58,13 @@ export const BANK_TRANSFER_STATUS_LABELS = {
   captured: m("Überweisung eingegangen"),
   failed: m("Überweisung nicht eingegangen"),
   refunded: m("Zurücküberwiesen"),
+} as const satisfies Record<PaymentStatus, string>;
+
+export const AT_STAND_STATUS_LABELS = {
+  pending: m("Zahlung am Messestand offen"),
+  captured: m("Am Messestand bezahlt"),
+  failed: m("Am Messestand nicht bezahlt"),
+  refunded: m("Erstattet"),
 } as const satisfies Record<PaymentStatus, string>;
 
 export const PAYMENT_STATUS_LABELS = {

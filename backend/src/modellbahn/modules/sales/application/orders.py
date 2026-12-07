@@ -231,8 +231,9 @@ class OrderService:
             payment = order.captured_payment
             if payment is None or not 0 < amount_cents <= order.refundable_cents:
                 raise RefundNotPossibleError(order.refundable_cents)
-            # A bank transfer has no provider to refund it: the money goes back by hand.
-            by_hand = refunded_by_hand or payment.by_transfer
+            # A transfer or a payment at the fair stand has no provider to refund it: the
+            # money goes back by hand.
+            by_hand = refunded_by_hand or payment.by_hand
             if not by_hand:
                 await self._gateway.refund(refund_ref=payment.refund_ref, amount_cents=amount_cents)
             uow.publish(order.refund(amount_cents, self._clock.now()))
@@ -374,7 +375,7 @@ class OrderService:
     ) -> None:
         payment = order.captured_payment
         if payment is not None and order.status is OrderStatus.PAID and not order.from_marketplace:
-            if refunded_by_hand or payment.by_transfer:
+            if refunded_by_hand or payment.by_hand:
                 # In the provider's account by the staff, or back by bank transfer.
                 _logger.info(
                     "sales.order.refunded_by_hand",

@@ -49,6 +49,11 @@ LINE_MAX_QUANTITY: Final = 99
 PAYMENT_TIMEOUT: Final = timedelta(hours=24)
 BANK_TRANSFER: Final = "bank_transfer"
 """The ``provider`` of a payment in advance: the staff book it once the money is in (ADR 0022)."""
+AT_STAND: Final = "stand"
+"""The ``provider`` of a payment taken at the fair stand (card reader or cash, ADR 0057):
+the staff book it by hand, like a transfer."""
+PAID_BY_HAND: Final = frozenset({BANK_TRANSFER, AT_STAND})
+"""Providers whose payments the staff book themselves; nobody is asked about them."""
 BANK_TRANSFER_TIMEOUT: Final = timedelta(days=10)
 """How long an order paid in advance waits for the transfer before it is given up."""
 PAYMENT_REMINDER_AFTER: Final = timedelta(days=7)
@@ -501,6 +506,11 @@ class Payment:
         return self.provider == BANK_TRANSFER
 
     @property
+    def by_hand(self) -> bool:
+        """Booked by the staff (transfer or at the fair stand), not by a provider."""
+        return self.provider in PAID_BY_HAND
+
+    @property
     def repayment_due_cents(self) -> int:
         """Refunded but not yet transferred back: only a bank transfer has it (ADR 0040)."""
         return self.refunded_cents - self.repaid_cents if self.by_transfer else 0
@@ -610,6 +620,8 @@ class Order:
     """When the staff pressed „Lackierung & Montage“ (ADR 0046)."""
     payment_reminded_at: datetime | None = None
     """When the customer was last reminded of the bank transfer still to come."""
+    taken_at_fair: bool = False
+    """Placed by the customer on the fair's iPad (ADR 0057); counts as a fair sale."""
     lines: list[OrderLine] = field(default_factory=list)
     payments: list[Payment] = field(default_factory=list)
 
@@ -852,7 +864,8 @@ class Order:
         """
         if self.status is not OrderStatus.PENDING_PAYMENT:
             return None
-        timeout = BANK_TRANSFER_TIMEOUT if self.pays_by_transfer else PAYMENT_TIMEOUT
+        by_hand = any(payment.by_hand for payment in self.payments)
+        timeout = BANK_TRANSFER_TIMEOUT if by_hand else PAYMENT_TIMEOUT
         return self.placed_at + timeout
 
     def is_overdue(self, now: datetime) -> bool:
@@ -901,6 +914,46 @@ class Order:
         ]
 
     @property
+    def pays_at_stand(self) -> bool:
+        """The customer pays at the fair stand (ADR 0057)."""
+        return any(payment.provider == AT_STAND for payment in self.payments)
+
+    @property
+    def awaited_by_hand(self) -> Payment | None:
+        """The payment the staff will book by hand (transfer or at the stand), if open."""
+        payment = self.pending_payment
+        return payment if payment is not None and payment.by_hand else None
+
+    def choose_stand_payment(
+        self,
+        *,
+        payment_id: UUID,
+        idempotency_key: UUID,
+        request_fingerprint: str,
+        now: datetime,
+    ) -> list[DomainEvent]:
+        """The customer pays at the fair stand; the staff book it once they took the money."""
+        if self.status is not OrderStatus.PENDING_PAYMENT or self.pending_payment is not None:
+            raise OrderNotPayableError
+        self.payments.append(
+            Payment(
+                id=payment_id,
+                order_id=self.id,
+                provider=AT_STAND,
+                provider_ref=self.number,
+                status=PaymentStatus.PENDING,
+                amount_cents=self.total_cents,
+                idempotency_key=idempotency_key,
+                request_fingerprint=request_fingerprint,
+                failure_code=None,
+                created_at=now,
+                updated_at=now,
+            )
+        )
+        self.updated_at = now
+        return []
+
+    @property
     def awaited_transfer(self) -> Payment | None:
         """The bank transfer this order waits for, if it waits for one."""
         payment = self.pending_payment
@@ -928,8 +981,9 @@ class Order:
         )
 
     def confirm_bank_transfer(self, now: datetime) -> list[DomainEvent]:
-        """The transfer is in the shop's account: the order is paid and binding."""
-        payment = self.awaited_transfer
+        """The transfer is in the shop's account (or the money taken at the fair stand):
+        the order is paid and binding."""
+        payment = self.awaited_by_hand
         if payment is None or self.status is not OrderStatus.PENDING_PAYMENT:
             msg = "the order does not wait for a bank transfer"
             raise InvalidOrderStateError(msg)
@@ -1126,8 +1180,8 @@ class Order:
         refund_cents = payment.refundable_cents if payment is not None else 0
         if payment is not None:
             payment.refund(now)
-        # Nobody waits for a transfer to a cancelled order any more.
-        waiting = self.awaited_transfer
+        # Nobody waits for a transfer (or at the stand) for a cancelled order any more.
+        waiting = self.awaited_by_hand
         if waiting is not None:
             waiting.settle(
                 PaymentOutcome(progress=PaymentProgress.FAILED, failure_code="cancelled"), now

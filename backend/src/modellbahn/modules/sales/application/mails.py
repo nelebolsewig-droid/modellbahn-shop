@@ -93,6 +93,8 @@ def received_mail(
     bank_transfer: bool = False,
 ) -> MailContent:
     """The confirmation of receipt (§ 312i BGB), with the way to pay."""
+    if order.pays_at_stand:
+        return _received_at_stand_mail(order, base_url=base_url, shop_name=shop_name)
     due = order.payment_due_at
     deadline = (
         f" Bitte bezahle bis {_local_time(due)}; danach stornieren wir sie automatisch."
@@ -122,6 +124,24 @@ def received_mail(
             "Die Bestätigung der Zahlung kommt in einer eigenen E-Mail.",
             *fair_hint(next_fair, base_url=base_url),
         ),
+    )
+
+
+def _received_at_stand_mail(order: Order, *, base_url: str, shop_name: str) -> MailContent:
+    """Ordered on the fair's iPad, paid at the stand (ADR 0057)."""
+    return MailContent(
+        subject=f"Bestellung {order.number} eingegangen",
+        greeting=_greeting(order),
+        paragraphs=(
+            f"schön, dass du uns am Messestand besucht hast, und danke für deine Bestellung bei "
+            f"{shop_name}! Du bezahlst direkt bei uns am Stand; sobald die Zahlung gebucht ist, "
+            "ist die Bestellung verbindlich und du bekommst eine eigene Bestätigung.",
+            dispatch_note(order),
+            f"Bestellnummer {order.number}:",
+        ),
+        rows=_rows(order),
+        action=MailAction(label="Bestellung ansehen", url=status_link(base_url, order)),
+        closing=(),
     )
 
 

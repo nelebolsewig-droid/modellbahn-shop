@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 from modellbahn.modules.sales.domain.errors import InvalidOrderStateError
 from modellbahn.modules.sales.domain.model import (
+    AT_STAND,
     VAT_PERCENT,
     Order,
     OrderStatus,
@@ -141,6 +142,8 @@ def _payment_note(order: Order) -> str:
         return f"Bezahlt über eBay{paid}."
     if payment is not None and payment.by_transfer:
         return f"Bezahlt per Überweisung{paid}."
+    if payment is not None and payment.provider == AT_STAND:
+        return f"Bezahlt am Messestand{paid}."
     return f"Bezahlt per Karte (SumUp){paid}."
 
 

@@ -9,6 +9,7 @@ from sqlalchemy import inspect
 from sqlalchemy.orm import composite, relationship
 
 from modellbahn.modules.sales.domain.invoices import Invoice
+from modellbahn.modules.sales.domain.kiosks import Kiosk
 from modellbahn.modules.sales.domain.labels import ShippingLabel
 from modellbahn.modules.sales.domain.model import (
     Cart,
@@ -42,6 +43,7 @@ def start_mappers() -> None:
             )
         },
     )
+    mapper_registry.map_imperatively(Kiosk, tables.kiosks)
     mapper_registry.map_imperatively(ShippingLabel, tables.shipping_labels)
     mapper_registry.map_imperatively(Invoice, tables.invoices)
     mapper_registry.map_imperatively(Withdrawal, tables.withdrawals)

@@ -27,6 +27,7 @@ from modellbahn.modules.sales.domain.labels import (
 from modellbahn.modules.sales.domain.model import (
     CANCEL_NOTE_MAX_LENGTH,
     CARRIER_MAX_LENGTH,
+    CART_MAX_LINES,
     EMAIL_MAX_LENGTH,
     LINE_MAX_QUANTITY,
     REPAY_HOLDER_MAX_LENGTH,
@@ -511,6 +512,9 @@ class OrderSummaryOut(BaseModel):
         default=False,
         description="All the money went back, e.g. after a withdrawal: no longer on its way.",
     )
+    taken_at_fair: bool = Field(
+        default=False, description="Placed by the customer on the fair's iPad (ADR 0057)."
+    )
 
     @classmethod
     def from_order(cls, order: Order) -> Self:
@@ -526,6 +530,7 @@ class OrderSummaryOut(BaseModel):
             recipient=order.shipping_address.recipient,
             guest=order.is_guest_order,
             refunded=order.total_cents > 0 and order.refunded_cents >= order.total_cents,
+            taken_at_fair=order.taken_at_fair,
         )
 
 
@@ -629,6 +634,9 @@ class AdminOrderOut(OrderOut):
         default=None,
         description="When the customer was last reminded of the bank transfer still to come.",
     )
+    taken_at_fair: bool = Field(
+        default=False, description="Placed by the customer on the fair's iPad (ADR 0057)."
+    )
 
     @classmethod
     def from_details(cls, details: OrderDetails, *, bank: BankAccount | None = None) -> Self:
@@ -644,6 +652,7 @@ class AdminOrderOut(OrderOut):
             external_ref=order.external_ref,
             repayment=RepaymentOut.from_order(order),
             payment_reminded_at=order.payment_reminded_at,
+            taken_at_fair=order.taken_at_fair,
         )
 
 
@@ -894,3 +903,50 @@ class SalesReportOut(BaseModel):
             end=report.end,
             lines=[SoldLineOut.from_line(line) for line in report.lines],
         )
+
+
+# --- The fair's iPad (ADR 0057) ---------------------------------------------------------
+
+
+class KioskLineIn(_Request):
+    variant_id: UUID
+    quantity: int = Field(ge=1, le=LINE_MAX_QUANTITY)
+
+
+class KioskQuoteIn(_Request):
+    """What the customer picked so far, and where it goes (for the shipping)."""
+
+    lines: list[KioskLineIn] = Field(max_length=CART_MAX_LINES)
+    country_code: str = Field(default="DE", max_length=2, examples=["DE"])
+
+
+class KioskOrderIn(_Request):
+    """The order typed on the fair's iPad."""
+
+    lines: list[KioskLineIn] = Field(min_length=1, max_length=CART_MAX_LINES)
+    email: str = Field(max_length=254)
+    address: AddressIn
+    payment: Literal["stand", "bank_transfer"] = Field(
+        description="``stand``: paid at the stand right away (the staff book it); "
+        "``bank_transfer``: payment in advance, the bank details come by e-mail."
+    )
+    expected_total_cents: Cents
+
+
+class KioskOut(BaseModel):
+    """The running kiosk of this device."""
+
+    expires_at: datetime
+    bank_transfer: bool = Field(description="Payment in advance can be offered.")
+    fair_name: str | None = Field(
+        default=None, description="The fair of today or the next one, for the heading."
+    )
+
+
+class KioskOrderOut(BaseModel):
+    """What the customer sees after ordering: the number and how to pay."""
+
+    number: str = Field(examples=["MB-2026-00042"])
+    email: str
+    payment: Literal["stand", "bank_transfer"]
+    totals: TotalsOut

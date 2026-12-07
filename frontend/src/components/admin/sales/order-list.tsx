@@ -233,6 +233,8 @@ function OrderRow({ order, fresh }: { order: OrderSummaryOut; fresh: boolean }) 
             <span className="truncate font-medium">{order.recipient}</span>
             {order.channel === "ebay" ? (
               <ChannelBadge />
+            ) : order.taken_at_fair ? (
+              <ChannelBadge label="Messe" />
             ) : order.guest ? (
               <span className="shrink-0 rounded-none border border-line px-2 text-hint text-ink-tertiary">Gast</span>
             ) : null}
