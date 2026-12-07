@@ -13,6 +13,7 @@ import { MakingStart, madeToOrder } from "@/components/admin/sales/making-start"
 import { RefundPanel } from "@/components/admin/sales/refund-panel";
 import { RefundRefusal, refusalOf } from "@/components/admin/sales/refund-refusal";
 import { RepaymentPanel, hasRepayment } from "@/components/admin/sales/repayment-panel";
+import { ReturnLabels } from "@/components/admin/sales/return-labels";
 import { LabelReprint, ShippingLabelDesk, useActiveLabel } from "@/components/admin/sales/shipping-label";
 import { TransferBooking, awaitedTransfer, paidByTransfer } from "@/components/admin/sales/transfer-booking";
 import { OrderWithdrawals } from "@/components/admin/sales/withdrawals";
@@ -97,6 +98,7 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
   const queryClient = useQueryClient();
   const order = useGetOrder(orderId);
   const pickList = useGetPickList(orderId, { query: { enabled: hasPickList(order.data) } });
+  const setup = useGetShippingSetup();
   // A payment, a colleague's dispatch or a piece picked on the phone shows up without reloading.
   const stream = useEventStream({
     url: ADMIN_EVENTS_URL,
@@ -219,6 +221,11 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
               <Dispatch order={data} pickList={pickList.data} onShipped={store} />
             </div>
           </Panel>
+          {data.status === "shipped" && setup.data ? (
+            <Panel title="Rücksendung">
+              <ReturnLabels order={data} setup={setup.data} fromEbay={fromEbay} />
+            </Panel>
+          ) : null}
           {data.status === "shipped" || data.invoices.length > 0 ? (
             <Panel title="Rechnungen">
               <Invoices order={data} />

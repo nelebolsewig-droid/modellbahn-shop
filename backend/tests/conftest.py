@@ -260,6 +260,7 @@ WRITABLE_TABLES = (
     "sales.invoices",
     "sales.invoice_counters",
     "sales.shipping_labels",
+    "sales.return_labels",
     "sales.cart_lines",
     "sales.carts",
     "sales.payments",

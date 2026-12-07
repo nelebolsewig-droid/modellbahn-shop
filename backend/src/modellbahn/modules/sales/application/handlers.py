@@ -38,6 +38,7 @@ from modellbahn.modules.sales.domain.events import (
     OrderRefunded,
     OrderShipped,
     PaymentReminderDue,
+    ReturnLabelBooked,
     WithdrawalReceived,
 )
 from modellbahn.modules.sales.domain.model import Order, OrderStatus
@@ -84,6 +85,7 @@ class SalesHandlers:
         registry.register(BankTransferChosen, self.send_transfer_details)
         registry.register(PaymentReminderDue, self.send_payment_reminder)
         registry.register(OrderShipped, self.send_shipped_notice)
+        registry.register(ReturnLabelBooked, self.send_return_label)
         registry.register(OrderCancelled, self.send_cancellation_notice)
         registry.register(OrderRefunded, self.send_refund_notice)
         registry.register(WithdrawalReceived, self.confirm_withdrawal)
@@ -264,6 +266,28 @@ class SalesHandlers:
             )
             attachments = (MailAttachment(invoice.filename, invoice.document),) if invoice else ()
             await self._send(event, order, content, attachments=attachments)
+
+    async def send_return_label(self, event: ReturnLabelBooked) -> None:
+        """The return label goes to the customer: PDF and QR code (ADR 0057)."""
+        order = await self._order(event)
+        if order is None:
+            return
+        async with self._uow() as uow:
+            label = await uow.return_labels.get(event.label_id)
+        if label is None:  # pragma: no cover - return labels are never deleted
+            return
+        attachments = [MailAttachment(label.filename, label.document)]
+        if label.qr_code:
+            attachments.append(
+                MailAttachment(f"QR-Code-{label.shipment_number}.png", label.qr_code, "image/png")
+            )
+        content = mails.return_label_mail(
+            order,
+            shipment_number=label.shipment_number,
+            with_qr=label.qr_code is not None,
+            base_url=self._base_url,
+        )
+        await self._send(event, order, content, attachments=attachments)
 
     async def send_cancellation_notice(self, event: OrderCancelled) -> None:
         order = await self._order(event)

@@ -56,6 +56,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentStatus,
     SalesChannel,
 )
+from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.sales.infrastructure.mapping import start_mappers
 from modellbahn.modules.sales.infrastructure.tables import (
@@ -68,6 +69,7 @@ from modellbahn.modules.sales.infrastructure.tables import (
     order_number_seq,
     orders,
     payments,
+    return_labels,
     shipping_labels,
     withdrawals,
 )
@@ -283,6 +285,25 @@ class SqlLabelRepository:
         return (await self._session.execute(statement)).scalars().one_or_none()
 
     def add(self, label: ShippingLabel) -> None:
+        self._session.add(label)
+
+
+class SqlReturnLabelRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, label_id: UUID) -> ReturnLabel | None:
+        return await self._session.get(ReturnLabel, label_id)
+
+    async def for_order(self, order_id: UUID) -> list[ReturnLabel]:
+        statement = (
+            select(ReturnLabel)
+            .where(return_labels.c.order_id == order_id)
+            .order_by(return_labels.c.created_at)
+        )
+        return list((await self._session.execute(statement)).scalars())
+
+    def add(self, label: ReturnLabel) -> None:
         self._session.add(label)
 
 
@@ -620,6 +641,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
     addresses: SqlAddressRepository
     withdrawals: SqlWithdrawalRepository
     labels: SqlLabelRepository
+    return_labels: SqlReturnLabelRepository
     invoices: SqlInvoiceRepository
     catalog: SqlCatalog
     images: SqlImages
@@ -643,6 +665,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
         self.addresses = SqlAddressRepository(session)
         self.withdrawals = SqlWithdrawalRepository(session)
         self.labels = SqlLabelRepository(session)
+        self.return_labels = SqlReturnLabelRepository(session)
         self.invoices = SqlInvoiceRepository(session)
         self.catalog = SqlCatalog(self)
         self.images = SqlImages(self, self._public_base_url)

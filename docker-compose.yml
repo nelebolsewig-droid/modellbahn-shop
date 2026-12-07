@@ -89,6 +89,7 @@ x-backend-env: &backend-env
   MB_DHL_PRINT_FORMAT:
   MB_DHL_DEFAULT_WEIGHT_G:
   MB_DHL_GOGREEN_PLUS:
+  MB_DHL_RETURN_RECEIVER_ID:
   # Workshop automation and the morning overview (ADR 0034, 0045)
   MB_AUTOPLAN:
   MB_PRINTER_BRIDGE_TOKEN:

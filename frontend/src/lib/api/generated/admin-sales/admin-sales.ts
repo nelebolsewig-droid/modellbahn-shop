@@ -42,6 +42,9 @@ import type {
   RefundIn,
   RepaymentAccountIn,
   RepaymentListOut,
+  ReturnLabelIn,
+  ReturnLabelListOut,
+  ReturnLabelOut,
   SalesReportOut,
   ShipIn,
   ShippingLabelOut,
@@ -1222,6 +1225,303 @@ export function useGetRepaymentGirocode<TData = Awaited<ReturnType<typeof getRep
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetRepaymentGirocodeQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListReturnLabelsUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/return-labels`
+}
+
+/**
+ * @summary The order's return labels, oldest first
+ */
+export const listReturnLabels = async (orderId: string, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnLabelListOut> => {
+
+  return apiFetch<ReturnLabelListOut>(getListReturnLabelsUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReturnLabelsQueryKey = (orderId: string,) => {
+    return [
+    `/api/v1/admin/orders/${orderId}/return-labels`
+    ] as const;
+    }
+
+
+export const getListReturnLabelsQueryOptions = <TData = Awaited<ReturnType<typeof listReturnLabels>>, TError = ErrorType<Problem | ValidationProblem>>(orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReturnLabelsQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReturnLabels>>> = ({ signal }) => listReturnLabels(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListReturnLabelsQueryResult = NonNullable<Awaited<ReturnType<typeof listReturnLabels>>>
+export type ListReturnLabelsQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useListReturnLabels<TData = Awaited<ReturnType<typeof listReturnLabels>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReturnLabels>>,
+          TError,
+          Awaited<ReturnType<typeof listReturnLabels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReturnLabels<TData = Awaited<ReturnType<typeof listReturnLabels>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReturnLabels>>,
+          TError,
+          Awaited<ReturnType<typeof listReturnLabels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReturnLabels<TData = Awaited<ReturnType<typeof listReturnLabels>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The order's return labels, oldest first
+ */
+
+export function useListReturnLabels<TData = Awaited<ReturnType<typeof listReturnLabels>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReturnLabels>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListReturnLabelsQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getBookReturnLabelUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/return-labels`
+}
+
+/**
+ * ADR 0057: DHL Retoure, from the customer's shipping address to the shop. The label (PDF) and its QR code go to the customer; the Stellwerk can open it too.
+ * @summary Book a return label for a shipped order; the customer gets it by e-mail
+ */
+export const bookReturnLabel = async (orderId: string,
+    returnLabelIn: ReturnLabelIn, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnLabelOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<ReturnLabelOut>(getBookReturnLabelUrl(orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(returnLabelIn)
+  }
+);}
+
+
+
+
+
+export const getBookReturnLabelMutationKey = () => ['bookReturnLabel'] as const;
+
+export const getBookReturnLabelMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookReturnLabel>>, TError,BookReturnLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bookReturnLabel>>, TError,BookReturnLabelMutationVariables, TContext> => {
+
+const mutationKey = getBookReturnLabelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bookReturnLabel>>, BookReturnLabelMutationVariables> = (props) => {
+          const {orderId,data} = props ?? {};
+
+          return  bookReturnLabel(orderId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BookReturnLabelMutationResult = NonNullable<Awaited<ReturnType<typeof bookReturnLabel>>>
+    export type BookReturnLabelMutationBody = ReturnLabelIn
+    export type BookReturnLabelMutationError = ErrorType<Problem | ValidationProblem>
+    export type BookReturnLabelMutationVariables = {orderId: string;data: ReturnLabelIn}
+
+    /**
+ * @summary Book a return label for a shipped order; the customer gets it by e-mail
+ */
+export const useBookReturnLabel = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookReturnLabel>>, TError,BookReturnLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof bookReturnLabel>>,
+        TError,
+        BookReturnLabelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBookReturnLabelMutationOptions(options), queryClient);
+    }
+    export const getGetReturnLabelDocumentUrl = (orderId: string,
+    labelId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/return-labels/${labelId}.pdf`
+}
+
+/**
+ * @summary A return label as a PDF
+ */
+export const getReturnLabelDocument = async (orderId: string,
+    labelId: string, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getGetReturnLabelDocumentUrl(orderId,labelId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReturnLabelDocumentQueryKey = (orderId: string,
+    labelId: string,) => {
+    return [
+    `/api/v1/admin/orders/${orderId}/return-labels/${labelId}.pdf`
+    ] as const;
+    }
+
+
+export const getGetReturnLabelDocumentQueryOptions = <TData = Awaited<ReturnType<typeof getReturnLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReturnLabelDocumentQueryKey(orderId,labelId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReturnLabelDocument>>> = ({ signal }) => getReturnLabelDocument(orderId,labelId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined && labelId !== null && labelId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReturnLabelDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof getReturnLabelDocument>>>
+export type GetReturnLabelDocumentQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useGetReturnLabelDocument<TData = Awaited<ReturnType<typeof getReturnLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReturnLabelDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getReturnLabelDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReturnLabelDocument<TData = Awaited<ReturnType<typeof getReturnLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReturnLabelDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getReturnLabelDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReturnLabelDocument<TData = Awaited<ReturnType<typeof getReturnLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A return label as a PDF
+ */
+
+export function useGetReturnLabelDocument<TData = Awaited<ReturnType<typeof getReturnLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReturnLabelDocumentQueryOptions(orderId,labelId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

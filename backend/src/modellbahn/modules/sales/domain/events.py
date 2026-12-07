@@ -129,6 +129,17 @@ class OrderRefunded(_OrderEvent):
 
 @domain_event
 @dataclass(frozen=True, kw_only=True)
+class ReturnLabelBooked(_OrderEvent):
+    """A return label was booked for a shipped order; it goes to the customer (ADR 0057)."""
+
+    event_type: ClassVar[str] = "sales.order.return_label_booked"
+    aggregate_type: ClassVar[str] = ORDER_AGGREGATE
+
+    label_id: UUID
+
+
+@domain_event
+@dataclass(frozen=True, kw_only=True)
 class BankTransferChosen(_OrderEvent):
     """The customer will pay in advance by bank transfer; they get the bank details."""
 

@@ -72,7 +72,7 @@ export function parseWeight(
 }
 
 /** DHL's own words if it refused the label, else null. */
-function carrierReasonOf(error: unknown): string | null {
+export function carrierReasonOf(error: unknown): string | null {
   return isApiProblem(error) && error.code === "carrier_rejected"
     ? error.detail
     : null;
@@ -401,7 +401,7 @@ export function LabelReprint({
   );
 }
 
-function CarrierReason({
+export function CarrierReason({
   carrier,
   reason,
 }: {

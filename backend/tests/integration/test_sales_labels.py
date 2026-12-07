@@ -22,7 +22,13 @@ from modellbahn.modules.sales.application.checkout import CheckoutService
 from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
-from modellbahn.modules.sales.application.ports import BookedLabel, LabelRequest
+from modellbahn.modules.sales.application.ports import (
+    BookedLabel,
+    BookedReturn,
+    LabelRequest,
+    ReturnRequest,
+)
+from modellbahn.modules.sales.application.returns import ReturnLabelService
 from modellbahn.modules.sales.domain.errors import (
     CarrierRejectedError,
     CarrierUnavailableError,
@@ -37,6 +43,7 @@ from modellbahn.modules.sales.domain.events import OrderCancelled
 from modellbahn.modules.sales.domain.labels import LabelStatus, ShippingProduct
 from modellbahn.modules.sales.domain.model import OrderStatus
 from modellbahn.modules.sales.infrastructure.carriers import TEST_SHIPPER, NoCarrier, TestCarrier
+from modellbahn.modules.sales.infrastructure.returns import NoReturns, TestReturns
 from modellbahn.platform.clock import FixedClock
 from modellbahn.platform.mail import InMemoryMailer
 from tests.conftest import Deliver
@@ -481,3 +488,68 @@ class TestDispatch:
         await labels.book(order_id)
         shipped = (await orders.ship(order_id, carrier="Hermes", tracking_number="H123")).order
         assert (shipped.carrier, shipped.tracking_number) == ("Hermes", "H123")
+
+
+class QrReturns(TestReturns):
+    """Like DHL: a PDF and a QR code for the counter."""
+
+    async def book_return(self, request: ReturnRequest) -> BookedReturn:
+        booked = await super().book_return(request)
+        return BookedReturn(
+            shipment_number=booked.shipment_number, document=booked.document, qr_code=b"\x89PNG"
+        )
+
+
+class TestReturnLabels:
+    async def test_a_shipped_order_gets_a_return_label_by_mail(
+        self,
+        sales_uow: UnitOfWorkFactory,
+        clock: FixedClock,
+        labels: ShippingLabelService,
+        carts: CartService,
+        checkout: CheckoutService,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+        locations: LocationService,
+        units: UnitService,
+        painted: UUID,
+    ) -> None:
+        carrier = QrReturns()
+        returns = ReturnLabelService(
+            uow_factory=sales_uow, clock=clock, carrier=carrier, default_weight_g=1000
+        )
+        await stock_up(locations, units, painted)
+        order_id = await paid_order(carts, checkout, painted)
+        await deliver()
+        with pytest.raises(InvalidOrderStateError):  # not shipped yet
+            await returns.book(order_id)
+        await labels.book(order_id, ship=True)
+        await deliver()
+
+        label = await returns.book(order_id, weight_g=700)
+
+        assert label.weight_g == 700
+        assert carrier.requests[0].shipper.country == "DEU"
+        assert carrier.requests[0].reference.startswith("MB-")
+        assert [found.id for found in await returns.for_order(order_id)] == [label.id]
+        assert (await returns.get(order_id, label.id)).document.startswith(b"%PDF")
+        with pytest.raises(LabelNotFoundError):
+            await returns.get(uuid4(), label.id)
+        await deliver()
+        mail = mails_to(mailer, CUSTOMER)[-1]
+        assert mail.subject.startswith("Dein Rücksendeschein")
+        assert label.shipment_number in mail.text
+        assert "QR-Code" in mail.text
+        pdf, qr = mail.attachments
+        assert pdf.filename == f"Ruecksendeschein-{label.shipment_number}.pdf"
+        assert (qr.content_type, qr.content) == ("image/png", b"\x89PNG")
+
+    async def test_without_dhl_retoure_nothing_is_booked(
+        self, sales_uow: UnitOfWorkFactory, clock: FixedClock
+    ) -> None:
+        returns = ReturnLabelService(
+            uow_factory=sales_uow, clock=clock, carrier=NoReturns(), default_weight_g=1000
+        )
+        assert not returns.books_returns
+        with pytest.raises(CarrierUnavailableError):
+            await returns.book(uuid4())

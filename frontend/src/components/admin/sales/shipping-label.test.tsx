@@ -343,6 +343,54 @@ describe("shipping label at the order desk", () => {
   });
 });
 
+describe("return labels at the order desk", () => {
+  it("books a return label for a shipped order and lists it", async () => {
+    const RETURNS = "GET /api/v1/admin/orders/o1/return-labels";
+    const BOOK_RETURN = "POST /api/v1/admin/orders/o1/return-labels";
+    const RETURN = {
+      id: "r1",
+      carrier: "DHL",
+      shipment_number: "999990062340",
+      weight_g: 1000,
+      has_qr_code: true,
+      created_at: "2026-12-07T10:00:00Z",
+    };
+    let booked = false;
+    routeFetch(fetchMock, {
+      [ORDER]: () =>
+        jsonResponse(
+          adminOrder({
+            status: "shipped",
+            shipped_at: "2026-10-25T14:00:00Z",
+            carrier: "DHL",
+            tracking_number: BOOKED.shipment_number,
+          }),
+        ),
+      [PICK_LIST]: () => jsonResponse({ ...PACKED, order_status: "shipped" }),
+      [SETUP]: () => jsonResponse({ ...DHL_SETUP, books_returns: true }),
+      [LABEL]: () => jsonResponse(BOOKED),
+      [RETURNS]: () => jsonResponse({ items: booked ? [RETURN] : [] }),
+      [BOOK_RETURN]: () => {
+        booked = true;
+        return jsonResponse(RETURN, 201);
+      },
+    });
+    renderWithQueryClient(
+      <OrderDesk orderId="o1" staffRole="packer" onStreamClosed={vi.fn()} />,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Retourenlabel erstellen" }),
+    );
+
+    expect(
+      await screen.findByRole("link", { name: "Retourenlabel öffnen" }),
+    ).toHaveAttribute("href", "/api/v1/admin/orders/o1/return-labels/r1.pdf");
+    const [request] = requestsTo(fetchMock, BOOK_RETURN);
+    expect(request?.body).toEqual({ weight_g: 1000 });
+  });
+});
+
 describe("parseWeight", () => {
   it.each([
     ["850", 850],
