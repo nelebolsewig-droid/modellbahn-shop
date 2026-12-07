@@ -12,9 +12,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { FairImageOut } from './fairImageOut';
+import type { PhotoLayout } from './photoLayout';
 
 export interface HelpTopicOut {
   id: string;
+  photo_layout: PhotoLayout;
   photos: FairImageOut[];
   published: boolean;
   summary: string;

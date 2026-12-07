@@ -7,6 +7,7 @@ import { SHOP_NAME } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 import { AccountLink } from "./account-link";
+import { LanguageMenu } from "./language-menu";
 import { Wordmark } from "./wordmark";
 
 // On phones only the catalogue fits beside the wordmark, cart and account (at 390 px "Termine"
@@ -45,6 +46,7 @@ export function SiteHeader() {
               );
             })}
           </nav>
+          <LanguageMenu />
           <CartLink />
           <nav aria-label="Kundenkonto">
             <AccountLink />

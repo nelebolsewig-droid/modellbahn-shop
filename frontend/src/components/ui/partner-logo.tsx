@@ -1,10 +1,10 @@
 import { labelName } from "@/lib/catalog/filters";
 import { cn } from "@/lib/utils";
 
-/** The partner labels with a logo of their own under public/partner/<label>.svg. */
-const LOGOS: Record<string, { src: string; ratio: number }> = {
-  "vehicle-world": { src: "/partner/vehicle-world.svg", ratio: 220 / 48 },
-  milmod: { src: "/partner/milmod.svg", ratio: 170 / 48 },
+/** The partner labels with their own logo under public/partner/ (cut out, transparent). */
+const LOGOS: Record<string, { src: string; ratio: number; name: string }> = {
+  "vehicle-world": { src: "/partner/vehicle-world.webp", ratio: 387 / 192, name: "Vehicle World" },
+  milmod: { src: "/partner/milmod.webp", ratio: 342 / 192, name: "MilMod" },
 };
 
 /** Is ``label`` a partner's (not adp's own)? */
@@ -18,12 +18,11 @@ export function isPartnerLabel(label: string | null | undefined): label is strin
  */
 export function PartnerLogo({ label, className }: { label: string; className?: string }) {
   const logo = LOGOS[label];
-  const name = labelName(label);
   if (!logo) {
-    return <span className={cn("font-bold text-ink", className)}>{name}</span>;
+    return <span className={cn("font-bold text-ink", className)}>{labelName(label)}</span>;
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise
-    <img src={logo.src} alt={name} className={cn("block w-auto", className)} style={{ aspectRatio: logo.ratio }} />
+    // eslint-disable-next-line @next/next/no-img-element -- a small logo, nothing to optimise
+    <img src={logo.src} alt={logo.name} className={cn("block w-auto", className)} style={{ aspectRatio: logo.ratio }} />
   );
 }

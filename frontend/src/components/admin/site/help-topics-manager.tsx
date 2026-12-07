@@ -144,11 +144,37 @@ function TopicRow({ topic }: { topic: HelpTopicOut }) {
   );
 }
 
+const LAYOUTS = [
+  { value: "below", label: "Unter dem Text" },
+  { value: "beside", label: "Neben dem Text" },
+] as const;
+
+/** A tiny drawing of the page: text lines and a photo below or beside them. */
+function LayoutSketch({ beside }: { beside: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 28" className="h-7 w-10 shrink-0 text-ink-tertiary">
+      {beside ? (
+        <>
+          <path d="M3 6h14M3 11h14M3 16h10" stroke="currentColor" strokeWidth="2" />
+          <rect x="21" y="3" width="16" height="22" fill="var(--accent)" opacity="0.5" />
+        </>
+      ) : (
+        <>
+          <path d="M3 5h34M3 10h26" stroke="currentColor" strokeWidth="2" />
+          <rect x="3" y="14" width="16" height="11" fill="var(--accent)" opacity="0.5" />
+          <rect x="21" y="14" width="16" height="11" fill="var(--accent)" opacity="0.5" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function valuesOf(topic: HelpTopicOut): HelpTopicValues {
   return {
     title: topic.title,
     summary: topic.summary,
     text: topic.text,
+    photo_layout: topic.photo_layout,
     published: topic.published,
   };
 }
@@ -203,6 +229,27 @@ function TopicForm({ topic, onDone, onCancel }: TopicFormProps) {
           {(control) => <Textarea {...control} {...register("text")} rows={8} className="min-h-40" />}
         </FormField>
         <PhotoList value={photos} onChange={setPhotos} onBusy={setUploading} />
+        <fieldset>
+          <legend className="text-small font-medium text-ink">Fotos auf dem Rechner</legend>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {LAYOUTS.map((layout) => (
+              <label
+                key={layout.value}
+                className="flex cursor-pointer items-center gap-3 border border-line-strong bg-canvas p-3 text-small has-checked:border-accent has-checked:bg-accent-subtle"
+              >
+                <input
+                  type="radio"
+                  value={layout.value}
+                  {...register("photo_layout")}
+                  className="size-4 accent-[var(--selected)]"
+                />
+                <LayoutSketch beside={layout.value === "beside"} />
+                {layout.label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-hint text-ink-tertiary">Auf dem Handy stehen die Fotos immer unter dem Text.</p>
+        </fieldset>
       </div>
       <label className="mt-5 flex items-center gap-3 text-small">
         <input type="checkbox" {...register("published")} className="size-4 accent-[var(--selected)]" />

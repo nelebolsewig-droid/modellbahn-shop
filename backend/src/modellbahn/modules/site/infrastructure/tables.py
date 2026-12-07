@@ -146,9 +146,12 @@ help_topics = Table(
     Column("summary", Text, nullable=False),
     Column("text", Text, nullable=False),
     Column("photo_ids", ARRAY(Uuid), nullable=False),
+    # Where the photos stand beside the text (migration 0046).
+    Column("photo_layout", Text, nullable=False, server_default="below"),
     Column("published", Boolean, nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
     CheckConstraint("title <> ''", name="title"),
+    CheckConstraint("photo_layout IN ('below', 'beside')", name="photo_layout"),
     schema=SCHEMA,
 )

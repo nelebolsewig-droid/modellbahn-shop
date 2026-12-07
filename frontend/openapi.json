@@ -3185,6 +3185,11 @@
             "title": "Photo Ids",
             "type": "array"
           },
+          "photo_layout": {
+            "$ref": "#/components/schemas/PhotoLayout",
+            "default": "below",
+            "description": "Where the photos stand on a wide screen: below the text or beside it."
+          },
           "published": {
             "default": false,
             "title": "Published",
@@ -3239,6 +3244,9 @@
             "title": "Id",
             "type": "string"
           },
+          "photo_layout": {
+            "$ref": "#/components/schemas/PhotoLayout"
+          },
           "photos": {
             "items": {
               "$ref": "#/components/schemas/FairImageOut"
@@ -3274,6 +3282,7 @@
           "summary",
           "text",
           "photos",
+          "photo_layout",
           "published",
           "updated_at"
         ],
@@ -6776,6 +6785,15 @@
           "refunded"
         ],
         "title": "PaymentStatus",
+        "type": "string"
+      },
+      "PhotoLayout": {
+        "description": "Where a help topic's photos stand on a wide screen (phones always show them below).",
+        "enum": [
+          "below",
+          "beside"
+        ],
+        "title": "PhotoLayout",
         "type": "string"
       },
       "PickItemOut": {

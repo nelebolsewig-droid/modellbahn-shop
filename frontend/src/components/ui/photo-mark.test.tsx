@@ -19,7 +19,7 @@ describe("PhotoMark", () => {
 describe("PhotoMark of a partner", () => {
   it("shows the partner's logo instead of adp's wordmark", () => {
     render(<PhotoMark finishes={[]} partner="vehicle-world" />);
-    expect(screen.getByRole("img", { name: "Vehicle World" })).toHaveAttribute("src", "/partner/vehicle-world.svg");
+    expect(screen.getByRole("img", { name: "Vehicle World" })).toHaveAttribute("src", "/partner/vehicle-world.webp");
     expect(screen.queryByLabelText("adp-Modelle")).not.toBeInTheDocument();
   });
 });

@@ -11,6 +11,7 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+import type { PhotoLayout } from './photoLayout';
 
 export interface HelpTopicIn {
   /**
@@ -18,6 +19,8 @@ export interface HelpTopicIn {
      * @maxItems 12
      */
   photo_ids?: string[];
+  /** Where the photos stand on a wide screen: below the text or beside it. */
+  photo_layout?: PhotoLayout;
   published?: boolean;
   /** @maxLength 240 */
   summary?: string;

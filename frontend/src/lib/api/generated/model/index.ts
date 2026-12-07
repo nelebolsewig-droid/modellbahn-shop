@@ -182,6 +182,7 @@ export * from './paymentOut';
 export * from './paymentProvider';
 export * from './paymentProviderOut';
 export * from './paymentStatus';
+export * from './photoLayout';
 export * from './pickItemOut';
 export * from './pickListOut';
 export * from './pieceState';

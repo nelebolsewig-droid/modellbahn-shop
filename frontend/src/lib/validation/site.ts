@@ -133,9 +133,16 @@ export const helpTopicSchema = z.object({
     .refine((value) => codePoints(value) <= 120, { error: "Das Thema darf höchstens 120 Zeichen lang sein." }),
   summary: bounded(240, "Der Kurztext darf höchstens 240 Zeichen lang sein."),
   text: bounded(8000, "Der Text darf höchstens 8000 Zeichen lang sein."),
+  photo_layout: z.enum(["below", "beside"]),
   published: z.boolean(),
 });
 
 export type HelpTopicValues = z.input<typeof helpTopicSchema>;
 
-export const EMPTY_HELP_TOPIC: HelpTopicValues = { title: "", summary: "", text: "", published: true };
+export const EMPTY_HELP_TOPIC: HelpTopicValues = {
+  title: "",
+  summary: "",
+  text: "",
+  photo_layout: "below",
+  published: true,
+};
