@@ -83,6 +83,7 @@ describe("parseFeedEntry", () => {
       "sales.order.shipped",
       "sales.order.cancelled",
       "sales.order.refunded",
+      "sales.order.return_label_booked",
       "sales.withdrawal.received",
       "inventory.allocation.backordered",
       "inventory.parts.arrived",

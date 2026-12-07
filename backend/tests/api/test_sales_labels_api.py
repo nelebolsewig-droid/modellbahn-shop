@@ -16,11 +16,14 @@ from PIL import Image
 
 from modellbahn.main import create_app
 from modellbahn.modules.catalog.application.services import CatalogService, ProductDetails
+from modellbahn.modules.inventory.application.locations import LocationService
+from modellbahn.modules.inventory.application.units import UnitService
 from modellbahn.modules.media.application.services import MediaService
 from modellbahn.platform.config import CarrierMode, Settings
 from tests.api.helpers import assert_problem
 from tests.api.test_sales_api import ADMIN_ORDERS, checkout, pay, put_line
 from tests.conftest import Deliver
+from tests.inventory_support import stock_up
 from tests.media_support import InMemoryMediaStorage
 from tests.sales_support import shop_product, variant_id
 
@@ -68,6 +71,7 @@ class TestLabels:
             "carrier": "DHL",
             "default_weight_g": 1200,
             "issues_invoices": False,
+            "books_returns": True,
         }
         assert_problem(await client.get(SETUP), 401, "not_authenticated")
 
@@ -170,3 +174,39 @@ class TestWithoutCarrier:
         order_id = await paid_order(client, staff_client, painted)
         response = await staff_client.post(f"{ADMIN_ORDERS}/{order_id}/shipping-label", json={})
         assert_problem(response, 503, "carrier_unavailable")
+
+
+class TestReturnLabels:
+    async def test_a_return_label_for_a_shipped_order(
+        self,
+        client: AsyncClient,
+        staff_client: AsyncClient,
+        packer_client: AsyncClient,
+        locations: LocationService,
+        units: UnitService,
+        deliver: Deliver,
+        painted: UUID,
+    ) -> None:
+        await stock_up(locations, units, painted)
+        order_id = await paid_order(client, staff_client, painted)
+        await deliver()
+        returns_url = f"{ADMIN_ORDERS}/{order_id}/return-labels"
+        assert_problem(await packer_client.post(returns_url, json={}), 409, "invalid_order_state")
+        shipped = await staff_client.post(
+            f"{ADMIN_ORDERS}/{order_id}/ship", json={"carrier": "DHL", "tracking_number": "1"}
+        )
+        assert shipped.status_code == 200, shipped.text
+
+        booked = await packer_client.post(returns_url, json={"weight_g": 600})
+        assert booked.status_code == 201, booked.text
+        label: dict[str, Any] = booked.json()
+        assert (label["carrier"], label["weight_g"], label["has_qr_code"]) == ("DHL", 600, False)
+        assert (await packer_client.get(returns_url)).json() == {"items": [label]}
+
+        pdf = await packer_client.get(f"{returns_url}/{label['id']}.pdf")
+        assert pdf.status_code == 200
+        assert pdf.content.startswith(b"%PDF")
+        assert label["shipment_number"] in pdf.headers["content-disposition"]
+        assert_problem(
+            await packer_client.get(f"{returns_url}/{uuid4()}.pdf"), 404, "label_not_found"
+        )

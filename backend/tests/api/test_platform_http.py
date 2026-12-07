@@ -251,6 +251,18 @@ EXPECTED_OPERATIONS = {
         "getShippingLabelImage",
         "admin-sales",
     ),
+    ("POST", "/api/v1/admin/orders/{order_id}/return-labels"): (
+        "bookReturnLabel",
+        "admin-sales",
+    ),
+    ("GET", "/api/v1/admin/orders/{order_id}/return-labels"): (
+        "listReturnLabels",
+        "admin-sales",
+    ),
+    ("GET", "/api/v1/admin/orders/{order_id}/return-labels/{label_id}.pdf"): (
+        "getReturnLabelDocument",
+        "admin-sales",
+    ),
     ("GET", "/api/v1/admin/orders/{order_id}/invoices/{invoice_id}/document.pdf"): (
         "getInvoiceDocument",
         "admin-sales",

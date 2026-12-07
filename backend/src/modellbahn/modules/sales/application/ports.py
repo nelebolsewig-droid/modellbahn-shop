@@ -26,6 +26,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentOutcome,
     PaymentStart,
 )
+from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.site.contracts.next_fair import NextFair
 from modellbahn.platform.events import DomainEvent
@@ -409,6 +410,52 @@ class LabelRepository(Protocol):
     def add(self, label: ShippingLabel) -> None: ...
 
 
+@dataclass(frozen=True, slots=True)
+class ReturnRequest:
+    """What the carrier needs for a return label (ADR 0057): the customer sends it."""
+
+    reference: str
+    """The order number: printed on the label and kept by the carrier."""
+    shipper: LabelAddress
+    """The customer, where the parcel is picked up or handed in."""
+    weight_g: int
+
+
+@dataclass(frozen=True, slots=True)
+class BookedReturn:
+    shipment_number: str
+    document: bytes
+    """The label as a PDF."""
+    qr_code: bytes | None
+    """A PNG to show at the post office instead of a printed label, if the carrier sends one."""
+
+
+class ReturnCarrier(Protocol):
+    """The carrier's return service (ADR 0057); errors as with :class:`Carrier`."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def books_returns(self) -> bool:
+        """False while the contract has no returns (or no receiver is configured)."""
+        ...
+
+    async def book_return(self, request: ReturnRequest) -> BookedReturn: ...
+
+    async def aclose(self) -> None: ...
+
+
+class ReturnLabelRepository(Protocol):
+    async def get(self, label_id: UUID) -> ReturnLabel | None: ...
+
+    async def for_order(self, order_id: UUID) -> list[ReturnLabel]:
+        """The order's return labels, oldest first."""
+        ...
+
+    def add(self, label: ReturnLabel) -> None: ...
+
+
 class InvoiceRepository(Protocol):
     async def for_order(self, order_id: UUID) -> list[Invoice]:
         """The order's invoice and corrections, oldest first."""
@@ -454,6 +501,9 @@ class SalesUnitOfWork(Protocol):
 
     @property
     def labels(self) -> LabelRepository: ...
+
+    @property
+    def return_labels(self) -> ReturnLabelRepository: ...
 
     @property
     def invoices(self) -> InvoiceRepository: ...

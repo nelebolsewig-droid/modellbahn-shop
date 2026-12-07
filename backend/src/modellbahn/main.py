@@ -1,5 +1,6 @@
 """Composition root of the API process: ``uvicorn modellbahn.main:app``."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import partial
@@ -138,8 +139,9 @@ from modellbahn.modules.sales.application.kiosks import KioskService
 from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
 from modellbahn.modules.sales.application.payments import PaymentService
-from modellbahn.modules.sales.application.ports import Carrier, PaymentGateway
+from modellbahn.modules.sales.application.ports import Carrier, PaymentGateway, ReturnCarrier
 from modellbahn.modules.sales.application.report import SalesReportService
+from modellbahn.modules.sales.application.returns import ReturnLabelService
 from modellbahn.modules.sales.application.withdrawals import WithdrawalService
 from modellbahn.modules.sales.domain.delivery_notes import Sender
 from modellbahn.modules.sales.infrastructure.carriers import build_carrier, shipper_of
@@ -148,6 +150,7 @@ from modellbahn.modules.sales.infrastructure.invoices import ReportLabInvoiceRen
 from modellbahn.modules.sales.infrastructure.mapping import start_mappers as start_sales_mappers
 from modellbahn.modules.sales.infrastructure.payments import build_payment_gateway
 from modellbahn.modules.sales.infrastructure.repositories import sales_uow_factory
+from modellbahn.modules.sales.infrastructure.returns import build_returns
 from modellbahn.modules.site.api import admin as site_admin
 from modellbahn.modules.site.api import store as site_store
 from modellbahn.modules.site.api.deps import FAIR_NEWS_RATE_LIMITER
@@ -252,7 +255,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     hub = RealtimeHub(asyncpg_dsn(settings.database_url))
     marketplace = build_marketplace(settings, session_factory, clock)
     payment_gateway = build_payment_gateway(settings)
-    carrier = build_carrier(settings)
+    carrier, returns = build_carrier(settings), build_returns(settings)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -267,7 +270,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if marketplace is not None:
                 await marketplace.aclose()
             await payment_gateway.aclose()
-            await carrier.aclose()
+            await asyncio.gather(carrier.aclose(), returns.aclose())
             await engine.dispose()
 
     # The interactive documentation is a development aid; production does not expose it.
@@ -305,6 +308,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         clock=clock,
         gateway=payment_gateway,
         carrier=carrier,
+        returns=returns,
         settings=settings,
     )
     _attach_inventory_services(
@@ -497,6 +501,7 @@ def _attach_sales_services(
     clock: SystemClock,
     gateway: PaymentGateway,
     carrier: Carrier,
+    returns: ReturnCarrier,
     settings: Settings,
 ) -> None:
     app.state.cart_service = CartService(uow_factory=uow_factory, clock=clock)
@@ -512,6 +517,12 @@ def _attach_sales_services(
         clock=clock,
         carrier=carrier,
         shipper=shipper_of(settings),
+        default_weight_g=settings.dhl_default_weight_g,
+    )
+    app.state.return_label_service = ReturnLabelService(
+        uow_factory=uow_factory,
+        clock=clock,
+        carrier=returns,
         default_weight_g=settings.dhl_default_weight_g,
     )
     app.state.order_service = OrderService(uow_factory=uow_factory, clock=clock, gateway=gateway)

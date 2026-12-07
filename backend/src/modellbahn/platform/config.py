@@ -234,6 +234,11 @@ class Settings(BaseSettings):
     # shipments that do not ask for it ("wird automatisch GoGreen Plus hinzugebucht").
     dhl_gogreen_plus: bool = False
     dhl_api_url: str = ""
+    # Return labels (ADR 0057): the receiver ID of "DHL Retoure" from the business customer
+    # portal (Retoure > Empfänger), e.g. "deu". Empty: the contract has no returns yet, the
+    # Stellwerk offers none. The app in the developer portal needs the Returns API too.
+    dhl_return_receiver_id: str = ""
+    dhl_returns_api_url: str = ""
 
     # Payment in advance by bank transfer (ADR 0022): offered next to the provider as soon
     # as account holder and IBAN are set. The shop's own account, so it lives here only.

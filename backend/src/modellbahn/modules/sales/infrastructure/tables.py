@@ -356,6 +356,25 @@ shipping_labels = Table(
 )
 
 
+# Return labels for customers (ADR 0057): kept for the record, several per order possible.
+return_labels = Table(
+    "return_labels",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("order_id", Uuid, ForeignKey(orders.c.id, ondelete="RESTRICT"), nullable=False),
+    Column("carrier", Text, nullable=False),
+    Column("shipment_number", Text, nullable=False),
+    Column("weight_g", Integer, nullable=False),
+    Column("document", LargeBinary, nullable=False),
+    Column("qr_code", LargeBinary),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("shipment_number <> ''", name="shipment_number_not_empty"),
+    CheckConstraint("weight_g BETWEEN 10 AND 31500", name="weight_range"),
+    Index("return_labels_order_idx", "order_id", "created_at"),
+    schema=SCHEMA,
+)
+
+
 # Invoices and corrections (ADR 0038): issued once, never changed, kept for ten years.
 invoices = Table(
     "invoices",

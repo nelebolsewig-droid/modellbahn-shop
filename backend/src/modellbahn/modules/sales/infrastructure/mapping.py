@@ -20,6 +20,7 @@ from modellbahn.modules.sales.domain.model import (
     Payment,
     PostalAddress,
 )
+from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.sales.infrastructure import tables
 from modellbahn.platform.db import mapper_registry
@@ -46,6 +47,7 @@ def start_mappers() -> None:
     mapper_registry.map_imperatively(Kiosk, tables.kiosks)
     mapper_registry.map_imperatively(FairWish, tables.fair_wishes)
     mapper_registry.map_imperatively(ShippingLabel, tables.shipping_labels)
+    mapper_registry.map_imperatively(ReturnLabel, tables.return_labels)
     mapper_registry.map_imperatively(Invoice, tables.invoices)
     mapper_registry.map_imperatively(Withdrawal, tables.withdrawals)
     mapper_registry.map_imperatively(OrderLine, tables.order_lines)

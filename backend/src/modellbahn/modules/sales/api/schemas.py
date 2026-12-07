@@ -45,6 +45,7 @@ from modellbahn.modules.sales.domain.model import (
     SalesChannel,
     ShippingZone,
 )
+from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import (
     ORDER_REFERENCE_MAX_LENGTH,
     WITHDRAWAL_NAME_MAX_LENGTH,
@@ -803,6 +804,11 @@ class ShippingSetupOut(BaseModel):
         description="The shop writes invoices when orders ship (ADR 0038). False while the "
         "imprint or a tax number (MB_IMPRINT_VAT_ID or MB_IMPRINT_TAX_NUMBER) is missing.",
     )
+    books_returns: bool = Field(
+        default=False,
+        description="The Stellwerk books return labels for shipped orders (ADR 0057). False "
+        "until DHL Retoure is in the contract and MB_DHL_RETURN_RECEIVER_ID is set.",
+    )
 
 
 class LabelIn(_Request):
@@ -837,6 +843,39 @@ class ShippingLabelOut(BaseModel):
             print_format=label.print_format,
             created_at=label.created_at,
         )
+
+
+class ReturnLabelIn(_Request):
+    weight_g: int | None = Field(
+        default=None,
+        ge=LABEL_WEIGHT_MIN_G,
+        le=LABEL_WEIGHT_MAX_G,
+        description="Of the parcel coming back; the configured default if left out.",
+    )
+
+
+class ReturnLabelOut(BaseModel):
+    id: UUID
+    carrier: str = Field(examples=["DHL"])
+    shipment_number: str = Field(examples=["999990062340"])
+    weight_g: int
+    has_qr_code: bool
+    created_at: datetime
+
+    @classmethod
+    def from_label(cls, label: ReturnLabel) -> Self:
+        return cls(
+            id=label.id,
+            carrier=label.carrier,
+            shipment_number=label.shipment_number,
+            weight_g=label.weight_g,
+            has_qr_code=label.qr_code is not None,
+            created_at=label.created_at,
+        )
+
+
+class ReturnLabelListOut(BaseModel):
+    items: list[ReturnLabelOut]
 
 
 # --- Sales report (ADR 0039) ----------------------------------------------------------

@@ -224,6 +224,20 @@ wird es mit `./scripts/einrichten.sh dhl`: nur diese Stufe, danach der Neustart.
   jetzt echt buchen lassen?“ mit `y` bzw. `N` antworten. Ausgeschaltet wird die Nummer
   wieder von Hand eingetragen.
 
+### DHL-Retourenlabels
+
+Schickt ein Kunde etwas zurück, erstellt das Bestellpult unter „Rücksendung“ ein
+Retourenlabel (ADR 0057). Der Kunde bekommt es per E-Mail: als PDF zum Ausdrucken und als
+QR-Code für die DHL-Filiale (ohne Drucker). Geht nur bei versendeten Bestellungen.
+
+- **Voraussetzung:** „DHL Retoure“ steht im DHL-Vertrag, und bei der App im
+  DHL-Entwicklerportal ist die „Parcel DE Returns“-API eingeschaltet.
+- **Einschalten:** Im Geschäftskundenportal unter Retoure die Empfänger-ID ablesen
+  (z. B. `deu`), dann auf dem Server:
+  `sed -i "/^MB_DHL_RETURN_RECEIVER_ID=/d" .env && echo "MB_DHL_RETURN_RECEIVER_ID=deu" >> .env`
+  und neu starten. Ohne Empfänger-ID zeigt das Bestellpult nur einen Hinweis.
+- eBay-Bestellungen: Das Label öffnet ihr im Bestellpult und schickt es über eBay.
+
 ### Rechnungen
 
 Beim Versand schreibt der Shop die Rechnung (`RE-2026-00001`) und hängt sie als PDF an die

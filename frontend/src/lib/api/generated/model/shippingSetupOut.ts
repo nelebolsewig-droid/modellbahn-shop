@@ -18,6 +18,8 @@
 export interface ShippingSetupOut {
   /** False without a carrier (or without the shop's own address in the imprint): the staff type the shipment number in. */
   books_labels: boolean;
+  /** The Stellwerk books return labels for shipped orders (ADR 0057). False until DHL Retoure is in the contract and MB_DHL_RETURN_RECEIVER_ID is set. */
+  books_returns?: boolean;
   carrier: string;
   default_weight_g: number;
   /** The shop writes invoices when orders ship (ADR 0038). False while the imprint or a tax number (MB_IMPRINT_VAT_ID or MB_IMPRINT_TAX_NUMBER) is missing. */

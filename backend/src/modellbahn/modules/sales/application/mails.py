@@ -391,6 +391,32 @@ def shipped_mail(
     )
 
 
+def return_label_mail(
+    order: Order, *, shipment_number: str, with_qr: bool, base_url: str
+) -> MailContent:
+    """The return label for the customer (ADR 0057): PDF to print, QR code for the counter."""
+    hand_in = (
+        "Du hast keinen Drucker? Kein Problem: Zeig einfach den QR-Code aus dem Anhang in "
+        "einer DHL-Filiale oder einem Paketshop, dort wird das Label für dich gedruckt."
+        if with_qr
+        else "Druck das Label einfach aus und kleb es gut sichtbar auf das Paket."
+    )
+    return MailContent(
+        subject=f"Dein Rücksendeschein für Bestellung {order.number}",
+        greeting=_greeting(order),
+        paragraphs=(
+            f"hier ist dein kostenloser Rücksendeschein für die Bestellung {order.number}. "
+            "Das DHL-Label hängt als PDF an dieser E-Mail.",
+            hand_in,
+            "Pack die Teile bitte gut ein, damit nichts zerbricht. Gib das Paket in einer "
+            f"DHL-Filiale, einem Paketshop oder an einer Packstation ab. Die Sendungsnummer "
+            f"ist {shipment_number}.",
+        ),
+        action=MailAction(label="Bestellung ansehen", url=status_link(base_url, order)),
+        closing=("Sobald das Paket bei uns ist, melden wir uns bei dir.",),
+    )
+
+
 def cancelled_mail(
     order: Order, *, base_url: str, refunded: bool, by_transfer: bool = False
 ) -> MailContent:
