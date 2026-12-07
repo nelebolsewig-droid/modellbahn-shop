@@ -27,6 +27,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  GetStoreNavigationParams,
+  GetStoreProductParams,
   ListStoreProductsParams,
   NavigationOut,
   Problem,
@@ -58,20 +60,27 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetStoreNavigationUrl = () => {
+export const getGetStoreNavigationUrl = (params?: GetStoreNavigationParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/navigation`
+  return stringifiedParams.length > 0 ? `/api/v1/store/navigation?${stringifiedParams}` : `/api/v1/store/navigation`
 }
 
 /**
  * @summary Categories, scales, finishes and epochs for menus and filters, with counts
  */
-export const getStoreNavigation = async ( options?: Parameters<typeof apiFetch>[1]): Promise<NavigationOut> => {
+export const getStoreNavigation = async (params?: GetStoreNavigationParams, options?: Parameters<typeof apiFetch>[1]): Promise<NavigationOut> => {
 
-  return apiFetch<NavigationOut>(getGetStoreNavigationUrl(),
+  return apiFetch<NavigationOut>(getGetStoreNavigationUrl(params),
   {
     ...options,
     method: 'GET'
@@ -84,23 +93,23 @@ export const getStoreNavigation = async ( options?: Parameters<typeof apiFetch>[
 
 
 
-export const getGetStoreNavigationQueryKey = () => {
+export const getGetStoreNavigationQueryKey = (params?: GetStoreNavigationParams,) => {
     return [
-    `/api/v1/store/navigation`
+    `/api/v1/store/navigation`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetStoreNavigationQueryOptions = <TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetStoreNavigationQueryOptions = <TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<ValidationProblem | Problem>>(params?: GetStoreNavigationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetStoreNavigationQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetStoreNavigationQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoreNavigation>>> = ({ signal }) => getStoreNavigation({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoreNavigation>>> = ({ signal }) => getStoreNavigation(params, { signal, ...requestOptions });
 
 
 
@@ -110,11 +119,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetStoreNavigationQueryResult = NonNullable<Awaited<ReturnType<typeof getStoreNavigation>>>
-export type GetStoreNavigationQueryError = ErrorType<Problem>
+export type GetStoreNavigationQueryError = ErrorType<ValidationProblem | Problem>
 
 
-export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<Problem>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>> & Pick<
+export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params: undefined |  GetStoreNavigationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStoreNavigation>>,
           TError,
@@ -123,8 +132,8 @@ export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStore
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>> & Pick<
+export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: GetStoreNavigationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStoreNavigation>>,
           TError,
@@ -133,20 +142,20 @@ export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStore
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: GetStoreNavigationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Categories, scales, finishes and epochs for menus and filters, with counts
  */
 
-export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useGetStoreNavigation<TData = Awaited<ReturnType<typeof getStoreNavigation>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: GetStoreNavigationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreNavigation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetStoreNavigationQueryOptions(options)
+  const queryOptions = getGetStoreNavigationQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -265,20 +274,29 @@ export function useListStoreProducts<TData = Awaited<ReturnType<typeof listStore
 
 
 
-export const getGetStoreProductUrl = (slug: string,) => {
+export const getGetStoreProductUrl = (slug: string,
+    params?: GetStoreProductParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/products/${slug}`
+  return stringifiedParams.length > 0 ? `/api/v1/store/products/${slug}?${stringifiedParams}` : `/api/v1/store/products/${slug}`
 }
 
 /**
  * @summary A product page: scales, finishes, prices, gallery
  */
-export const getStoreProduct = async (slug: string, options?: Parameters<typeof apiFetch>[1]): Promise<StoreProductOut> => {
+export const getStoreProduct = async (slug: string,
+    params?: GetStoreProductParams, options?: Parameters<typeof apiFetch>[1]): Promise<StoreProductOut> => {
 
-  return apiFetch<StoreProductOut>(getGetStoreProductUrl(slug),
+  return apiFetch<StoreProductOut>(getGetStoreProductUrl(slug,params),
   {
     ...options,
     method: 'GET'
@@ -291,23 +309,25 @@ export const getStoreProduct = async (slug: string, options?: Parameters<typeof 
 
 
 
-export const getGetStoreProductQueryKey = (slug: string,) => {
+export const getGetStoreProductQueryKey = (slug: string,
+    params?: GetStoreProductParams,) => {
     return [
-    `/api/v1/store/products/${slug}`
+    `/api/v1/store/products/${slug}`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetStoreProductQueryOptions = <TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetStoreProductQueryOptions = <TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(slug: string,
+    params?: GetStoreProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetStoreProductQueryKey(slug);
+  const queryKey =  queryOptions?.queryKey ?? getGetStoreProductQueryKey(slug,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoreProduct>>> = ({ signal }) => getStoreProduct(slug, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoreProduct>>> = ({ signal }) => getStoreProduct(slug,params, { signal, ...requestOptions });
 
 
 
@@ -321,7 +341,8 @@ export type GetStoreProductQueryError = ErrorType<Problem | ValidationProblem>
 
 
 export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(
- slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>> & Pick<
+ slug: string,
+    params: undefined |  GetStoreProductParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStoreProduct>>,
           TError,
@@ -331,7 +352,8 @@ export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStorePro
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>> & Pick<
+ slug: string,
+    params?: GetStoreProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStoreProduct>>,
           TError,
@@ -341,7 +363,8 @@ export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStorePro
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ slug: string,
+    params?: GetStoreProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -349,11 +372,12 @@ export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStorePro
  */
 
 export function useGetStoreProduct<TData = Awaited<ReturnType<typeof getStoreProduct>>, TError = ErrorType<Problem | ValidationProblem>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ slug: string,
+    params?: GetStoreProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStoreProduct>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetStoreProductQueryOptions(slug,options)
+  const queryOptions = getGetStoreProductQueryOptions(slug,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

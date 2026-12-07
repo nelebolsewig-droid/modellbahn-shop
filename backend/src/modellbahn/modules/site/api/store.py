@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
+from modellbahn.modules.i18n.contracts.texts import StoreLocalizer
 from modellbahn.modules.site.api.deps import (
     FairServiceDep,
     HelpServiceDep,
@@ -31,6 +32,11 @@ from modellbahn.platform.errors import FieldError, ValidationFailedError, proble
 
 router = APIRouter(prefix="/store", tags=["store-site"])
 
+# The texts the staff write, shown in the visitor's language where translated (ADR 0056).
+_PROJECT_TEXTS: Final = frozenset({"name", "note", "timing"})
+_HELP_TEXTS: Final = frozenset({"title", "summary", "text"})
+_FAIR_TEXTS: Final = frozenset({"hours", "note"})
+
 FAIRS_CACHE_CONTROL: Final = "public, max-age=60"
 IMPRINT_CACHE_CONTROL: Final = "public, max-age=300"
 CALENDAR_MEDIA_TYPE: Final = "text/calendar; charset=utf-8"
@@ -41,26 +47,32 @@ _CALENDAR_CONTENT: Final = {"text/calendar": {"schema": {"type": "string"}}}
     "/projects",
     operation_id="listProjects",
     summary="What the workshop is building next, the most advanced first",
-    responses=problems(unsafe=False, validated=False),
+    responses=problems(unsafe=False),
 )
-async def list_projects(response: Response, service: ProjectServiceDep) -> ProjectListOut:
+async def list_projects(
+    response: Response, service: ProjectServiceDep, localize: StoreLocalizer
+) -> ProjectListOut:
     response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
     found = await service.all()
     images = await service.images(found)
-    return ProjectListOut(items=[ProjectOut.from_project(p, images) for p in found])
+    out = ProjectListOut(items=[ProjectOut.from_project(p, images) for p in found])
+    return await localize(out, _PROJECT_TEXTS)
 
 
 @router.get(
     "/help-topics",
     operation_id="listHelpTopics",
     summary="Help with building the kits, the oldest topic first",
-    responses=problems(unsafe=False, validated=False),
+    responses=problems(unsafe=False),
 )
-async def list_help_topics(response: Response, service: HelpServiceDep) -> HelpTopicListOut:
+async def list_help_topics(
+    response: Response, service: HelpServiceDep, localize: StoreLocalizer
+) -> HelpTopicListOut:
     response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
     topics = await service.published()
     images = await service.images(topics)
-    return HelpTopicListOut(items=[HelpTopicOut.from_topic(t, images) for t in topics])
+    out = HelpTopicListOut(items=[HelpTopicOut.from_topic(t, images) for t in topics])
+    return await localize(out, _HELP_TEXTS)
 
 
 @router.get(
@@ -70,27 +82,31 @@ async def list_help_topics(response: Response, service: HelpServiceDep) -> HelpT
     responses=problems({404: ["help_topic_not_found"]}, unsafe=False),
 )
 async def get_help_topic(
-    topic_id: UUID, response: Response, service: HelpServiceDep
+    topic_id: UUID, response: Response, service: HelpServiceDep, localize: StoreLocalizer
 ) -> HelpTopicOut:
     response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
     topic = await service.published_one(topic_id)
-    return HelpTopicOut.from_topic(topic, await service.images([topic]))
+    out = HelpTopicOut.from_topic(topic, await service.images([topic]))
+    return await localize(out, _HELP_TEXTS)
 
 
 @router.get(
     "/fairs",
     operation_id="listFairs",
     summary="The fairs to come and the last ones",
-    responses=problems(unsafe=False, validated=False),
+    responses=problems(unsafe=False),
 )
-async def list_fairs(response: Response, service: FairServiceDep) -> FairCalendarOut:
+async def list_fairs(
+    response: Response, service: FairServiceDep, localize: StoreLocalizer
+) -> FairCalendarOut:
     fairs = await service.calendar()
     images = await service.images([*fairs.upcoming, *fairs.past])
     response.headers["Cache-Control"] = FAIRS_CACHE_CONTROL
-    return FairCalendarOut(
+    out = FairCalendarOut(
         upcoming=[FairOut.from_fair(fair, images) for fair in fairs.upcoming],
         past=[FairOut.from_fair(fair, images) for fair in fairs.past],
     )
+    return await localize(out, _FAIR_TEXTS)
 
 
 @router.get(

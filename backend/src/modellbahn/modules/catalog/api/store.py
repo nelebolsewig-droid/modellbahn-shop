@@ -12,9 +12,16 @@ from modellbahn.modules.catalog.api.schemas import (
 )
 from modellbahn.modules.catalog.application.ports import ProductOrder
 from modellbahn.modules.catalog.domain.model import ProductLabel
+from modellbahn.modules.i18n.contracts.texts import StoreLocalizer
 from modellbahn.platform.errors import problems
 
 router = APIRouter(prefix="/store", tags=["store-catalog"])
+
+# The catalogue's German texts, shown in the visitor's language where translated (ADR 0056):
+# product texts, category, finish, epoch and colour names, kit parts, photo captions.
+_TEXTS: Final = frozenset(
+    {"name", "summary", "description", "prototype", "color", "alt_text", "period"}
+)
 
 StoreSort = Literal["newest", "price_asc", "price_desc", "name"]
 _STORE_ORDERS: Final[dict[str, ProductOrder]] = {
@@ -29,12 +36,14 @@ _STORE_ORDERS: Final[dict[str, ProductOrder]] = {
     "/navigation",
     operation_id="getStoreNavigation",
     summary="Categories, scales, finishes and epochs for menus and filters, with counts",
-    responses=problems(unsafe=False, validated=False),
+    responses=problems(unsafe=False),
 )
-async def get_navigation(response: Response, service: CatalogServiceDep) -> NavigationOut:
+async def get_navigation(
+    response: Response, service: CatalogServiceDep, localize: StoreLocalizer
+) -> NavigationOut:
     navigation = await service.navigation()
     response.headers["Cache-Control"] = STORE_CACHE_CONTROL
-    return NavigationOut.from_navigation(navigation)
+    return await localize(NavigationOut.from_navigation(navigation), _TEXTS)
 
 
 @router.get(
@@ -46,6 +55,7 @@ async def get_navigation(response: Response, service: CatalogServiceDep) -> Navi
 async def list_products(
     response: Response,
     service: CatalogServiceDep,
+    localize: StoreLocalizer,
     *,
     category: Annotated[
         str | None,
@@ -85,7 +95,7 @@ async def list_products(
     )
     references = await service.references()
     response.headers["Cache-Control"] = STORE_CACHE_CONTROL
-    return StoreProductPageOut.from_page(
+    out = StoreProductPageOut.from_page(
         page,
         scale_order=[s.code for s in references.scales],
         finish_order=[f.code for f in references.finishes],
@@ -93,6 +103,7 @@ async def list_products(
         finish_code=finish,
         decal_category_ids=await service.decal_category_ids(),
     )
+    return await localize(out, _TEXTS)
 
 
 @router.get(
@@ -101,7 +112,9 @@ async def list_products(
     summary="A product page: scales, finishes, prices, gallery",
     responses=problems({404: ["product_not_found"]}, unsafe=False),
 )
-async def get_product(slug: str, response: Response, service: CatalogServiceDep) -> StoreProductOut:
+async def get_product(
+    slug: str, response: Response, service: CatalogServiceDep, localize: StoreLocalizer
+) -> StoreProductOut:
     found = await service.store_product(slug)
     response.headers["Cache-Control"] = STORE_CACHE_CONTROL
-    return StoreProductOut.from_store_product(found)
+    return await localize(StoreProductOut.from_store_product(found), _TEXTS)

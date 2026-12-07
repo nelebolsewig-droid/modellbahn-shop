@@ -158,6 +158,8 @@ class Settings(BaseSettings):
     autoplan: bool = True
     printer_bridge_token: SecretStr = SecretStr("")
     """The printer bridge's key (ADR 0049); empty switches the bridge's endpoint off."""
+    translation_token: SecretStr = SecretStr("")
+    """The weekly translation run's key (ADR 0056); empty switches its endpoints off."""
     digest_emails: str = ""
     """More addresses for the morning mail, comma-separated, beside MB_IMPRINT_EMAIL."""
     digest_whatsapp: SecretStr = SecretStr("")

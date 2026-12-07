@@ -11,6 +11,7 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+import type { Language } from './language';
 import type { ListStoreProductsSort } from './listStoreProductsSort';
 import type { ProductLabel } from './productLabel';
 
@@ -53,4 +54,8 @@ cursor?: string | null;
  * @maximum 48
  */
 limit?: number;
+/**
+ * Show the shop's texts in this language where translated.
+ */
+lang?: Language | null;
 };
