@@ -3,25 +3,29 @@ import type { Metadata } from "next";
 import { ResendVerification } from "@/components/account/resend-verification";
 import { FormPage } from "@/components/site/form-page";
 import { TextLink } from "@/components/ui/text-link";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Bestätigungslink anfordern",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Bestätigungslink anfordern"),
+  };
+}
 
-export default function ResendVerificationPage() {
+export default async function ResendVerificationPage() {
+  const t = await getT();
   return (
     <FormPage
-      caption="Kundenkonto"
-      title="Neuer Bestätigungslink"
+      caption={t("Kundenkonto")}
+      title={t("Neuer Bestätigungslink")}
       intro={
         <p>
-          Der Link aus der E-Mail ist abgelaufen oder nicht angekommen? Gib deine E-Mail-Adresse
-          ein, dann schicken wir dir einen neuen.
+          {t("Der Link aus der E-Mail ist abgelaufen oder nicht angekommen? Gib deine E-Mail-Adresse ein, dann schicken wir dir einen neuen.")}
         </p>
       }
       footer={
         <p>
-          Schon bestätigt? <TextLink href="/konto/anmelden">Anmelden</TextLink>
+          {t("Schon bestätigt?")}{" "}<TextLink href="/konto/anmelden">{t("Anmelden")}</TextLink>
         </p>
       }
     >

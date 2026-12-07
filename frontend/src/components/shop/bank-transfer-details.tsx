@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import type { BankTransferOut } from "@/lib/api/generated/model";
 import { formatPrice } from "@/lib/catalog/format";
-import { formatClock, formatLongDate } from "@/lib/format";
+import { formatClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useLongDate, useT } from "@/lib/i18n/client";
 
 /** Where the GiroCode of an order waiting for a transfer is served (an SVG). */
 export function girocodeUrl(token: string): string {
@@ -26,6 +27,8 @@ export function BankTransferDetails({
   token: string;
   className?: string;
 }) {
+  const t = useT();
+  const longDate = useLongDate();
   const due = new Date(transfer.due_at);
   return (
     <div
@@ -35,33 +38,33 @@ export function BankTransferDetails({
       )}
     >
       <dl className="divide-y divide-line border-y border-line text-small">
-        <Row label="Empfänger" value={transfer.account_holder} />
+        <Row label={t("Empfänger")} value={transfer.account_holder} />
         <Row
-          label="IBAN"
+          label={t("IBAN")}
           value={transfer.iban}
           copy={transfer.iban.replaceAll(" ", "")}
           mono
         />
-        {transfer.bic ? <Row label="BIC" value={transfer.bic} mono /> : null}
+        {transfer.bic ? <Row label={t("BIC")} value={transfer.bic} mono /> : null}
         {transfer.bank_name ? (
-          <Row label="Bank" value={transfer.bank_name} />
+          <Row label={t("Bank")} value={transfer.bank_name} />
         ) : null}
         <Row
-          label="Betrag"
+          label={t("Betrag")}
           value={formatPrice(transfer.amount_cents)}
           copy={(transfer.amount_cents / 100).toFixed(2).replace(".", ",")}
           strong
         />
         <Row
-          label="Verwendungszweck"
+          label={t("Verwendungszweck")}
           value={transfer.reference}
           copy={transfer.reference}
           mono
           strong
         />
         <Row
-          label="Bitte bis"
-          value={`${formatLongDate(due)}, ${formatClock(due)} Uhr`}
+          label={t("Bitte bis")}
+          value={t("{longDate}, {clock} Uhr", { longDate: longDate(due), clock: formatClock(due) })}
         />
       </dl>
       <figure className="mx-auto w-44 sm:mx-0">
@@ -70,14 +73,14 @@ export function BankTransferDetails({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={girocodeUrl(token)}
-            alt={`GiroCode für die Überweisung von ${formatPrice(transfer.amount_cents)}`}
+            alt={t("GiroCode für die Überweisung von {price}", { price: formatPrice(transfer.amount_cents) })}
             width={160}
             height={160}
             className="block size-40"
           />
         </div>
         <figcaption className="mt-2 text-center text-hint text-ink-tertiary">
-          GiroCode: mit der Banking-App scannen, alles ist ausgefüllt.
+          {t("GiroCode: mit der Banking-App scannen, alles ist ausgefüllt.")}
         </figcaption>
       </figure>
     </div>
@@ -120,6 +123,7 @@ function Row({
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -133,7 +137,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       aria-label={`${label} kopieren`}
       className="shrink-0 rounded-none border border-line-control px-2.5 py-0.5 text-hint font-medium text-ink-secondary transition-colors hover:border-ink hover:text-ink"
     >
-      <span aria-live="polite">{copied ? "Kopiert" : "Kopieren"}</span>
+      <span aria-live="polite">{copied ? t("Kopiert") : t("Kopieren")}</span>
     </button>
   );
 }

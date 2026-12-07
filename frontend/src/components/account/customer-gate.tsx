@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/i18n/problems";
 import { CUSTOMER_AREA } from "@/lib/navigation";
 import { useCustomerSession, useCustomerSessionCache } from "@/lib/session/customer";
 import { useProtectedArea } from "@/lib/session/use-session-redirects";
+import { useT } from "@/lib/i18n/client";
 
 export type CustomerDesk = {
   account: AccountOut;
@@ -29,6 +30,7 @@ type CustomerGateProps = {
  * customer session; visitors without one go to the login and come back afterwards.
  */
 export function CustomerGate({ pending, children }: CustomerGateProps) {
+  const t = useT();
   const session = useCustomerSession();
   const cache = useCustomerSessionCache();
   const { leave } = useProtectedArea(session, cache, CUSTOMER_AREA);
@@ -40,11 +42,11 @@ export function CustomerGate({ pending, children }: CustomerGateProps) {
     case "error":
       return (
         <div className="mt-10 max-w-xl space-y-4">
-          <Alert tone="danger" title="Dein Konto konnte nicht geladen werden">
-            <p>{errorMessage(session.error)}</p>
+          <Alert tone="danger" title={t("Dein Konto konnte nicht geladen werden")}>
+            <p>{t(errorMessage(session.error))}</p>
           </Alert>
           <Button type="button" variant="secondary" onClick={() => void cache.revalidate()}>
-            Erneut versuchen
+            {t("Erneut versuchen")}
           </Button>
         </div>
       );

@@ -14,12 +14,16 @@ import { useApiForm } from "@/lib/forms/use-api-form";
 import { CUSTOMER_AREA } from "@/lib/navigation";
 import { useCustomerSessionCache } from "@/lib/session/customer";
 import { emailVerificationSchema } from "@/lib/validation/account";
+import { useT } from "@/lib/i18n/client";
 
-const NEW_LINK = (
+function NewLink() {
+  const t = useT();
+  return (
   <p>
-    <TextLink href="/konto/bestaetigung-erneut">Neuen Bestätigungslink anfordern</TextLink>
+    <TextLink href="/konto/bestaetigung-erneut">{t("Neuen Bestätigungslink anfordern")}</TextLink>
   </p>
-);
+  );
+}
 
 /**
  * Redeems the token from the verification e-mail together with the password chosen
@@ -28,11 +32,12 @@ const NEW_LINK = (
  * to "Mein Konto".
  */
 export function VerifyEmail({ token }: { token: string | null }) {
+  const t = useT();
   if (token === null) {
     return (
-      <ResultPanel tone="danger" title="Der Link ist unvollständig">
-        <p>Bitte öffne den Link direkt aus der E-Mail. Wenn das nicht klappt, schicken wir dir einen neuen.</p>
-        {NEW_LINK}
+      <ResultPanel tone="danger" title={t("Der Link ist unvollständig")}>
+        <p>{t("Bitte öffne den Link direkt aus der E-Mail. Wenn das nicht klappt, schicken wir dir einen neuen.")}</p>
+        <NewLink />
       </ResultPanel>
     );
   }
@@ -40,6 +45,7 @@ export function VerifyEmail({ token }: { token: string | null }) {
 }
 
 function VerificationForm({ token }: { token: string }) {
+  const t = useT();
   const router = useRouter();
   const cache = useCustomerSessionCache();
   const verify = useVerifyCustomerEmail();
@@ -62,10 +68,10 @@ function VerificationForm({ token }: { token: string }) {
 
   if (verified) {
     return (
-      <ResultPanel tone="success" title="E-Mail-Adresse bestätigt">
-        <p>Willkommen! Du bist jetzt angemeldet und wirst zu deinem Konto weitergeleitet.</p>
+      <ResultPanel tone="success" title={t("E-Mail-Adresse bestätigt")}>
+        <p>{t("Willkommen! Du bist jetzt angemeldet und wirst zu deinem Konto weitergeleitet.")}</p>
         <p>
-          <TextLink href={CUSTOMER_AREA.home}>Weiter zu „Mein Konto“</TextLink>
+          <TextLink href={CUSTOMER_AREA.home}>{t("Weiter zu „Mein Konto“")}</TextLink>
         </p>
       </ResultPanel>
     );
@@ -74,16 +80,16 @@ function VerificationForm({ token }: { token: string }) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <FormError message={formError?.message}>
-        {formError?.code === "invalid_token" ? NEW_LINK : null}
+        {formError?.code === "invalid_token" ? <NewLink /> : null}
       </FormError>
       <div className="space-y-5">
-        <FormField label="Dein Passwort" error={errors.password?.message}>
+        <FormField label={t("Dein Passwort")} error={errors.password?.message}>
           {(control) => (
             <PasswordInput {...control} {...register("password")} autoComplete="current-password" />
           )}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird bestätigt …" className="w-full">
-          E-Mail-Adresse bestätigen
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird bestätigt …")} className="w-full">
+          {t("E-Mail-Adresse bestätigen")}
         </SubmitButton>
       </div>
     </form>

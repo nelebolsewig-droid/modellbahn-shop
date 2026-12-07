@@ -6,13 +6,15 @@
  */
 
 import { getGetFairCalendarUrl, getGetFairEventUrl } from "@/lib/api/generated/store-site/store-site";
+import { translator, type Translate } from "@/lib/i18n/locale";
+import { m } from "@/lib/i18n/locale";
 
 type FairDates = { starts_on: string; ends_on: string };
 
 type FairPlace = { venue: string; street: string; postal_code: string; city: string };
 
-const MONTHS = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"] as const;
-const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"] as const;
+const MONTHS = [m("Jan"), m("Feb"), m("März"), m("Apr"), m("Mai"), m("Juni"), m("Juli"), m("Aug"), m("Sep"), m("Okt"), m("Nov"), m("Dez")] as const;
+const WEEKDAYS = [m("So"), m("Mo"), m("Di"), m("Mi"), m("Do"), m("Fr"), m("Sa")] as const;
 const DAY_MS = 86_400_000;
 const EN_DASH = "–";
 
@@ -49,12 +51,15 @@ export type DateBlock = {
   long: boolean;
 };
 
+/** German as it is: the default for callers that show no translation. */
+const SAME: Translate = translator({});
+
 /** The date as the big block on a fair's card. */
-export function dateBlock({ starts_on, ends_on }: FairDates): DateBlock {
+export function dateBlock({ starts_on, ends_on }: FairDates, t: Translate = SAME): DateBlock {
   const start = parseDay(starts_on);
   const end = parseDay(ends_on);
-  const monthOf = (date: Date) => MONTHS[date.getUTCMonth()] ?? "";
-  const weekdayOf = (date: Date) => WEEKDAYS[date.getUTCDay()] ?? "";
+  const monthOf = (date: Date) => t(MONTHS[date.getUTCMonth()] ?? "");
+  const weekdayOf = (date: Date) => t(WEEKDAYS[date.getUTCDay()] ?? "");
   const sameDay = starts_on === ends_on;
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
   const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth();
@@ -86,22 +91,22 @@ export function dateBlock({ starts_on, ends_on }: FairDates): DateBlock {
  * How far away a fair is, in words: "Heute geöffnet", "Morgen", "In 9 Tagen",
  * "In 5 Wochen"; null when it is further than that or over.
  */
-export function countdown({ starts_on, ends_on }: FairDates, today: string): string | null {
+export function countdown({ starts_on, ends_on }: FairDates, today: string, t: Translate = SAME): string | null {
   if (daysBetween(today, ends_on) < 0) {
     return null;
   }
   const until = daysBetween(today, starts_on);
   if (until <= 0) {
-    return "Heute geöffnet";
+    return t("Heute geöffnet");
   }
   if (until === 1) {
-    return "Morgen";
+    return t("Morgen");
   }
   if (until < 14) {
-    return `In ${until} Tagen`;
+    return t("In {count} Tagen", { count: until });
   }
   if (until < 63) {
-    return `In ${Math.floor(until / 7)} Wochen`;
+    return t("In {count} Wochen", { count: Math.floor(until / 7) });
   }
   return null;
 }

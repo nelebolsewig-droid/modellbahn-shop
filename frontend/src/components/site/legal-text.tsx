@@ -1,11 +1,24 @@
 import type { ReactNode } from "react";
 
+import { getLocale, getT } from "@/lib/i18n/server";
+
 /**
  * Typography of the legal pages (AGB, Widerruf, Datenschutz): a narrow column of
  * numbered sections, set like the notes field of a technical drawing.
  */
-export function LegalText({ children }: { children: ReactNode }) {
-  return <div className="mt-12 max-w-3xl space-y-12 leading-7 text-ink-secondary">{children}</div>;
+export async function LegalText({ children }: { children: ReactNode }) {
+  const t = await getT();
+  return (
+    <div className="mt-12 max-w-3xl space-y-12 leading-7 text-ink-secondary">
+      {/* The legal texts are not translated: only the German wording counts. */}
+      {(await getLocale()) === "de" ? null : (
+        <p className="rounded-sm bg-sunken px-4 py-3 text-small text-ink">
+          {t("Diese Seite gibt es nur auf Deutsch. Rechtlich verbindlich ist die deutsche Fassung.")}
+        </p>
+      )}
+      {children}
+    </div>
+  );
 }
 
 type LegalSectionProps = {

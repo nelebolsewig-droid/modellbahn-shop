@@ -20,19 +20,22 @@ import { cartLeadTime, cartLineNote, leadTimeText } from "@/lib/sales/availabili
 import { shippingGroups } from "@/lib/sales/countries";
 import { useCart, useCartChange } from "@/lib/sales/cart";
 import { cn } from "@/lib/utils";
+import { useCountryName, useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/locale";
 
 /** The cart page: lines with quantities, the totals and the way to the checkout. */
 export function CartView() {
+  const t = useT();
   const cart = useCart();
   const change = useCartChange();
 
   if (cart.isPending) {
-    return <PendingNotice className="mt-10">Der Warenkorb wird geladen …</PendingNotice>;
+    return <PendingNotice className="mt-10">{t("Der Warenkorb wird geladen …")}</PendingNotice>;
   }
   if (cart.isError) {
     return (
-      <Alert tone="danger" title="Der Warenkorb konnte nicht geladen werden" className="mt-10 max-w-xl">
-        <p>{errorMessage(cart.error)}</p>
+      <Alert tone="danger" title={t("Der Warenkorb konnte nicht geladen werden")} className="mt-10 max-w-xl">
+        <p>{t(errorMessage(cart.error))}</p>
       </Alert>
     );
   }
@@ -44,13 +47,13 @@ export function CartView() {
 
   return (
     <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
-      <section aria-label="Artikel">
+      <section aria-label={t("Artikel")}>
         {unavailable.length > 0 ? (
-          <Alert tone="danger" title="Nicht alles ist so lieferbar" className="mb-6">
+          <Alert tone="danger" title={t("Nicht alles ist so lieferbar")} className="mb-6">
             <p>
-              {unavailable.length === 1 ? "Ein Artikel ist" : `${unavailable.length} Artikel sind`} nicht mehr
-              erhältlich oder nicht in dieser Menge vorrätig. Passe die Menge an oder entferne{" "}
-              {unavailable.length === 1 ? "ihn" : "sie"}, dann geht es weiter zur Kasse.
+              {unavailable.length === 1
+                ? t("Ein Artikel ist nicht mehr erhältlich oder nicht in dieser Menge vorrätig. Passe die Menge an oder entferne ihn, dann geht es weiter zur Kasse.")
+                : t("{count} Artikel sind nicht mehr erhältlich oder nicht in dieser Menge vorrätig. Passe die Menge an oder entferne sie, dann geht es weiter zur Kasse.", { count: unavailable.length })}
             </p>
           </Alert>
         ) : null}
@@ -65,11 +68,11 @@ export function CartView() {
           ))}
         </ul>
         <div role="alert" className="not-empty:mt-4">
-          {change.isError ? <p className="text-small text-danger">{errorMessage(change.error)}</p> : null}
+          {change.isError ? <p className="text-small text-danger">{t(errorMessage(change.error))}</p> : null}
         </div>
         <p className="mt-6">
           <Link href="/katalog" className="text-small font-medium text-accent underline-offset-4 hover:underline">
-            ← Weiter einkaufen
+            {t("← Weiter einkaufen")}
           </Link>
         </p>
       </section>
@@ -87,6 +90,7 @@ function CartLine({
   busy: boolean;
   onQuantity: (quantity: number) => void;
 }) {
+  const t = useT();
   const productHref = `/produkte/${line.product_slug}` as Route;
   const variantLabel = finishLabel(line.finish_name, line.color);
   // Still for sale, just not that many: the customer can bring the quantity down.
@@ -115,7 +119,7 @@ function CartLine({
         </p>
         <p className="mt-1 font-mono text-hint text-ink-tertiary">{line.sku}</p>
         {line.available ? (
-          <p className="mt-2 text-hint text-ink-tertiary tabular-nums">je {formatPrice(line.unit_price_cents)}</p>
+          <p className="mt-2 text-hint text-ink-tertiary tabular-nums">{t("je {price}", { price: formatPrice(line.unit_price_cents) })}</p>
         ) : null}
         <LineAvailability line={line} />
       </div>
@@ -140,7 +144,7 @@ function CartLine({
             onClick={() => onQuantity(0)}
             aria-label={`${line.product_name}, ${line.scale_name}, ${variantLabel} entfernen`}
           >
-            Entfernen
+            {t("Entfernen")}
           </Button>
         </div>
       </div>
@@ -153,12 +157,13 @@ function CartLine({
  * Wochen", or what keeps it from the checkout.
  */
 function LineAvailability({ line }: { line: CartLineOut }) {
+  const t = useT();
   if (!line.available) {
     return (
       <p className="mt-2 text-hint font-medium text-danger">
         {line.free_units > 0
-          ? `Nur noch ${line.free_units} Stück vorrätig`
-          : "Derzeit nicht lieferbar"}
+          ? t("Nur noch {free_units} Stück vorrätig", { free_units: line.free_units })
+          : t("Derzeit nicht lieferbar")}
       </p>
     );
   }
@@ -176,23 +181,24 @@ function LineAvailability({ line }: { line: CartLineOut }) {
  * `fromShelf`, at the checkout) within days when everything lies on the shelf.
  */
 export function DeliveryNote({ cart, fromShelf = false, className }: { cart: CartOut; fromShelf?: boolean; className?: string }) {
+  const t = useT();
   const weeks = cartLeadTime(cart.lines);
   if (weeks === null) {
     return fromShelf ? (
       <p className={cn("rounded-sm bg-sunken px-4 py-3 text-small text-ink-secondary", className)}>
-        Alles ist vorrätig. Wir verschicken dein Paket in der Regel 1–3 Werktage, nachdem deine Zahlung eingegangen ist.
+        {t("Alles ist vorrätig. Wir verschicken dein Paket in der Regel 1–3 Werktage, nachdem deine Zahlung eingegangen ist.")}
       </p>
     ) : null;
   }
   return (
     <p className={cn("rounded-sm bg-accent-subtle px-4 py-3 text-small text-accent", className)}>
-      Mindestens ein Modell wird nach Bestellung gefertigt. Wir schicken alles zusammen in voraussichtlich {leadTimeText(weeks)}.
+      {t("Mindestens ein Modell wird nach Bestellung gefertigt. Wir schicken alles zusammen in voraussichtlich {leadTimeText}.", { leadTimeText: leadTimeText(weeks) })}
     </p>
   );
 }
 
 /** "In die übrigen EU-Länder: 16,90 €." – the terms of the countries not chosen, grouped. */
-function otherTerms(cart: CartOut): string {
+function otherTerms(cart: CartOut, t: Translate, countryName: (code: string, german: string) => string): string {
   const other = cart.countries.filter((country) => country.code !== cart.shipping_country.code);
   return shippingGroups(other)
     .map((group) => {
@@ -200,18 +206,20 @@ function otherTerms(cart: CartOut): string {
       if (first === undefined) {
         return "";
       }
-      const where = group.length === 1 ? `Nach ${first.name}` : "In die übrigen EU-Länder";
-      const free = first.free_from_cents === null ? "" : `, ab ${formatPrice(first.free_from_cents)} kostenlos`;
+      const where = group.length === 1 ? t("Nach {name}", { name: countryName(first.code, first.name) }) : t("In die übrigen EU-Länder");
+      const free = first.free_from_cents === null ? "" : t(", ab {price} kostenlos", { price: formatPrice(first.free_from_cents) });
       return `${where}: ${formatPrice(first.rate_cents)}${free}.`;
     })
     .join(" ");
 }
 
 function CartSummary({ cart }: { cart: CartOut }) {
+  const t = useT();
+  const countryName = useCountryName();
   return (
-    <aside aria-label="Summe" className="rounded-lg bg-surface p-6 sm:p-8 lg:sticky lg:top-8">
-      <h2 className="text-heading">Übersicht</h2>
-      <OrderTotals totals={cart.totals} countryName={cart.shipping_country.name} className="mt-6" />
+    <aside aria-label={t("Summe")} className="rounded-lg bg-surface p-6 sm:p-8 lg:sticky lg:top-8">
+      <h2 className="text-heading">{t("Übersicht")}</h2>
+      <OrderTotals totals={cart.totals} countryName={countryName(cart.shipping_country.code, cart.shipping_country.name)} className="mt-6" />
       <FreeShippingMeter
         country={cart.shipping_country}
         subtotalCents={cart.totals.subtotal_cents}
@@ -220,17 +228,17 @@ function CartSummary({ cart }: { cart: CartOut }) {
       <DeliveryNote cart={cart} className="mt-6" />
       {cart.ready_for_checkout ? (
         <Button asChild className="mt-8 w-full">
-          <Link href="/kasse">Zur Kasse</Link>
+          <Link href="/kasse">{t("Zur Kasse")}</Link>
         </Button>
       ) : (
         <Button type="button" className="mt-8 w-full" disabled>
-          Zur Kasse
+          {t("Zur Kasse")}
         </Button>
       )}
       <p className="mt-4 text-hint text-ink-tertiary">
-        {otherTerms(cart)}{" "}
+        {otherTerms(cart, t, countryName)}{" "}
         <Link href="/versand" className="underline underline-offset-4 hover:text-ink">
-          Versand und Lieferung
+          {t("Versand und Lieferung")}
         </Link>
       </p>
       <PaymentMethods className="mt-2 text-hint text-ink-tertiary" />
@@ -240,6 +248,7 @@ function CartSummary({ cart }: { cart: CartOut }) {
 }
 
 function EmptyCart() {
+  const t = useT();
   return (
     <div className="mt-12 flex flex-col items-start gap-6 rounded-lg bg-surface p-8 sm:flex-row sm:items-center sm:p-10">
       {/* An empty goods wagon on a short track. */}
@@ -252,10 +261,10 @@ function EmptyCart() {
         <path d="M8 58v4M24 58v4M40 58v4M56 58v4M72 58v4M88 58v4M104 58v4" />
       </svg>
       <div>
-        <h2 className="text-heading">Dein Warenkorb ist noch leer</h2>
-        <p className="mt-2 text-ink-secondary">Hier findest du alle Produkte, in jedem Maßstab und jeder Ausführung.</p>
+        <h2 className="text-heading">{t("Dein Warenkorb ist noch leer")}</h2>
+        <p className="mt-2 text-ink-secondary">{t("Hier findest du alle Produkte, in jedem Maßstab und jeder Ausführung.")}</p>
         <Button asChild className="mt-6">
-          <Link href="/katalog">Zu den Produkten</Link>
+          <Link href="/katalog">{t("Zu den Produkten")}</Link>
         </Button>
       </div>
     </div>

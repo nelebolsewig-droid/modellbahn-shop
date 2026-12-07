@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/i18n/problems";
 import { availabilityFor, availabilityNote, buyLabel, orderableMax } from "@/lib/sales/availability";
 import { useCart, useCartChange } from "@/lib/sales/cart";
 import { announceCartAdded } from "@/lib/sales/cart-added";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 type AddToCartProps = {
   variantId: string;
@@ -26,13 +27,15 @@ type AddToCartProps = {
  * cart; the confirmation stays until the selection changes (the parent remounts it).
  */
 export function AddToCart({ variantId, title, availability }: AddToCartProps) {
+  const t = useT();
+  const locale = useLocale();
   const [quantity, setQuantity] = useState(1);
   const cart = useCart();
   const change = useCartChange();
   const inCart = cart.data?.lines.find((line) => line.variant_id === variantId)?.quantity ?? 0;
   const max = Math.max(1, orderableMax(availability) - inCart);
   const state = availability ? availabilityFor(availability, inCart + quantity) : null;
-  const note = availability && state ? availabilityNote(state, availability.free_units, availability) : null;
+  const note = availability && state ? availabilityNote(state, availability.free_units, availability, t, locale) : null;
   const soldOut = state === "unavailable";
 
   const add = () => {
@@ -60,7 +63,7 @@ export function AddToCart({ variantId, title, availability }: AddToCartProps) {
           value={Math.min(quantity, max)}
           onChange={setQuantity}
           max={max}
-          label="Menge"
+          label={t("Menge")}
           disabled={change.isPending || soldOut}
         />
         <Button
@@ -70,7 +73,11 @@ export function AddToCart({ variantId, title, availability }: AddToCartProps) {
           aria-busy={change.isPending || undefined}
           className="min-w-52"
         >
-          {change.isPending ? "Wird hinzugefügt …" : soldOut ? "Derzeit nicht lieferbar" : buyLabel(state, availability)}
+          {change.isPending
+            ? t("Wird hinzugefügt …")
+            : soldOut
+              ? t("Derzeit nicht lieferbar")
+              : buyLabel(state, availability, t)}
         </Button>
       </div>
       <div role="status" className="not-empty:mt-4">
@@ -80,17 +87,17 @@ export function AddToCart({ variantId, title, availability }: AddToCartProps) {
               <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="m4.5 10.5 3.5 3.5 7.5-8" />
               </svg>
-              Im Warenkorb: {title}
+              {t("Im Warenkorb:")} {title}
             </span>
             <Link href="/warenkorb" className="font-medium text-accent underline-offset-4 hover:underline">
-              Zum Warenkorb ({change.data.item_count})
+              {t("Zum Warenkorb")} ({change.data.item_count})
             </Link>
           </p>
         ) : null}
       </div>
       {change.isError ? (
-        <Alert tone="danger" title="Das hat nicht geklappt" className="mt-4">
-          <p>{errorMessage(change.error)}</p>
+        <Alert tone="danger" title={t("Das hat nicht geklappt")} className="mt-4">
+          <p>{t(errorMessage(change.error))}</p>
         </Alert>
       ) : null}
     </div>

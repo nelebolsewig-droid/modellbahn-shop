@@ -23,6 +23,9 @@ from modellbahn.modules.catalog.infrastructure.mapping import (
     start_mappers as start_catalog_mappers,
 )
 from modellbahn.modules.catalog.infrastructure.repositories import catalog_uow_factory
+from modellbahn.modules.i18n.api import translations as i18n_translations
+from modellbahn.modules.i18n.application.service import TranslationService
+from modellbahn.modules.i18n.infrastructure.repositories import translation_uow_factory
 from modellbahn.modules.identity.api import admin as identity_admin
 from modellbahn.modules.identity.api import store as identity_store
 from modellbahn.modules.identity.api.deps import (
@@ -282,6 +285,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.identity_service = identity_service
     app.state.media_service = media_service
+    app.state.translation_service = TranslationService(
+        uow_factory=translation_uow_factory(session_factory), clock=clock
+    )
     _attach_catalog_services(
         app,
         uow_factory=catalog_uow_factory(
@@ -385,6 +391,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(sales_webhooks.router)
     api.include_router(newsletter_store.webhooks_router)
     api.include_router(manufacturing_bridge.router)
+    api.include_router(i18n_translations.router)
     api.include_router(
         create_event_stream_router(
             hub=hub,

@@ -27,16 +27,19 @@ import {
 import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { scaleLabel } from "@/lib/catalog/scales";
 import { caps, cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/locale";
+import { rich } from "@/lib/i18n/rich";
 
 /** The price on a scale's tile: that of the chosen finish, else the lowest, "ab" only if prices differ. */
-function scaleNote(scale: StoreScaleOut, selection: Selection): string {
+function scaleNote(scale: StoreScaleOut, selection: Selection, t: Translate): string {
   const chosen = variantFor(scale, selection.finish, selection.color);
   if (chosen && chosen.finish_code === selection.finish) {
     return formatPrice(chosen.price_cents);
   }
   const prices = scale.variants.map((v) => v.price_cents);
   const lowest = Math.min(...prices);
-  return prices.some((cents) => cents !== lowest) ? `ab ${formatPrice(lowest)}` : formatPrice(lowest);
+  return prices.some((cents) => cents !== lowest) ? t("ab {price}", { price: formatPrice(lowest) }) : formatPrice(lowest);
 }
 
 /** The finish code of a kit (Bausatz): only a kit lists its parts. */
@@ -85,6 +88,7 @@ type ProductViewProps = {
  * scale, finish and colour with price, quantity and "In den Warenkorb" on the right.
  */
 export function ProductView({ product, initialScale }: ProductViewProps) {
+  const t = useT();
   const [selection, setSelection] = useState<Selection>(() => initialSelection(product, initialScale));
   const scale = product.scales.find((s) => s.code === selection.scale) ?? product.scales[0];
   const variant = variantFor(scale, selection.finish, selection.color);
@@ -96,7 +100,7 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
   const decal = product.category_path[0]?.slug === DECALS_SLUG;
   // Decals and the partners' products show their photos as they come (no tags on them).
   const partner = isPartnerLabel(product.label);
-  const finishName = finish && !decal ? finishLabel(finish.name, variant?.color ?? "") : null;
+  const finishName = finish && !decal ? finishLabel(finish.name, t(variant?.color ?? "")) : null;
   const items = useMemo(() => galleryFor(product.gallery, selection), [product.gallery, selection]);
   // Stock changes by the minute, so it is fetched live; the page itself stays cached.
   const availability = useGetProductAvailability(product.slug, { query: { refetchOnWindowFocus: true } });
@@ -149,10 +153,10 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
           <div className="mt-10 space-y-8">
             <div>
               <p className="label-caps text-ink-tertiary" aria-hidden="true">
-                {caps("Maßstab")}
+                {caps(t("Maßstab"))}
               </p>
               <RadioGroup
-                aria-label="Maßstab"
+                aria-label={t("Maßstab")}
                 value={selection.scale}
                 onValueChange={chooseScale}
                 className="mt-3 flex flex-wrap gap-3"
@@ -162,8 +166,8 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
                     key={option.code}
                     value={option.code}
                     name={option.name}
-                    spec={scaleSpec(option).slice(1)}
-                    note={scaleNote(option, selection)}
+                    spec={scaleSpec(option, t).slice(1)}
+                    note={scaleNote(option, selection, t)}
                   />
                 ))}
               </RadioGroup>
@@ -171,7 +175,7 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
 
             {decal ? null : finishes.length > 1 ? (
               <OptionGroup
-                label="Ausführung"
+                label={t("Ausführung")}
                 aside={finish?.name}
                 value={variant.finish_code}
                 onValueChange={(code) => setSelection(selectionOf(scale, code, selection.color))}
@@ -185,15 +189,15 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
             ) : finish ? (
               // Made in one finish only (e.g. only as a ready-made model): nothing to choose.
               <p className="flex items-baseline justify-between gap-4">
-                <span className="label-caps text-ink-tertiary">Ausführung</span>
-                <span className="text-body">nur als {finish.name}</span>
+                <span className="label-caps text-ink-tertiary">{t("Ausführung")}</span>
+                <span className="text-body">{t("nur als {finish}", { finish: finish.name })}</span>
               </p>
             ) : null}
 
             {colors.length > 0 ? (
               <OptionGroup
-                label="Farbe"
-                aside={colors.length > 1 ? `${colors.length} Farben` : undefined}
+                label={t("Farbe")}
+                aside={colors.length > 1 ? t("{count} Farben", { count: colors.length }) : undefined}
                 value={variant.color}
                 onValueChange={(color) => setSelection({ ...selection, finish: variant.finish_code, color })}
               >
@@ -203,7 +207,7 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
                       color={option.color}
                       className="group-data-[state=checked]:ring-2 group-data-[state=checked]:ring-on-selected"
                     />
-                    {option.color}
+                    {t(option.color)}
                   </OptionPill>
                 ))}
               </OptionGroup>
@@ -214,16 +218,19 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
                 <span className="text-heading tabular-nums">{formatPrice(variant.price_cents)}</span>
                 {variant.compare_at_price_cents !== null ? (
                   <s className="text-ink-tertiary tabular-nums">
-                    <span className="sr-only">statt </span>
+                    <span className="sr-only">{t("statt")} </span>
                     {formatPrice(variant.compare_at_price_cents)}
                   </s>
                 ) : null}
               </p>
               <p className="mt-1 text-hint text-ink-tertiary">
-                inkl. MwSt., zzgl.{" "}
-                <Link href="/versand" className="underline underline-offset-4 hover:text-ink">
-                  Versand
-                </Link>
+                {rich(t("inkl. MwSt., zzgl. {shipping}"), {
+                  shipping: (
+                    <Link href="/versand" className="underline underline-offset-4 hover:text-ink">
+                      {t("Versand")}
+                    </Link>
+                  ),
+                })}
               </p>
               <div ref={buyBlock} className="mt-6">
                 {/* A new selection starts with quantity 1 and without the last confirmation. */}
@@ -239,26 +246,26 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
             </div>
 
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 border-t border-line pt-8 text-small">
-              <dt className="text-ink-tertiary">Artikelnummer</dt>
+              <dt className="text-ink-tertiary">{t("Artikelnummer")}</dt>
               <dd className="font-mono">{variant.sku}</dd>
               {dimensionsLine(scale).length > 0 ? (
                 <>
-                  <dt className="text-ink-tertiary">Maße in {scale.name}</dt>
-                  <dd>{dimensionsLine(scale).join(" · ")}</dd>
+                  <dt className="text-ink-tertiary">{t("Maße in {scale}", { scale: scale.name })}</dt>
+                  <dd>{dimensionsLine(scale, t).join(" · ")}</dd>
                 </>
               ) : null}
               {scale.weight_g !== null ? (
                 <>
-                  <dt className="text-ink-tertiary">Gewicht</dt>
+                  <dt className="text-ink-tertiary">{t("Gewicht")}</dt>
                   <dd>{formatGrams(scale.weight_g)}</dd>
                 </>
               ) : null}
               {kitParts.length > 0 ? (
                 <>
-                  <dt className="text-ink-tertiary">Lieferumfang</dt>
+                  <dt className="text-ink-tertiary">{t("Lieferumfang")}</dt>
                   <dd>
                     <a href="#lieferumfang" className="underline-offset-4 hover:underline">
-                      {pieceCount === 1 ? "1 Teil" : `${pieceCount} Teile`}, unlackiert
+                      {pieceCount === 1 ? t("1 Teil, unlackiert") : t("{count} Teile, unlackiert", { count: pieceCount })}
                     </a>
                   </dd>
                 </>
@@ -280,13 +287,16 @@ export function ProductView({ product, initialScale }: ProductViewProps) {
  * with how many of it come in the box. Parts without a photo yet are named only.
  */
 function KitContents({ parts, scaleName }: { parts: readonly KitPartOut[]; scaleName: string }) {
+  const t = useT();
   return (
     <section id="lieferumfang" aria-labelledby="lieferumfang-titel" className="mt-16 scroll-mt-24 border-t border-line pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h2 id="lieferumfang-titel" className="text-heading">
-          Lieferumfang
+          {t("Lieferumfang")}
         </h2>
-        <p className="text-small text-ink-tertiary">Bausatz in {scaleName}, unlackiert, ohne Kleber und Farbe</p>
+        <p className="text-small text-ink-tertiary">
+          {t("Bausatz in {scale}, unlackiert, ohne Kleber und Farbe", { scale: scaleName })}
+        </p>
       </div>
       <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {parts.map((part, index) => (
@@ -302,7 +312,7 @@ function KitContents({ parts, scaleName }: { parts: readonly KitPartOut[]; scale
                 </div>
               ) : (
                 <p className="absolute inset-0 flex items-center justify-center px-3 text-center text-hint text-ink-tertiary">
-                  Foto folgt
+                  {t("Foto folgt")}
                 </p>
               )}
             </div>

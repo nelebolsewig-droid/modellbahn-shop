@@ -1,4 +1,7 @@
+"use client";
+
 import { millimetresPerMetre } from "@/lib/catalog/scales";
+import { useT } from "@/lib/i18n/client";
 
 const millimetres = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
 
@@ -16,6 +19,7 @@ type ScaleRuleProps = {
  * Millimetre ticks, longer every five and ten; the length is also written out.
  */
 export function ScaleRule({ ratioDenominator, longestMillimetres, className }: ScaleRuleProps) {
+  const t = useT();
   const length = millimetresPerMetre(ratioDenominator);
   const ticks = Array.from({ length: Math.floor(length) + 1 }, (_, mm) => mm);
   return (
@@ -44,7 +48,7 @@ export function ScaleRule({ ratioDenominator, longestMillimetres, className }: S
         <line x1={length} x2={length} y1="0" y2="7" className="stroke-accent" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
       <p className="mt-1.5 font-mono text-hint text-ink-tertiary tabular-nums">
-        1 m ≙ {millimetres.format(length)} mm
+        {t("1 m ≙ {x} mm", { x: millimetres.format(length) })}
       </p>
     </div>
   );

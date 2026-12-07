@@ -5,18 +5,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
+import { m } from "@/lib/i18n/locale";
 
 const SECTIONS = [
-  { href: "/konto", label: "Übersicht", exact: true },
-  { href: "/konto/bestellungen", label: "Bestellungen", exact: false },
-  { href: "/konto/adressen", label: "Adressen", exact: true },
+  { href: "/konto", label: m("Übersicht"), exact: true },
+  { href: "/konto/bestellungen", label: m("Bestellungen"), exact: false },
+  { href: "/konto/adressen", label: m("Adressen"), exact: true },
 ] as const satisfies readonly { href: Route; label: string; exact: boolean }[];
 
 /** The sections of "Mein Konto" as tabs on a hairline, the current one underlined in ink. */
 export function AccountNav({ className }: { className?: string }) {
+  const t = useT();
   const pathname = usePathname();
   return (
-    <nav aria-label="Mein Konto" className={cn("border-b border-line", className)}>
+    <nav aria-label={t("Mein Konto")} className={cn("border-b border-line", className)}>
       <ul className="-mb-px flex gap-8 overflow-x-auto">
         {SECTIONS.map((section) => {
           const active = section.exact ? pathname === section.href : pathname.startsWith(section.href);
@@ -30,7 +33,7 @@ export function AccountNav({ className }: { className?: string }) {
                   active ? "border-selected text-ink" : "border-transparent text-ink-secondary hover:border-line-strong hover:text-ink",
                 )}
               >
-                {section.label}
+                {t(section.label)}
               </Link>
             </li>
           );

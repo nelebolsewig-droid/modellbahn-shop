@@ -18,9 +18,11 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { useDeleteCustomerAccount } from "@/lib/api/generated/store-account/store-account";
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { accountDeletionSchema } from "@/lib/validation/account";
+import { useT } from "@/lib/i18n/client";
 
 /** "Konto löschen" with a confirmation dialog that asks for the password. */
 export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const deletion = useDeleteCustomerAccount();
   const { form, onSubmit, formError } = useApiForm({
@@ -49,16 +51,16 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <Button variant="danger">Konto löschen …</Button>
+        <Button variant="danger">{t("Konto löschen …")}</Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogTitle>Konto endgültig löschen?</DialogTitle>
+        <DialogTitle>{t("Konto endgültig löschen?")}</DialogTitle>
         <DialogDescription>
-          Gib zur Bestätigung dein Passwort ein. Das Löschen lässt sich nicht rückgängig machen.
+          {t("Gib zur Bestätigung dein Passwort ein. Das Löschen lässt sich nicht rückgängig machen.")}
         </DialogDescription>
         <form noValidate onSubmit={onSubmit} className="mt-6">
           <FormError message={formError?.message} />
-          <FormField label="Passwort" error={errors.password?.message}>
+          <FormField label={t("Passwort")} error={errors.password?.message}>
             {(control) => (
               <PasswordInput {...control} {...register("password")} autoComplete="current-password" />
             )}
@@ -66,11 +68,11 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <DialogClose asChild>
               <Button type="button" variant="secondary">
-                Abbrechen
+                {t("Abbrechen")}
               </Button>
             </DialogClose>
-            <SubmitButton variant="danger" pending={isSubmitting} pendingLabel="Wird gelöscht …">
-              Endgültig löschen
+            <SubmitButton variant="danger" pending={isSubmitting} pendingLabel={t("Wird gelöscht …")}>
+              {t("Endgültig löschen")}
             </SubmitButton>
           </div>
         </form>

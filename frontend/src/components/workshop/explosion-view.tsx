@@ -22,25 +22,27 @@ import {
   type ExplosionModel,
   type Phase,
 } from "@/lib/workshop/explosion";
+import { useT } from "@/lib/i18n/client";
+import { m } from "@/lib/i18n/locale";
 
 // three.js loads only once the drawing comes near the screen.
 const ExplosionScene = lazy(() => import("./explosion-scene"));
 
 const STEPS = [
   {
-    short: "Zerlegen",
-    title: "Konstruieren und zerlegen",
-    text: "Am Rechner wird das Vorbild nachgebaut und in Teile geschnitten, die sich sauber drucken lassen.",
+    short: m("Zerlegen"),
+    title: m("Konstruieren und zerlegen"),
+    text: m("Am Rechner wird das Vorbild nachgebaut und in Teile geschnitten, die sich sauber drucken lassen."),
   },
   {
-    short: "Drucken",
-    title: "Drucken",
-    text: "Jedes Teil läuft einzeln über einen der 12 Drucker der Werkstatt, Schicht für Schicht.",
+    short: m("Drucken"),
+    title: m("Drucken"),
+    text: m("Jedes Teil läuft einzeln über einen der 12 Drucker der Werkstatt, Schicht für Schicht."),
   },
   {
-    short: "Zusammensetzen",
-    title: "Nacharbeiten und zusammensetzen",
-    text: "Stützen entfernen, schleifen, grundieren, lackieren, beschriften und alles montieren.",
+    short: m("Zusammensetzen"),
+    title: m("Nacharbeiten und zusammensetzen"),
+    text: m("Stützen entfernen, schleifen, grundieren, lackieren, beschriften und alles montieren."),
   },
 ] as const;
 
@@ -88,6 +90,7 @@ function useNearViewport(ref: RefObject<HTMLElement | null>): boolean {
  * lights up the part under the pointer. With reduced motion it stands still, taken apart.
  */
 export function ExplosionView({ model }: { model: ExplosionModel }) {
+  const t = useT();
   const reducedMotion = useReducedMotion();
   const trackRef = useRef<HTMLElement>(null);
   const explosion = useRef(0);
@@ -146,7 +149,7 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
     <>
       <section
         ref={trackRef}
-        aria-label={`Explosionszeichnung: ${model.name}`}
+        aria-label={t("Explosionszeichnung: {name}", { name: model.name })}
         className={cn("relative", reducedMotion ? "h-auto" : "h-[300svh] max-lg:h-[260svh]")}
       >
         <div
@@ -164,7 +167,7 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
               )}
             >
               {near && !unavailable ? (
-                <Suspense fallback={<StageNote>Zeichnung wird geladen …</StageNote>}>
+                <Suspense fallback={<StageNote>{t("Zeichnung wird geladen …")}</StageNote>}>
                   <ExplosionScene
                     model={model}
                     explosion={explosion}
@@ -176,7 +179,7 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
                 </Suspense>
               ) : null}
               {unavailable ? (
-                <StageNote>Die 3D-Ansicht braucht WebGL. Die Stückliste zeigt alle Teile.</StageNote>
+                <StageNote>{t("Die 3D-Ansicht braucht WebGL. Die Stückliste zeigt alle Teile.")}</StageNote>
               ) : null}
               <ol
                 aria-hidden="true"
@@ -184,7 +187,7 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
               >
                 {STEPS.map((step, index) => (
                   <li
-                    key={step.short}
+                    key={t(step.short)}
                     className={cn(
                       "rounded-none border px-2.5 py-0.5 transition-colors duration-150 ease-out",
                       index === shownPhase
@@ -192,16 +195,16 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
                         : "border-line-strong bg-stage text-ink-tertiary",
                     )}
                   >
-                    {index + 1} {step.short}
+                    {index + 1} {t(step.short)}
                   </li>
                 ))}
               </ol>
               <dl className="pointer-events-none absolute right-4 bottom-4 hidden grid-cols-[auto_auto] border border-drawing-line bg-stage font-mono text-[0.6875rem] leading-4 sm:grid">
                 {[
-                  ["Benennung", model.placeholder ? `${model.name}, Platzhalter` : model.name],
-                  ["Maßstab", model.scale],
-                  ["Ansicht", "Explosionsdarstellung"],
-                  ["Blatt", "1 / 1"],
+                  [t("Benennung"), model.placeholder ? `${model.name}, Platzhalter` : model.name],
+                  [t("Maßstab"), model.scale],
+                  [t("Ansicht"), t("Explosionsdarstellung")],
+                  [t("Blatt"), "1 / 1"],
                 ].map(([term, value], index, rows) => (
                   <div key={term} className="contents">
                     <dt
@@ -227,7 +230,7 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
                 <label htmlFor="explosion" className="label-caps text-ink-tertiary">
-                  Zerlegt
+                  {t("Zerlegt")}
                 </label>
                 <input
                   id="explosion"
@@ -257,16 +260,16 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
                   onClick={() => setSpinning((value) => !value)}
                   className="h-9 rounded-none border border-line-control bg-surface px-4 text-small hover:bg-stage"
                 >
-                  {spinning ? "Drehung anhalten" : "Drehung starten"}
+                  {spinning ? t("Drehung anhalten") : t("Drehung starten")}
                 </button>
               ) : null}
             </div>
             {/* On phones the steps stand below the drawing; the list follows after the track. */}
             <p className="m-0 min-h-[4.5rem] text-small text-ink-secondary lg:hidden">
               <span className="block font-medium text-ink">
-                {shownPhase + 1} · {STEPS[shownPhase].title}
+                {shownPhase + 1} · {t(STEPS[shownPhase].title)}
               </span>
-              {STEPS[shownPhase].text}
+              {t(STEPS[shownPhase].text)}
             </p>
           </div>
           <aside className="hidden min-h-0 overflow-y-auto pr-1 lg:block">{side}</aside>
@@ -274,8 +277,12 @@ export function ExplosionView({ model }: { model: ExplosionModel }) {
       </section>
       <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 lg:hidden">{side}</div>
       <p className="sr-only">
-        {model.name}: {totals.parts} Teile, rund {hoursOf(totals.printMinutes)} Stunden Druck und{" "}
-        {hoursOf(totals.handworkMinutes)} Stunden Handarbeit.
+        {t("{name}: {parts} Teile, rund {print} Stunden Druck und {hand} Stunden Handarbeit.", {
+          name: model.name,
+          parts: totals.parts,
+          print: hoursOf(totals.printMinutes),
+          hand: hoursOf(totals.handworkMinutes),
+        })}
       </p>
     </>
   );
@@ -297,15 +304,16 @@ type ProcessAndPartsProps = {
 };
 
 function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndPartsProps) {
+  const t = useT();
   const totals = totalsOf(model);
   return (
     <div className="grid content-start gap-8">
       <div>
-        <h2 className="text-[1.375rem] leading-[1.875rem] font-normal tracking-[-0.01em]">So entsteht es</h2>
+        <h2 className="text-[1.375rem] leading-[1.875rem] font-normal tracking-[-0.01em]">{t("So entsteht es")}</h2>
         <ol className="mt-3 grid gap-3.5">
           {STEPS.map((step, index) => (
             <li
-              key={step.title}
+              key={t(step.title)}
               aria-current={index === phase ? "step" : undefined}
               className={cn(
                 "grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 transition-colors duration-150 ease-out",
@@ -321,17 +329,17 @@ function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndP
               >
                 {index + 1}
               </span>
-              <strong className="text-[0.9375rem] leading-7 font-medium">{step.title}</strong>
-              <p className="m-0 text-small">{step.text}</p>
+              <strong className="text-[0.9375rem] leading-7 font-medium">{t(step.title)}</strong>
+              <p className="m-0 text-small">{t(step.text)}</p>
             </li>
           ))}
         </ol>
       </div>
       <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2">
         {[
-          [String(totals.parts), "Teile"],
-          [String(hoursOf(totals.printMinutes)), "Stunden Druck"],
-          [String(hoursOf(totals.handworkMinutes)), "Stunden Handarbeit"],
+          [String(totals.parts), t("Teile")],
+          [String(hoursOf(totals.printMinutes)), t("Stunden Druck")],
+          [String(hoursOf(totals.handworkMinutes)), t("Stunden Handarbeit")],
         ].map(([value, label]) => (
           <div key={label} className="grid">
             <dt className="text-hint text-ink-tertiary">{label}</dt>
@@ -340,21 +348,21 @@ function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndP
         ))}
       </dl>
       <div>
-        <h2 className="text-[1.375rem] leading-[1.875rem] font-normal tracking-[-0.01em]">Stückliste</h2>
+        <h2 className="text-[1.375rem] leading-[1.875rem] font-normal tracking-[-0.01em]">{t("Stückliste")}</h2>
         <table className="mt-2 w-full border-collapse text-hint tabular-nums">
           <thead>
             <tr className="border-b border-line-strong text-left">
               <th scope="col" className="label-caps px-1.5 pb-1.5 font-medium text-ink-tertiary">
-                Pos.
+                {t("Pos.")}
               </th>
               <th scope="col" className="label-caps px-1.5 pb-1.5 font-medium text-ink-tertiary">
-                Benennung
+                {t("Benennung")}
               </th>
               <th scope="col" className="label-caps px-1.5 pb-1.5 text-right font-medium text-ink-tertiary">
-                Stück
+                {t("Stück")}
               </th>
               <th scope="col" className="label-caps px-1.5 pb-1.5 text-right font-medium text-ink-tertiary">
-                Druck
+                {t("Druck")}
               </th>
             </tr>
           </thead>
@@ -370,7 +378,7 @@ function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndP
                 )}
               >
                 <td className="px-1.5 py-2 font-mono text-accent">{part.position}</td>
-                <td className="px-1.5 py-2">{part.name}</td>
+                <td className="px-1.5 py-2">{t(part.name)}</td>
                 <td className="px-1.5 py-2 text-right">{part.count}</td>
                 <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatDuration(part.printMinutes)}</td>
               </tr>
@@ -379,7 +387,7 @@ function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndP
           <tfoot>
             <tr className="font-medium">
               <td className="px-1.5 pt-2.5" />
-              <td className="px-1.5 pt-2.5">Summe</td>
+              <td className="px-1.5 pt-2.5">{t("Summe")}</td>
               <td className="px-1.5 pt-2.5 text-right">{totals.parts}</td>
               <td className="px-1.5 pt-2.5 text-right whitespace-nowrap">{formatDuration(totals.printMinutes)}</td>
             </tr>
@@ -387,12 +395,11 @@ function ProcessAndParts({ model, phase, highlighted, onHighlight }: ProcessAndP
         </table>
         {model.placeholder ? (
           <p className="mt-3 rounded-sm bg-warning-subtle px-3 py-2 text-hint text-warning">
-            Platzhalter: Dieses Fahrzeug ist nachgebaut, Teile und Zeiten sind Beispielwerte. Bald zeigen wir hier ein
-            Modell aus der Werkstatt.
+            {t("Platzhalter: Dieses Fahrzeug ist nachgebaut, Teile und Zeiten sind Beispielwerte. Bald zeigen wir hier ein Modell aus der Werkstatt.")}
           </p>
         ) : model.exampleTimes ? (
           <p className="mt-3 rounded-sm bg-warning-subtle px-3 py-2 text-hint text-warning">
-            Die Teile stammen aus unseren Druckdateien. Druck- und Handarbeitszeiten sind noch Beispielwerte.
+            {t("Die Teile stammen aus unseren Druckdateien. Druck- und Handarbeitszeiten sind noch Beispielwerte.")}
           </p>
         ) : null}
       </div>

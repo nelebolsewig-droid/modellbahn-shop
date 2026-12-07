@@ -12,6 +12,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from modellbahn.modules.catalog.infrastructure import tables as catalog_tables
+from modellbahn.modules.i18n.infrastructure import tables as i18n_tables
 from modellbahn.modules.identity.infrastructure import tables as identity_tables
 from modellbahn.modules.inventory.infrastructure import tables as inventory_tables
 from modellbahn.modules.manufacturing.infrastructure import tables as manufacturing_tables
@@ -33,6 +34,7 @@ SCHEMAS = (
     "marketplace",
     "manufacturing",
     "newsletter",
+    "i18n",
 )
 
 
@@ -128,6 +130,7 @@ def test_upgrade_downgrade_upgrade(scratch_database_url: str) -> None:
         "manufacturing.bom_lines",
         "manufacturing.print_jobs",
         "manufacturing.print_job_lines",
+        "i18n.translations",
     }
     migrate(scratch_database_url)
     assert asyncio.run(_tables(scratch_database_url)) == expected
@@ -160,6 +163,7 @@ async def test_tables_match_the_migration(engine: AsyncEngine) -> None:
     assert inventory_tables.units.metadata is metadata
     assert marketplace_tables.listings.metadata is metadata
     assert manufacturing_tables.print_jobs.metadata is metadata
+    assert i18n_tables.translations.metadata is metadata
     async with engine.connect() as connection:
         assert await connection.run_sync(_differences) == []
 

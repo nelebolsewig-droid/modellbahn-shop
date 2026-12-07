@@ -9,6 +9,7 @@ import { emailSchema, type EmailValues } from "@/lib/validation/account";
 
 import { FormError } from "./form-error";
 import { SubmitButton } from "./submit-button";
+import { useT } from "@/lib/i18n/client";
 
 type EmailRequestFormProps = {
   /** Sends the request; the API answers 202 whether or not the address is known. */
@@ -20,6 +21,7 @@ type EmailRequestFormProps = {
 
 /** One e-mail field: for a new verification link and for a password reset. */
 export function EmailRequestForm({ submit, submitLabel, renderResult }: EmailRequestFormProps) {
+  const t = useT();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { form, onSubmit, formError } = useApiForm({
     schema: emailSchema,
@@ -42,7 +44,7 @@ export function EmailRequestForm({ submit, submitLabel, renderResult }: EmailReq
     <form noValidate onSubmit={onSubmit}>
       <FormError message={formError?.message} />
       <div className="space-y-5">
-        <FormField label="E-Mail-Adresse" error={errors.email?.message}>
+        <FormField label={t("E-Mail-Adresse")} error={errors.email?.message}>
           {(control) => (
             <Input
               {...control}
@@ -55,7 +57,7 @@ export function EmailRequestForm({ submit, submitLabel, renderResult }: EmailReq
             />
           )}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird gesendet …" className="w-full">
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird gesendet …")} className="w-full">
           {submitLabel}
         </SubmitButton>
       </div>

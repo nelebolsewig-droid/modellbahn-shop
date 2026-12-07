@@ -11,12 +11,14 @@ import {
   useSetNewsletter,
 } from "@/lib/api/generated/store-newsletter/store-newsletter";
 import { errorMessage } from "@/lib/i18n/problems";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * The newsletter switch on "Mein Konto". Switching it on mails a confirmation link
  * (double opt-in); switching it off ends the newsletter at once.
  */
 export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const status = useGetNewsletter();
   const change = useSetNewsletter({
@@ -27,12 +29,12 @@ export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }
   const current = status.data?.status;
 
   if (status.isPending) {
-    return <p className="text-small text-ink-secondary">Wird geladen …</p>;
+    return <p className="text-small text-ink-secondary">{t("Wird geladen …")}</p>;
   }
   if (status.isError) {
     return (
-      <ResultPanel tone="danger" title="Das hat nicht geklappt">
-        <p>{errorMessage(status.error)}</p>
+      <ResultPanel tone="danger" title={t("Das hat nicht geklappt")}>
+        <p>{t(errorMessage(status.error))}</p>
       </ResultPanel>
     );
   }
@@ -40,23 +42,23 @@ export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }
     <div className="space-y-4">
       <p>
         {current === "confirmed" ? (
-          <Badge tone="success">Bestellt</Badge>
+          <Badge tone="success">{t("Bestellt")}</Badge>
         ) : current === "pending" ? (
-          <Badge tone="warning">Wartet auf deine Bestätigung</Badge>
+          <Badge tone="warning">{t("Wartet auf deine Bestätigung")}</Badge>
         ) : (
-          <Badge>Nicht bestellt</Badge>
+          <Badge>{t("Nicht bestellt")}</Badge>
         )}
       </p>
       {current === "pending" ? (
         <p className="text-small text-ink-secondary">
           {emailVerified
-            ? "Wir haben dir einen Link geschickt. Erst nach dem Klick darauf bekommst du den Newsletter."
-            : "Bestätige zuerst deine E-Mail-Adresse; danach schicken wir dir den Link für den Newsletter."}
+            ? t("Wir haben dir einen Link geschickt. Erst nach dem Klick darauf bekommst du den Newsletter.")
+            : t("Bestätige zuerst deine E-Mail-Adresse; danach schicken wir dir den Link für den Newsletter.")}
         </p>
       ) : null}
       {change.isError ? (
-        <ResultPanel tone="danger" title="Das hat nicht geklappt">
-          <p>{errorMessage(change.error)}</p>
+        <ResultPanel tone="danger" title={t("Das hat nicht geklappt")}>
+          <p>{t(errorMessage(change.error))}</p>
         </ResultPanel>
       ) : null}
       <div className="flex flex-wrap gap-3">
@@ -67,7 +69,7 @@ export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }
             aria-busy={change.isPending || undefined}
             onClick={() => change.mutate({ data: { subscribed: true } })}
           >
-            Newsletter bestellen
+            {t("Newsletter bestellen")}
           </Button>
         ) : (
           <>
@@ -78,7 +80,7 @@ export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }
                 disabled={change.isPending}
                 onClick={() => change.mutate({ data: { subscribed: true } })}
               >
-                Link erneut schicken
+                {t("Link erneut schicken")}
               </Button>
             ) : null}
             <Button
@@ -88,7 +90,7 @@ export function NewsletterSettings({ emailVerified }: { emailVerified: boolean }
               aria-busy={change.isPending || undefined}
               onClick={() => change.mutate({ data: { subscribed: false } })}
             >
-              Newsletter abbestellen
+              {t("Newsletter abbestellen")}
             </Button>
           </>
         )}

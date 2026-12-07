@@ -32,9 +32,13 @@ import type {
 
 import type {
   FairCalendarOut,
+  GetHelpTopicParams,
   HelpTopicListOut,
   HelpTopicOut,
   ImprintOut,
+  ListFairsParams,
+  ListHelpTopicsParams,
+  ListProjectsParams,
   Problem,
   ProjectListOut,
   SubscriptionIn,
@@ -328,20 +332,27 @@ export const useUnsubscribeFairNews = <TError = ErrorType<Problem | ValidationPr
       > => {
       return useMutation(getUnsubscribeFairNewsMutationOptions(options), queryClient);
     }
-    export const getListFairsUrl = () => {
+    export const getListFairsUrl = (params?: ListFairsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/fairs`
+  return stringifiedParams.length > 0 ? `/api/v1/store/fairs?${stringifiedParams}` : `/api/v1/store/fairs`
 }
 
 /**
  * @summary The fairs to come and the last ones
  */
-export const listFairs = async ( options?: Parameters<typeof apiFetch>[1]): Promise<FairCalendarOut> => {
+export const listFairs = async (params?: ListFairsParams, options?: Parameters<typeof apiFetch>[1]): Promise<FairCalendarOut> => {
 
-  return apiFetch<FairCalendarOut>(getListFairsUrl(),
+  return apiFetch<FairCalendarOut>(getListFairsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -354,23 +365,23 @@ export const listFairs = async ( options?: Parameters<typeof apiFetch>[1]): Prom
 
 
 
-export const getListFairsQueryKey = () => {
+export const getListFairsQueryKey = (params?: ListFairsParams,) => {
     return [
-    `/api/v1/store/fairs`
+    `/api/v1/store/fairs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListFairsQueryOptions = <TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListFairsQueryOptions = <TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<ValidationProblem | Problem>>(params?: ListFairsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListFairsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListFairsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFairs>>> = ({ signal }) => listFairs({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFairs>>> = ({ signal }) => listFairs(params, { signal, ...requestOptions });
 
 
 
@@ -380,11 +391,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListFairsQueryResult = NonNullable<Awaited<ReturnType<typeof listFairs>>>
-export type ListFairsQueryError = ErrorType<Problem>
+export type ListFairsQueryError = ErrorType<ValidationProblem | Problem>
 
 
-export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<Problem>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>> & Pick<
+export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params: undefined |  ListFairsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFairs>>,
           TError,
@@ -393,8 +404,8 @@ export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>> & Pick<
+export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListFairsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFairs>>,
           TError,
@@ -403,20 +414,20 @@ export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListFairsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary The fairs to come and the last ones
  */
 
-export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListFairs<TData = Awaited<ReturnType<typeof listFairs>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListFairsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFairs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListFairsQueryOptions(options)
+  const queryOptions = getListFairsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -628,20 +639,27 @@ export function useGetFairEvent<TData = Awaited<ReturnType<typeof getFairEvent>>
 
 
 
-export const getListHelpTopicsUrl = () => {
+export const getListHelpTopicsUrl = (params?: ListHelpTopicsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/help-topics`
+  return stringifiedParams.length > 0 ? `/api/v1/store/help-topics?${stringifiedParams}` : `/api/v1/store/help-topics`
 }
 
 /**
  * @summary Help with building the kits, the oldest topic first
  */
-export const listHelpTopics = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicListOut> => {
+export const listHelpTopics = async (params?: ListHelpTopicsParams, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicListOut> => {
 
-  return apiFetch<HelpTopicListOut>(getListHelpTopicsUrl(),
+  return apiFetch<HelpTopicListOut>(getListHelpTopicsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -654,23 +672,23 @@ export const listHelpTopics = async ( options?: Parameters<typeof apiFetch>[1]):
 
 
 
-export const getListHelpTopicsQueryKey = () => {
+export const getListHelpTopicsQueryKey = (params?: ListHelpTopicsParams,) => {
     return [
-    `/api/v1/store/help-topics`
+    `/api/v1/store/help-topics`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListHelpTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListHelpTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<ValidationProblem | Problem>>(params?: ListHelpTopicsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListHelpTopicsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListHelpTopicsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHelpTopics>>> = ({ signal }) => listHelpTopics({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHelpTopics>>> = ({ signal }) => listHelpTopics(params, { signal, ...requestOptions });
 
 
 
@@ -680,11 +698,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListHelpTopicsQueryResult = NonNullable<Awaited<ReturnType<typeof listHelpTopics>>>
-export type ListHelpTopicsQueryError = ErrorType<Problem>
+export type ListHelpTopicsQueryError = ErrorType<ValidationProblem | Problem>
 
 
-export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params: undefined |  ListHelpTopicsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listHelpTopics>>,
           TError,
@@ -693,8 +711,8 @@ export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListHelpTopicsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listHelpTopics>>,
           TError,
@@ -703,20 +721,20 @@ export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListHelpTopicsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Help with building the kits, the oldest topic first
  */
 
-export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopics>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListHelpTopicsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHelpTopics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListHelpTopicsQueryOptions(options)
+  const queryOptions = getListHelpTopicsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -728,20 +746,29 @@ export function useListHelpTopics<TData = Awaited<ReturnType<typeof listHelpTopi
 
 
 
-export const getGetHelpTopicUrl = (topicId: string,) => {
+export const getGetHelpTopicUrl = (topicId: string,
+    params?: GetHelpTopicParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/help-topics/${topicId}`
+  return stringifiedParams.length > 0 ? `/api/v1/store/help-topics/${topicId}?${stringifiedParams}` : `/api/v1/store/help-topics/${topicId}`
 }
 
 /**
  * @summary One published help topic
  */
-export const getHelpTopic = async (topicId: string, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicOut> => {
+export const getHelpTopic = async (topicId: string,
+    params?: GetHelpTopicParams, options?: Parameters<typeof apiFetch>[1]): Promise<HelpTopicOut> => {
 
-  return apiFetch<HelpTopicOut>(getGetHelpTopicUrl(topicId),
+  return apiFetch<HelpTopicOut>(getGetHelpTopicUrl(topicId,params),
   {
     ...options,
     method: 'GET'
@@ -754,23 +781,25 @@ export const getHelpTopic = async (topicId: string, options?: Parameters<typeof 
 
 
 
-export const getGetHelpTopicQueryKey = (topicId: string,) => {
+export const getGetHelpTopicQueryKey = (topicId: string,
+    params?: GetHelpTopicParams,) => {
     return [
-    `/api/v1/store/help-topics/${topicId}`
+    `/api/v1/store/help-topics/${topicId}`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetHelpTopicQueryOptions = <TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetHelpTopicQueryOptions = <TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(topicId: string,
+    params?: GetHelpTopicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetHelpTopicQueryKey(topicId);
+  const queryKey =  queryOptions?.queryKey ?? getGetHelpTopicQueryKey(topicId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHelpTopic>>> = ({ signal }) => getHelpTopic(topicId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHelpTopic>>> = ({ signal }) => getHelpTopic(topicId,params, { signal, ...requestOptions });
 
 
 
@@ -784,7 +813,8 @@ export type GetHelpTopicQueryError = ErrorType<Problem | ValidationProblem>
 
 
 export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
- topicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
+ topicId: string,
+    params: undefined |  GetHelpTopicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getHelpTopic>>,
           TError,
@@ -794,7 +824,8 @@ export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
- topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
+ topicId: string,
+    params?: GetHelpTopicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getHelpTopic>>,
           TError,
@@ -804,7 +835,8 @@ export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
- topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ topicId: string,
+    params?: GetHelpTopicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -812,11 +844,12 @@ export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>
  */
 
 export function useGetHelpTopic<TData = Awaited<ReturnType<typeof getHelpTopic>>, TError = ErrorType<Problem | ValidationProblem>>(
- topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ topicId: string,
+    params?: GetHelpTopicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHelpTopic>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetHelpTopicQueryOptions(topicId,options)
+  const queryOptions = getGetHelpTopicQueryOptions(topicId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -928,20 +961,27 @@ export function useGetImprint<TData = Awaited<ReturnType<typeof getImprint>>, TE
 
 
 
-export const getListProjectsUrl = () => {
+export const getListProjectsUrl = (params?: ListProjectsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/projects`
+  return stringifiedParams.length > 0 ? `/api/v1/store/projects?${stringifiedParams}` : `/api/v1/store/projects`
 }
 
 /**
  * @summary What the workshop is building next, the most advanced first
  */
-export const listProjects = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ProjectListOut> => {
+export const listProjects = async (params?: ListProjectsParams, options?: Parameters<typeof apiFetch>[1]): Promise<ProjectListOut> => {
 
-  return apiFetch<ProjectListOut>(getListProjectsUrl(),
+  return apiFetch<ProjectListOut>(getListProjectsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -954,23 +994,23 @@ export const listProjects = async ( options?: Parameters<typeof apiFetch>[1]): P
 
 
 
-export const getListProjectsQueryKey = () => {
+export const getListProjectsQueryKey = (params?: ListProjectsParams,) => {
     return [
-    `/api/v1/store/projects`
+    `/api/v1/store/projects`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<ValidationProblem | Problem>>(params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListProjectsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListProjectsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProjects>>> = ({ signal }) => listProjects({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProjects>>> = ({ signal }) => listProjects(params, { signal, ...requestOptions });
 
 
 
@@ -980,11 +1020,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listProjects>>>
-export type ListProjectsQueryError = ErrorType<Problem>
+export type ListProjectsQueryError = ErrorType<ValidationProblem | Problem>
 
 
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<Problem>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params: undefined |  ListProjectsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listProjects>>,
           TError,
@@ -993,8 +1033,8 @@ export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listProjects>>,
           TError,
@@ -1003,20 +1043,20 @@ export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary What the workshop is building next, the most advanced first
  */
 
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<Problem>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorType<ValidationProblem | Problem>>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListProjectsQueryOptions(options)
+  const queryOptions = getListProjectsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

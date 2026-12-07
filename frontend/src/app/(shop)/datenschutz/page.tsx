@@ -6,10 +6,14 @@ import { PageHeading } from "@/components/site/page-heading";
 import { Alert } from "@/components/ui/alert";
 import { TextLink } from "@/components/ui/text-link";
 import { loadImprint, postalAddress, providerName } from "@/lib/site/imprint";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Datenschutz",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Datenschutz"),
+  };
+}
 
 /**
  * The privacy notice (Art. 13 DSGVO), with the controller from MB_IMPRINT_*. Every period it
@@ -87,6 +91,10 @@ export default async function PrivacyPage() {
               <li>
                 <code className="font-mono text-small">mb_admin</code> gilt nur für unsere Mitarbeiter im Stellwerk,
                 höchstens 12 Stunden.
+              </li>
+              <li>
+                <code className="font-mono text-small">mb_lang</code> merkt sich die Sprache, die du oben gewählt hast,
+                ein Jahr lang. Die Übersetzungen kommen von unserem eigenen Server, nicht von einem anderen Anbieter.
               </li>
             </ul>
           </LegalSection>
@@ -200,13 +208,6 @@ export default async function PrivacyPage() {
             <p>
               Die Links „Route planen“ (OpenStreetMap) und zu den Websites der Messen öffnen diese Seiten erst auf deinen
               Klick; vorher geht nichts an sie.
-            </p>
-            <p>
-              Mit den Sprachknöpfen (CS, EN, FR, NL, RU, UK) oben auf jeder Seite lässt du die Seite von Google Translate
-              übersetzen. Erst auf deinen Klick öffnet dein Browser die Seite über Google (Google Ireland Limited); dann
-              erhält Google deine IP-Adresse und die aufgerufene Seite, und es gilt die Datenschutzerklärung von Google.
-              Solange du keinen Sprachknopf drückst, geht nichts an Google. Bestellen kannst du am sichersten auf der
-              deutschen Seite.
             </p>
           </LegalSection>
 

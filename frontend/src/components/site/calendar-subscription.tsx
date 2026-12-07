@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FAIR_FEED_PATH, webcalUrl } from "@/lib/site/fairs";
+import { useT } from "@/lib/i18n/client";
 
 const noSubscription = () => () => {};
 
@@ -22,6 +23,7 @@ function useOrigin(): string {
  * address pasted ("Per URL hinzufügen"), hence the copy button.
  */
 export function CalendarSubscription() {
+  const t = useT();
   const origin = useOrigin();
   const [copied, setCopied] = useState(false);
   const feedUrl = `${origin}${FAIR_FEED_PATH}`;
@@ -30,7 +32,7 @@ export function CalendarSubscription() {
     <div className="flex flex-wrap gap-2">
       <Button asChild size="sm">
         {/* Before hydration the plain path still downloads the calendar. */}
-        <a href={origin ? webcalUrl(origin) : FAIR_FEED_PATH}>Kalender abonnieren</a>
+        <a href={origin ? webcalUrl(origin) : FAIR_FEED_PATH}>{t("Kalender abonnieren")}</a>
       </Button>
       <Button
         type="button"
@@ -41,10 +43,10 @@ export function CalendarSubscription() {
           void navigator.clipboard.writeText(feedUrl).then(() => setCopied(true));
         }}
       >
-        {copied ? "Adresse kopiert" : "Adresse kopieren"}
+        {copied ? t("Adresse kopiert") : t("Adresse kopieren")}
       </Button>
       <span role="status" className="sr-only">
-        {copied ? "Die Adresse des Kalenders ist in der Zwischenablage." : ""}
+        {copied ? t("Die Adresse des Kalenders ist in der Zwischenablage.") : ""}
       </span>
     </div>
   );

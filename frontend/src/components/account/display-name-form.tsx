@@ -11,8 +11,10 @@ import { useUpdateCustomerAccount } from "@/lib/api/generated/store-account/stor
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { useCustomerSessionCache } from "@/lib/session/customer";
 import { displayNameSchema } from "@/lib/validation/account";
+import { useT } from "@/lib/i18n/client";
 
 export function DisplayNameForm({ displayName }: { displayName: string }) {
+  const t = useT();
   const update = useUpdateCustomerAccount();
   const cache = useCustomerSessionCache();
   const [saved, setSaved] = useState(false);
@@ -36,15 +38,15 @@ export function DisplayNameForm({ displayName }: { displayName: string }) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <div role="status" className="not-empty:mb-6">
-        {saved ? <Callout tone="success">Dein Name ist gespeichert.</Callout> : null}
+        {saved ? <Callout tone="success">{t("Dein Name ist gespeichert.")}</Callout> : null}
       </div>
       <FormError message={formError?.message} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <FormField label="Name" error={errors.display_name?.message} className="flex-1">
+        <FormField label={t("Name")} error={errors.display_name?.message} className="flex-1">
           {(control) => <Input {...control} {...register("display_name")} autoComplete="name" />}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Speichert …" className="sm:mt-6.5">
-          Speichern
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Speichert …")} className="sm:mt-6.5">
+          {t("Speichern")}
         </SubmitButton>
       </div>
     </form>

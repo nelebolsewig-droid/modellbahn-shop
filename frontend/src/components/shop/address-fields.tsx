@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { SHIPPING_COUNTRY_LIST } from "@/lib/sales/countries";
 import { usePostalTowns } from "@/lib/sales/postal-towns";
 import type { AddressValues } from "@/lib/validation/checkout";
+import { useCountryName, useT } from "@/lib/i18n/client";
 
 type AddressFieldsProps<T extends FieldValues & AddressValues> = {
   register: UseFormRegister<T>;
@@ -47,6 +48,8 @@ export function AddressFields<T extends FieldValues & AddressValues>({
   errors,
   town,
 }: AddressFieldsProps<T>) {
+  const t = useT();
+  const countryName = useCountryName();
   const towns = useTownFromPostalCode(town);
   const townList = useId();
   // The fields exist in every form that renders this component (AddressValues).
@@ -55,15 +58,15 @@ export function AddressFields<T extends FieldValues & AddressValues>({
 
   return (
     <div className="grid gap-5 sm:grid-cols-6">
-      <FormField label="Name" error={message("recipient")} className="sm:col-span-6">
+      <FormField label={t("Name")} error={message("recipient")} className="sm:col-span-6">
         {(control) => <Input {...control} {...register(field("recipient"))} autoComplete="shipping name" />}
       </FormField>
-      <FormField label="Straße und Hausnummer" error={message("street")} className="sm:col-span-6">
+      <FormField label={t("Straße und Hausnummer")} error={message("street")} className="sm:col-span-6">
         {(control) => (
           <Input {...control} {...register(field("street"))} autoComplete="shipping street-address" />
         )}
       </FormField>
-      <FormField label="Postleitzahl" error={message("postal_code")} className="sm:col-span-2">
+      <FormField label={t("Postleitzahl")} error={message("postal_code")} className="sm:col-span-2">
         {(control) => (
           <Input
             {...control}
@@ -74,8 +77,8 @@ export function AddressFields<T extends FieldValues & AddressValues>({
         )}
       </FormField>
       <FormField
-        label="Ort"
-        hint={towns.length > 1 ? "Unter dieser Postleitzahl liegen mehrere Orte; die Liste schlägt sie vor." : undefined}
+        label={t("Ort")}
+        hint={towns.length > 1 ? t("Unter dieser Postleitzahl liegen mehrere Orte; die Liste schlägt sie vor.") : undefined}
         error={message("city")}
         className="sm:col-span-4"
       >
@@ -97,12 +100,12 @@ export function AddressFields<T extends FieldValues & AddressValues>({
           </>
         )}
       </FormField>
-      <FormField label="Land" error={message("country_code")} className="sm:col-span-6">
+      <FormField label={t("Land")} error={message("country_code")} className="sm:col-span-6">
         {(control) => (
           <Select {...control} {...register(field("country_code"))} autoComplete="shipping country">
             {SHIPPING_COUNTRY_LIST.map((country) => (
               <option key={country.code} value={country.code}>
-                {country.name}
+                {countryName(country.code, country.name)}
               </option>
             ))}
           </Select>

@@ -4,12 +4,14 @@ import Link from "next/link";
 
 import { useCart } from "@/lib/sales/cart";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 /** The cart in the header: an outlined wagon with the number of pieces in it. */
 export function CartLink() {
+  const t = useT();
   const cart = useCart();
   const count = cart.data?.item_count ?? 0;
-  const label = count === 0 ? "Warenkorb, leer" : `Warenkorb, ${count} Artikel`;
+  const label = count === 0 ? t("Warenkorb, leer") : t("Warenkorb, {count} Artikel", { count });
 
   return (
     <Link

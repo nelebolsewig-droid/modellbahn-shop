@@ -6,6 +6,7 @@ import type { FairOut } from "@/lib/api/generated/model";
 import { fairPicture } from "@/lib/site/fair-image";
 import { countdown, dateBlock, fairEventUrl, hourLines, place, routeUrl } from "@/lib/site/fairs";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
 /*
  * The fairs as stops on a line, drawn like a route map: a fine line from station to
@@ -56,8 +57,9 @@ export function BoothSign({ children }: { children: string }) {
 }
 
 /** The date of a fair, large: "20.–22." over "Nov 2026 · Fr–So". */
-export function FairDate({ fair, size = "large" }: { fair: FairOut; size?: "large" | "medium" }) {
-  const block = dateBlock(fair);
+export async function FairDate({ fair, size = "large" }: { fair: FairOut; size?: "large" | "medium" }) {
+  const t = await getT();
+  const block = dateBlock(fair, t);
   return (
     <p className="flex flex-col">
       <span className="sr-only">{fair.when}</span>
@@ -104,9 +106,10 @@ function Detail({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: string }) {
-  const soon = countdown(fair, today);
-  const running = soon === "Heute geöffnet";
+async function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: string }) {
+  const t = await getT();
+  const soon = countdown(fair, today, t);
+  const running = countdown(fair, today) === "Heute geöffnet";
   const hours = hourLines(fair.hours);
   return (
     <article
@@ -117,7 +120,7 @@ function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: 
       <div className="min-w-0">
         {next || soon ? (
           <p className={cn("label-caps", next ? "text-accent" : "text-ink-tertiary")}>
-            {[next ? (running ? "Jetzt" : "Nächster Halt") : null, soon].filter(Boolean).join(" · ")}
+            {[next ? (running ? t("Jetzt") : t("Nächster Halt")) : null, soon].filter(Boolean).join(" · ")}
           </p>
         ) : null}
         <h3 id={`messe-${fair.id}`} className="mt-2 text-[1.375rem] leading-7 hyphens-auto break-words sm:text-heading">
@@ -130,12 +133,12 @@ function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: 
         {fair.booth || hours.length > 0 ? (
           <dl className="mt-6 grid gap-5 sm:grid-cols-2">
             {fair.booth ? (
-              <Detail term="Unser Stand">
+              <Detail term={t("Unser Stand")}>
                 <BoothSign>{fair.booth}</BoothSign>
               </Detail>
             ) : null}
             {hours.length > 0 ? (
-              <Detail term="Geöffnet">
+              <Detail term={t("Geöffnet")}>
                 {hours.map((line) => (
                   <span key={line} className="block text-small leading-6">
                     {line}
@@ -152,17 +155,17 @@ function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: 
           <Button asChild variant="secondary" size="sm">
             <a href={fairEventUrl(fair.id)} download>
               <CalendarIcon />
-              In den Kalender
+              {t("In den Kalender")}
             </a>
           </Button>
           <a href={routeUrl(fair)} target="_blank" rel="noopener noreferrer" className={ACTION_LINK}>
             <RouteIcon />
-            Route planen<span className="sr-only"> (OpenStreetMap, neues Fenster)</span>
+            {t("Route planen")}<span className="sr-only">{" "}{t("(OpenStreetMap, neues Fenster)")}</span>
           </a>
           {fair.website_url ? (
             <a href={fair.website_url} target="_blank" rel="noopener noreferrer" className={ACTION_LINK}>
               <ExternalIcon />
-              Website der Messe<span className="sr-only"> (neues Fenster)</span>
+              {t("Website der Messe")}<span className="sr-only">{" "}{t("(neues Fenster)")}</span>
             </a>
           ) : null}
         </div>
@@ -172,7 +175,8 @@ function FairCard({ fair, next, today }: { fair: FairOut; next: boolean; today: 
 }
 
 /** The photo of a fair, slightly lifted off the card like a print laid on the table. */
-function FairPhoto({ fair }: { fair: FairOut }) {
+async function FairPhoto({ fair }: { fair: FairOut }) {
+  const t = await getT();
   const picture = fairPicture(fair.image);
   if (picture === null) {
     return null;
@@ -180,7 +184,7 @@ function FairPhoto({ fair }: { fair: FairOut }) {
   return (
     <figure className="mt-6 [perspective:1200px]">
       <div className="aspect-[3/2] overflow-hidden rounded-md shadow-[0_1px_0_rgba(38,33,30,0.08),0_18px_30px_-18px_rgba(38,33,30,0.55)] transition-transform duration-500 ease-out [transform:rotateX(2deg)] hover:[transform:rotateX(0deg)_translateY(-2px)] motion-reduce:transition-none motion-reduce:[transform:none]">
-        <ResponsivePicture image={picture} alt={`Unser Stand auf der Messe ${fair.name}`} sizes="(min-width: 1024px) 40rem, 90vw" fit="cover" />
+        <ResponsivePicture image={picture} alt={t("Unser Stand auf der Messe {name}", { name: fair.name })} sizes="(min-width: 1024px) 40rem, 90vw" fit="cover" />
       </div>
     </figure>
   );
@@ -205,14 +209,15 @@ export function UpcomingFairs({ fairs, today }: { fairs: readonly FairOut[]; tod
   );
 }
 
-function PastPhoto({ fair }: { fair: FairOut }) {
+async function PastPhoto({ fair }: { fair: FairOut }) {
+  const t = await getT();
   const picture = fairPicture(fair.image);
   if (picture === null) {
     return null;
   }
   return (
     <div className="aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-sm shadow-[0_8px_16px_-10px_rgba(38,33,30,0.5)] sm:w-28">
-      <ResponsivePicture image={picture} alt={`Unser Stand auf der Messe ${fair.name}`} sizes="7rem" variant="thumb" fit="cover" />
+      <ResponsivePicture image={picture} alt={t("Unser Stand auf der Messe {name}", { name: fair.name })} sizes="7rem" variant="thumb" fit="cover" />
     </div>
   );
 }

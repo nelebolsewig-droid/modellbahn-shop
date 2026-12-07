@@ -12,6 +12,9 @@ import { DECALS_SLUG } from "@/lib/catalog/decals";
 import { FINISH_FILTERS, LABEL_FILTERS } from "@/lib/catalog/filters";
 import { branchCount, catalogPath, scaleLabel, type CatalogLocation } from "@/lib/catalog/scales";
 import { cn } from "@/lib/utils";
+import { translator, type Translate } from "@/lib/i18n/locale";
+import { getT } from "@/lib/i18n/server";
+import { m } from "@/lib/i18n/locale";
 
 /*
  * The navigation of a scale's list (/katalog/h0/…): categories as a tree, epoch,
@@ -21,10 +24,10 @@ import { cn } from "@/lib/utils";
 
 /** The orders of the list, by their German address; the first is the default and not in the URL. */
 export const CATALOG_SORTS = [
-  { param: undefined, sort: "newest", label: "Neueste" },
-  { param: "preis-auf", sort: "price_asc", label: "Preis aufsteigend" },
-  { param: "preis-ab", sort: "price_desc", label: "Preis absteigend" },
-  { param: "name", sort: "name", label: "Name" },
+  { param: undefined, sort: "newest", label: m("Neueste") },
+  { param: "preis-auf", sort: "price_asc", label: m("Preis aufsteigend") },
+  { param: "preis-ab", sort: "price_desc", label: m("Preis absteigend") },
+  { param: "name", sort: "name", label: m("Name") },
 ] as const satisfies readonly { param: string | undefined; sort: ListStoreProductsSort; label: string }[];
 
 /** The API's order for the `sortierung` parameter; unknown values fall back to the newest first. */
@@ -80,7 +83,8 @@ type CategoryTreeProps = {
  * The categories that have models in this scale, as a branching track: the top level
  * first, the chosen branch opens below its category. Counts include subcategories.
  */
-export function CategoryTree({ location, categories }: CategoryTreeProps) {
+export async function CategoryTree({ location, categories }: CategoryTreeProps) {
+  const t = await getT();
   const count = (category: NavigationCategoryOut) => branchCount(categories, category.id, location.scale);
   const offered = (parent: string | null) =>
     categories
@@ -128,8 +132,8 @@ export function CategoryTree({ location, categories }: CategoryTreeProps) {
   }
 
   return (
-    <nav aria-label="Kategorie">
-      <p className="label-caps text-ink-tertiary">Kategorie</p>
+    <nav aria-label={t("Kategorie")}>
+      <p className="label-caps text-ink-tertiary">{t("Kategorie")}</p>
       <div className="mt-3">
         <Link
           href={catalogPath({ ...location, category: undefined, weiter: undefined })}
@@ -141,7 +145,7 @@ export function CategoryTree({ location, categories }: CategoryTreeProps) {
         >
           <span className="flex items-center gap-2">
             <span aria-hidden="true" className={cn("size-1.5 rounded-full", location.category ? "bg-transparent" : "bg-accent")} />
-            Alle Kategorien
+            {t("Alle Kategorien")}
           </span>
           <span className="font-mono text-hint text-ink-tertiary tabular-nums">{total}</span>
         </Link>
@@ -153,22 +157,25 @@ export function CategoryTree({ location, categories }: CategoryTreeProps) {
 
 /** The epoch as pills; "Alle" lifts the filter. */
 /** "Epoche III · 1949–1970", for the chosen epoch's code. */
-export function epochLine(epochs: readonly EpochOut[], code: string): string {
+export function epochLine(epochs: readonly EpochOut[], code: string, t: Translate = translator({})): string {
   const epoch = epochs.find((candidate) => candidate.code === code);
-  return epoch ? `Epoche ${epoch.code} · ${epoch.period}` : `Epoche ${code}`;
+  return epoch
+    ? `${t("Epoche {code}", { code: epoch.code })} · ${epoch.period}`
+    : t("Epoche {code}", { code });
 }
 
-export function EpochFilter({ location, epochs }: { location: CatalogLocation; epochs: readonly EpochOut[] }) {
+export async function EpochFilter({ location, epochs }: { location: CatalogLocation; epochs: readonly EpochOut[] }) {
+  const t = await getT();
   if (epochs.length === 0) {
     return null;
   }
   return (
-    <nav aria-label="Epoche">
-      <p className="label-caps text-ink-tertiary">Epoche</p>
+    <nav aria-label={t("Epoche")}>
+      <p className="label-caps text-ink-tertiary">{t("Epoche")}</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         <li>
           <FilterLink href={catalogPath({ ...location, epoche: undefined, weiter: undefined })} active={!location.epoche}>
-            Alle
+            {t("Alle")}
           </FilterLink>
         </li>
         {epochs.map((epoch) => (
@@ -176,7 +183,7 @@ export function EpochFilter({ location, epochs }: { location: CatalogLocation; e
             <FilterLink
               href={catalogPath({ ...location, epoche: epoch.code, weiter: undefined })}
               active={location.epoche === epoch.code}
-              aria-label={`Epoche ${epoch.code}, ${epoch.period}`}
+              aria-label={`${t("Epoche {code}", { code: epoch.code })}, ${epoch.period}`}
             >
               {epoch.code}
               <span className="ml-1.5 font-normal tabular-nums opacity-70">{epoch.period}</span>
@@ -196,14 +203,15 @@ type PillFilterProps = {
 };
 
 /** One choice as pills, like the epoch; "Alle" lifts the filter. */
-function PillFilter({ location, name, title, options }: PillFilterProps) {
+async function PillFilter({ location, name, title, options }: PillFilterProps) {
+  const t = await getT();
   return (
-    <nav aria-label={title}>
-      <p className="label-caps text-ink-tertiary">{title}</p>
+    <nav aria-label={t(title)}>
+      <p className="label-caps text-ink-tertiary">{t(title)}</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         <li>
           <FilterLink href={catalogPath({ ...location, [name]: undefined, weiter: undefined })} active={!location[name]}>
-            Alle
+            {t("Alle")}
           </FilterLink>
         </li>
         {options.map((option) => (
@@ -212,7 +220,7 @@ function PillFilter({ location, name, title, options }: PillFilterProps) {
               href={catalogPath({ ...location, [name]: option.param, weiter: undefined })}
               active={location[name] === option.param}
             >
-              {option.label}
+              {t(option.label)}
             </FilterLink>
           </li>
         ))}
@@ -225,26 +233,27 @@ function PillFilter({ location, name, title, options }: PillFilterProps) {
  * Kit or finished model, right below the scale and in its look: the second choice a
  * customer makes. "Beides" shows both, which is where every scale starts.
  */
-export function FinishSwitch({ location, decals = false }: { location: CatalogLocation; decals?: boolean }) {
+export async function FinishSwitch({ location, decals = false }: { location: CatalogLocation; decals?: boolean }) {
+  const t = await getT();
   // Decals are no kit: they stand beside kit and finished model as a kind of product of their own.
   const models = { scale: location.scale, label: location.label, sortierung: location.sortierung };
   const choices = [
-    { key: "alle", label: "Alle", href: catalogPath(models), active: !decals && !location.ausfuehrung },
+    { key: "alle", label: t("Alle"), href: catalogPath(models), active: !decals && !location.ausfuehrung },
     ...FINISH_FILTERS.map((entry) => ({
       key: entry.param,
       label: entry.label,
       href: catalogPath({ ...(decals ? models : location), ausfuehrung: entry.param, weiter: undefined }),
       active: !decals && location.ausfuehrung === entry.param,
     })),
-    { key: "decals", label: "Decals", href: catalogPath({ ...models, category: DECALS_SLUG }), active: decals },
+    { key: "decals", label: t("Decals"), href: catalogPath({ ...models, category: DECALS_SLUG }), active: decals },
   ];
   return (
-    <nav aria-label="Produktart wählen">
+    <nav aria-label={t("Produktart wählen")}>
       <ul className="flex flex-wrap gap-2">
         {choices.map((choice) => (
           <li key={choice.key}>
             <FilterLink href={choice.href} active={choice.active}>
-              {choice.label}
+              {t(choice.label)}
             </FilterLink>
           </li>
         ))}
@@ -254,17 +263,19 @@ export function FinishSwitch({ location, decals = false }: { location: CatalogLo
 }
 
 /** adp's own models or a partner label. */
-export function LabelFilter({ location }: { location: CatalogLocation }) {
-  return <PillFilter location={location} name="label" title="Label" options={LABEL_FILTERS} />;
+export async function LabelFilter({ location }: { location: CatalogLocation }) {
+  const t = await getT();
+  return <PillFilter location={location} name="label" title={t("Label")} options={LABEL_FILTERS} />;
 }
 
 /** The order of the list as a row of links; choosing one starts at the first page again. */
-export function CatalogSort({ location, className }: { location: CatalogLocation; className?: string }) {
+export async function CatalogSort({ location, className }: { location: CatalogLocation; className?: string }) {
+  const t = await getT();
   const current = sortFor(location.sortierung);
   return (
-    <nav aria-label="Sortierung" className={cn("flex flex-wrap items-baseline gap-x-5 gap-y-2 text-small", className)}>
+    <nav aria-label={t("Sortierung")} className={cn("flex flex-wrap items-baseline gap-x-5 gap-y-2 text-small", className)}>
       <span className="label-caps text-ink-tertiary" aria-hidden="true">
-        Sortieren
+        {t("Sortieren")}
       </span>
       {CATALOG_SORTS.map((entry) => (
         <Link
@@ -278,7 +289,7 @@ export function CatalogSort({ location, className }: { location: CatalogLocation
               : "border-transparent text-ink-secondary hover:border-line-strong hover:text-ink",
           )}
         >
-          {entry.label}
+          {t(entry.label)}
         </Link>
       ))}
     </nav>
@@ -295,14 +306,15 @@ type ScaleSwitchProps = {
  * The other scales with models. Switching keeps the category where the other scale has
  * models in it, and starts at its whole list otherwise.
  */
-export function ScaleSwitch({ location, scales, categories }: ScaleSwitchProps) {
+export async function ScaleSwitch({ location, scales, categories }: ScaleSwitchProps) {
+  const t = await getT();
   const chosen = categories.find((category) => category.slug === location.category);
   const offered = scales.filter((scale) => scale.product_count > 0);
   if (offered.length < 2) {
     return null;
   }
   return (
-    <nav aria-label="Maßstab wechseln">
+    <nav aria-label={t("Maßstab wechseln")}>
       <ul className="flex flex-wrap gap-2">
         {offered.map((scale) => {
           const keeps = chosen !== undefined && branchCount(categories, chosen.id, scale.code) > 0;
@@ -318,7 +330,7 @@ export function ScaleSwitch({ location, scales, categories }: ScaleSwitchProps) 
                   sortierung: location.sortierung,
                 })}
                 active={scale.code === location.scale}
-                aria-label={`Maßstab ${scaleLabel(scale)}`}
+                aria-label={t("Maßstab {scale}", { scale: scaleLabel(scale) })}
               >
                 {scale.name}
               </FilterLink>

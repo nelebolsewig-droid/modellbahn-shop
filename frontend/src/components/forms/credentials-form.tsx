@@ -10,6 +10,7 @@ import { loginSchema, type LoginValues } from "@/lib/validation/account";
 
 import { FormError } from "./form-error";
 import { SubmitButton } from "./submit-button";
+import { useT } from "@/lib/i18n/client";
 
 type CredentialsFormProps = {
   /** Logs in; a thrown ApiProblem is shown in the form. */
@@ -21,6 +22,7 @@ type CredentialsFormProps = {
 
 /** E-mail address and password: the login form of the shop and of the admin area. */
 export function CredentialsForm({ submit, submitLabel, errorHelp }: CredentialsFormProps) {
+  const t = useT();
   const { form, onSubmit, formError } = useApiForm({
     schema: loginSchema,
     defaultValues: { email: "", password: "" },
@@ -37,7 +39,7 @@ export function CredentialsForm({ submit, submitLabel, errorHelp }: CredentialsF
         {formError && errorHelp ? errorHelp(formError.code) : null}
       </FormError>
       <div className="space-y-5">
-        <FormField label="E-Mail-Adresse" error={errors.email?.message}>
+        <FormField label={t("E-Mail-Adresse")} error={errors.email?.message}>
           {(control) => (
             <Input
               {...control}
@@ -50,12 +52,12 @@ export function CredentialsForm({ submit, submitLabel, errorHelp }: CredentialsF
             />
           )}
         </FormField>
-        <FormField label="Passwort" error={errors.password?.message}>
+        <FormField label={t("Passwort")} error={errors.password?.message}>
           {(control) => (
             <PasswordInput {...control} {...register("password")} autoComplete="current-password" />
           )}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Anmeldung läuft …" className="w-full">
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Anmeldung läuft …")} className="w-full">
           {submitLabel}
         </SubmitButton>
       </div>

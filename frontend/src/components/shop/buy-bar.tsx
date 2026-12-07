@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/catalog/format";
 import { availabilityFor, availabilityNote, buyLabel, orderableMax } from "@/lib/sales/availability";
 import { useCart, useCartChange } from "@/lib/sales/cart";
 import { announceCartAdded } from "@/lib/sales/cart-added";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 type BuyBarProps = {
   /** The block with quantity and "In den Warenkorb"; the bar shows while it is out of sight. */
@@ -38,12 +39,14 @@ function useOutOfView(target: RefObject<HTMLElement | null>): boolean {
  * button is out of sight; it adds one piece of the chosen variant.
  */
 export function BuyBar({ target, variantId, title, priceCents, availability }: BuyBarProps) {
+  const t = useT();
+  const locale = useLocale();
   const outOfView = useOutOfView(target);
   const cart = useCart();
   const change = useCartChange();
   const inCart = cart.data?.lines.find((line) => line.variant_id === variantId)?.quantity ?? 0;
   const state = availability ? availabilityFor(availability, inCart + 1) : null;
-  const note = availability && state ? availabilityNote(state, availability.free_units, availability) : null;
+  const note = availability && state ? availabilityNote(state, availability.free_units, availability, t, locale) : null;
   const full = availability !== undefined && inCart >= orderableMax(availability);
   const soldOut = state === "unavailable" || full;
 
@@ -76,7 +79,7 @@ export function BuyBar({ target, variantId, title, priceCents, availability }: B
             )
           }
         >
-          {change.isPending ? "Wird hinzugefügt …" : soldOut ? "Nicht lieferbar" : buyLabel(state, availability)}
+          {change.isPending ? t("Wird hinzugefügt …") : soldOut ? t("Nicht lieferbar") : buyLabel(state, availability, t)}
         </Button>
       </div>
     </div>

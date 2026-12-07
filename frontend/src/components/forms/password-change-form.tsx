@@ -14,6 +14,7 @@ import {
 
 import { FormError } from "./form-error";
 import { SubmitButton } from "./submit-button";
+import { useT } from "@/lib/i18n/client";
 
 type PasswordChangeFormProps = {
   /** Changes the password; the API ends all other sessions of the account. */
@@ -22,6 +23,7 @@ type PasswordChangeFormProps = {
 
 /** Current and new password; used by customers and by staff. */
 export function PasswordChangeForm({ submit }: PasswordChangeFormProps) {
+  const t = useT();
   const [changed, setChanged] = useState(false);
   const { form, onSubmit, formError } = useApiForm({
     schema: passwordChangeSchema,
@@ -44,13 +46,13 @@ export function PasswordChangeForm({ submit }: PasswordChangeFormProps) {
       <div role="status" className="not-empty:mb-6">
         {changed ? (
           <Callout tone="success">
-            Dein Passwort ist geändert. Auf allen anderen Geräten bist du jetzt abgemeldet.
+            {t("Dein Passwort ist geändert. Auf allen anderen Geräten bist du jetzt abgemeldet.")}
           </Callout>
         ) : null}
       </div>
       <FormError message={formError?.message} />
       <div className="space-y-5">
-        <FormField label="Aktuelles Passwort" error={errors.current_password?.message}>
+        <FormField label={t("Aktuelles Passwort")} error={errors.current_password?.message}>
           {(control) => (
             <PasswordInput
               {...control}
@@ -60,16 +62,16 @@ export function PasswordChangeForm({ submit }: PasswordChangeFormProps) {
           )}
         </FormField>
         <FormField
-          label="Neues Passwort"
-          hint={`Mindestens ${PASSWORD_MIN_LENGTH} Zeichen.`}
+          label={t("Neues Passwort")}
+          hint={t("Mindestens {pASSWORD_MIN_LENGTH} Zeichen.", { pASSWORD_MIN_LENGTH: PASSWORD_MIN_LENGTH })}
           error={errors.new_password?.message}
         >
           {(control) => (
             <PasswordInput {...control} {...register("new_password")} autoComplete="new-password" />
           )}
         </FormField>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird gespeichert …">
-          Passwort ändern
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird gespeichert …")}>
+          {t("Passwort ändern")}
         </SubmitButton>
       </div>
     </form>

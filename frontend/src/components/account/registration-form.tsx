@@ -13,6 +13,8 @@ import { useRegisterCustomer } from "@/lib/api/generated/store-account/store-acc
 import { SHOP_NAME } from "@/lib/config";
 import { useApiForm } from "@/lib/forms/use-api-form";
 import { PASSWORD_MIN_LENGTH, registrationSchema } from "@/lib/validation/account";
+import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 type RegistrationFormProps = {
   /**
@@ -24,7 +26,8 @@ type RegistrationFormProps = {
   submitLabel?: string;
 };
 
-export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: RegistrationFormProps = {}) {
+export function RegistrationForm({ preset, submitLabel }: RegistrationFormProps = {}) {
+  const t = useT();
   const registration = useRegisterCustomer();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { form, onSubmit, formError } = useApiForm({
@@ -49,14 +52,16 @@ export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: Regi
     // The API answers the same whether or not the address already has an account
     // (no enumeration); the e-mail tells the two cases apart.
     return (
-      <ResultPanel tone="success" title="Bitte schau in dein Postfach">
+      <ResultPanel tone="success" title={t("Bitte schau in dein Postfach")}>
         <p>
-          Wir haben eine E-Mail an <strong className="break-all">{sentTo}</strong> geschickt. Darin
-          steht, wie es weitergeht. Der Link zum Bestätigen ist 24 Stunden gültig.
+          {rich(t("Wir haben eine E-Mail an {email} geschickt. Darin steht, wie es weitergeht. Der Link zum Bestätigen ist 24 Stunden gültig."), {
+            email: <strong className="break-all">{sentTo}</strong>,
+          })}
         </p>
         <p>
-          Keine E-Mail bekommen? Sieh im Spam-Ordner nach oder{" "}
-          <TextLink href="/konto/bestaetigung-erneut">fordere den Link neu an</TextLink>.
+          {rich(t("Keine E-Mail bekommen? Sieh im Spam-Ordner nach oder {resend}."), {
+            resend: <TextLink href="/konto/bestaetigung-erneut">{t("fordere den Link neu an")}</TextLink>,
+          })}
         </p>
       </ResultPanel>
     );
@@ -68,8 +73,10 @@ export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: Regi
       <div className="space-y-5">
         {preset ? (
           <p className="text-small text-ink-secondary">
-            Für <span className="font-medium text-ink">{preset.display_name}</span> mit{" "}
-            <span className="font-medium break-all text-ink">{preset.email}</span>.
+            {rich(t("Für {name} mit {email}."), {
+              name: <span className="font-medium text-ink">{preset.display_name}</span>,
+              email: <span className="font-medium break-all text-ink">{preset.email}</span>,
+            })}
             {errors.display_name?.message || errors.email?.message ? (
               <span role="alert" className="mt-1 block text-danger">
                 {errors.display_name?.message ?? errors.email?.message}
@@ -79,13 +86,13 @@ export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: Regi
         ) : (
           <>
             <FormField
-              label="Name"
-              hint="So sprechen wir dich an, zum Beispiel in E-Mails."
+              label={t("Name")}
+              hint={t("So sprechen wir dich an, zum Beispiel in E-Mails.")}
               error={errors.display_name?.message}
             >
               {(control) => <Input {...control} {...register("display_name")} autoComplete="name" />}
             </FormField>
-            <FormField label="E-Mail-Adresse" error={errors.email?.message}>
+            <FormField label={t("E-Mail-Adresse")} error={errors.email?.message}>
               {(control) => (
                 <Input
                   {...control}
@@ -101,8 +108,8 @@ export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: Regi
           </>
         )}
         <FormField
-          label="Passwort"
-          hint={`Mindestens ${PASSWORD_MIN_LENGTH} Zeichen. Ein ganzer Satz lässt sich gut merken.`}
+          label={t("Passwort")}
+          hint={t("Mindestens {pASSWORD_MIN_LENGTH} Zeichen. Ein ganzer Satz lässt sich gut merken.", { pASSWORD_MIN_LENGTH: PASSWORD_MIN_LENGTH })}
           error={errors.password?.message}
         >
           {(control) => (
@@ -116,13 +123,19 @@ export function RegistrationForm({ preset, submitLabel = "Konto anlegen" }: Regi
             className="mt-1 size-4 shrink-0 accent-[var(--selected)]"
           />
           <span>
-            Ja, schickt mir den Newsletter von <span className="whitespace-nowrap">{SHOP_NAME}</span>: einmal im Monat die neuen Modelle und Empfehlungen passend zu meinen Käufen. Freiwillig; ich bestätige
-            ihn per E-Mail und kann ihn jederzeit mit einem Klick abbestellen. Mehr dazu im{" "}
-            <TextLink href="/datenschutz">Datenschutz</TextLink>.
+            {rich(
+              t(
+                "Ja, schickt mir den Newsletter von {shop}: einmal im Monat die neuen Modelle und Empfehlungen passend zu meinen Käufen. Freiwillig; ich bestätige ihn per E-Mail und kann ihn jederzeit mit einem Klick abbestellen. Mehr dazu im {privacy}.",
+              ),
+              {
+                shop: <span className="whitespace-nowrap">{SHOP_NAME}</span>,
+                privacy: <TextLink href="/datenschutz">{t("Datenschutz")}</TextLink>,
+              },
+            )}
           </span>
         </label>
-        <SubmitButton pending={isSubmitting} pendingLabel="Wird gesendet …" className="w-full">
-          {submitLabel}
+        <SubmitButton pending={isSubmitting} pendingLabel={t("Wird gesendet …")} className="w-full">
+          {submitLabel ?? t("Konto anlegen")}
         </SubmitButton>
       </div>
     </form>

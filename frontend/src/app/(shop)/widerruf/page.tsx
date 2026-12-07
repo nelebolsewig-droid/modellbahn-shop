@@ -8,10 +8,14 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ImprintOut } from "@/lib/api/generated/model";
 import { loadImprint, postalAddress, providerName, WITHDRAWAL_FUNCTION_PATH } from "@/lib/site/imprint";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Widerrufsbelehrung",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Widerrufsbelehrung"),
+  };
+}
 
 /** "adp-Modelle, Inhaber …, Straße, PLZ Ort, Land, Telefon: …, E-Mail: …" as the model asks for it. */
 function contact(imprint: ImprintOut): string {

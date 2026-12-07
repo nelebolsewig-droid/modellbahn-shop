@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { normalizePostalCode, SHIPPING_COUNTRIES, shippingCountry, type ShippingCountry } from "@/lib/sales/countries";
+import { m } from "@/lib/i18n/locale";
 
 /*
  * Client-side mirror of the sales module's address rules (backend/src/modellbahn/
@@ -12,8 +13,8 @@ export { SHIPPING_COUNTRIES, type ShippingCountry };
 
 /** Germany's and Austria's codes are plain digits; the others get an example. */
 const DIGITS_ONLY: Partial<Record<ShippingCountry, string>> = {
-  DE: "Bitte gib eine fünfstellige Postleitzahl ein.",
-  AT: "Bitte gib eine vierstellige Postleitzahl ein.",
+  DE: m("Bitte gib eine fünfstellige Postleitzahl ein."),
+  AT: m("Bitte gib eine vierstellige Postleitzahl ein."),
 };
 
 const collapse = (value: string): string => value.split(/\s+/u).filter(Boolean).join(" ");
@@ -27,14 +28,14 @@ const text = (missing: string, max: number) =>
 const email = z
   .string()
   .trim()
-  .min(1, "Bitte gib deine E-Mail-Adresse ein.")
+  .min(1, m("Bitte gib deine E-Mail-Adresse ein."))
   .pipe(z.email("Bitte gib eine gültige E-Mail-Adresse ein."));
 
 const addressFields = {
-  recipient: text("Bitte gib den Namen für das Paket ein.", 80),
-  street: text("Bitte gib Straße und Hausnummer ein.", 100),
+  recipient: text(m("Bitte gib den Namen für das Paket ein."), 80),
+  street: text(m("Bitte gib Straße und Hausnummer ein."), 100),
   postal_code: z.string().transform(normalizePostalCode),
-  city: text("Bitte gib den Ort ein.", 60),
+  city: text(m("Bitte gib den Ort ein."), 60),
   country_code: z.enum(SHIPPING_COUNTRIES, "Dorthin liefern wir leider nicht."),
 };
 
@@ -72,7 +73,7 @@ export const bookEntrySchema = z
     label: z
       .string()
       .transform(collapse)
-      .pipe(z.string().max(40, "Bitte höchstens 40 Zeichen.")),
+      .pipe(z.string().max(40, m("Bitte höchstens 40 Zeichen."))),
     ...addressFields,
     is_default: z.boolean(),
   })

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { m } from "@/lib/i18n/locale";
 
 /*
  * Client-side mirror of the backend's input rules (backend/src/modellbahn/modules/
@@ -20,14 +21,14 @@ const FORBIDDEN_NAME_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/u;
 const email = z
   .string()
   .trim()
-  .min(1, "Bitte gib deine E-Mail-Adresse ein.")
+  .min(1, m("Bitte gib deine E-Mail-Adresse ein."))
   .pipe(z.email("Bitte gib eine gültige E-Mail-Adresse ein."));
 
 // An empty field gets only "please enter", hence `value === ""` in the length rule.
 // (No `abort: true` here: zod would then skip the form-level rule below entirely.)
 const newPassword = z
   .string()
-  .min(1, "Bitte gib ein Passwort ein.")
+  .min(1, m("Bitte gib ein Passwort ein."))
   .refine((value) => value === "" || codePoints(value) >= PASSWORD_MIN_LENGTH, {
     error: `Das Passwort muss mindestens ${PASSWORD_MIN_LENGTH} Zeichen lang sein.`,
   })
@@ -38,7 +39,7 @@ const newPassword = z
 /** An existing password: only bounded, never checked against the policy again. */
 const currentPassword = z
   .string()
-  .min(1, "Bitte gib dein Passwort ein.")
+  .min(1, m("Bitte gib dein Passwort ein."))
   .refine((value) => codePoints(value) <= PASSWORD_MAX_LENGTH, {
     error: `Das Passwort darf höchstens ${PASSWORD_MAX_LENGTH} Zeichen lang sein.`,
   });
@@ -49,16 +50,16 @@ const displayName = z
   .pipe(
     z
       .string()
-      .min(1, "Bitte gib einen Namen ein.")
+      .min(1, m("Bitte gib einen Namen ein."))
       .refine((value) => codePoints(value) <= DISPLAY_NAME_MAX_LENGTH, {
         error: `Der Name darf höchstens ${DISPLAY_NAME_MAX_LENGTH} Zeichen lang sein.`,
       })
       .refine((value) => !FORBIDDEN_NAME_CHARACTERS.test(value), {
-        error: "Der Name enthält unzulässige Zeichen.",
+        error: m("Der Name enthält unzulässige Zeichen."),
       }),
   );
 
-const PASSWORD_EQUALS_EMAIL = "Das Passwort darf nicht deine E-Mail-Adresse sein.";
+const PASSWORD_EQUALS_EMAIL = m("Das Passwort darf nicht deine E-Mail-Adresse sein.");
 
 const differsFromEmail = (password: string, address: string): boolean =>
   password.toLocaleLowerCase("de") !== address.toLocaleLowerCase("de");

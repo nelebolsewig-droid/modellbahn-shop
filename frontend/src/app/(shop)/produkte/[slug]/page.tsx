@@ -13,6 +13,7 @@ import { SHOP_NAME } from "@/lib/config";
 import { firstParam } from "@/lib/search-params";
 import { publicBaseUrl } from "@/lib/site/sitemap";
 import { absoluteUrl, breadcrumbJsonLd, loadAvailability, productJsonLd } from "@/lib/site/structured-data";
+import { getT } from "@/lib/i18n/server";
 
 // Metadata and page ask for the same product; React's cache makes it one request.
 const loadProduct = cache(async (slug: string): Promise<StoreProductOut | null> => {
@@ -21,15 +22,16 @@ const loadProduct = cache(async (slug: string): Promise<StoreProductOut | null> 
 });
 
 export async function generateMetadata({ params }: PageProps<"/produkte/[slug]">): Promise<Metadata> {
+  const t = await getT();
   const product = await loadProduct((await params).slug);
   if (product === null) {
-    return { title: "Produkt nicht gefunden" };
+    return { title: t("Produkt nicht gefunden") };
   }
   const og = product.gallery[0]?.image.renditions.find((r) => r.name === "og" && r.format === "webp");
   const base = publicBaseUrl();
   const scales = product.scales.map((scale) => scale.name).join(", ");
   return {
-    title: scales ? `${product.name} – Modell ${scales}` : product.name,
+    title: scales ? `${product.name} – ${t("Modell {scales}", { scales })}` : product.name,
     description: product.summary || undefined,
     // One address per model, whichever scale the visitor came from (?massstab=).
     alternates: { canonical: absoluteUrl(base, `/produkte/${encodeURIComponent(product.slug)}`) },
@@ -40,6 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/produkte/[slug]">
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/produkte/[slug]">) {
+  const t = await getT();
   const product = await loadProduct((await params).slug);
   if (product === null) {
     notFound();
@@ -55,11 +58,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
       <JsonLd data={productJsonLd(product, availability, base, SHOP_NAME)} />
       <JsonLd data={breadcrumbJsonLd(product, base)} />
-      <nav aria-label="Brotkrumen" className="mb-8">
+      <nav aria-label={t("Brotkrumen")} className="mb-8">
         <ol className="flex flex-wrap items-center gap-2 text-hint text-ink-tertiary">
           <li>
             <Link href="/katalog" className="hover:text-ink">
-              Modelle
+              {t("Modelle")}
             </Link>
           </li>
           {scale ? (
@@ -89,7 +92,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         <section aria-labelledby="beschreibung" className="mt-20 grid gap-10 border-t border-line pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div>
             <h2 id="beschreibung" className="text-heading">
-              Über das Modell
+              {t("Über das Modell")}
             </h2>
             <div className="mt-6 max-w-2xl space-y-4 text-ink-secondary">
               {paragraphs.map((paragraph) => (
@@ -102,13 +105,13 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           <dl className="space-y-6 text-small">
             {product.prototype ? (
               <div>
-                <dt className="label-caps text-ink-tertiary">Vorbild</dt>
+                <dt className="label-caps text-ink-tertiary">{t("Vorbild")}</dt>
                 <dd className="mt-2">{product.prototype}</dd>
               </div>
             ) : null}
             {product.epochs.length > 0 ? (
               <div>
-                <dt className="label-caps text-ink-tertiary">Epoche</dt>
+                <dt className="label-caps text-ink-tertiary">{t("Epoche")}</dt>
                 <dd className="mt-2 space-y-1">
                   {product.epochs.map((epoch) => (
                     <p key={epoch.code}>

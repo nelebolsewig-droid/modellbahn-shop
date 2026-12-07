@@ -12,8 +12,8 @@ const SCALES: NavigationScaleOut[] = [
 ];
 
 describe("ScaleGates", () => {
-  it("leads into each scale with models, with ratio, track (rail scales only) and a measured metre", () => {
-    render(<ScaleGates scales={SCALES} />);
+  it("leads into each scale with models, with ratio, track (rail scales only) and a measured metre", async () => {
+    render(await ScaleGates({ scales: SCALES}));
     const h0 = screen.getByRole("link", { name: "H0 · 1:87, 12 Produkte" });
     expect(h0).toHaveAttribute("href", "/katalog/h0");
     expect(h0).toHaveTextContent("Gleis 16,5 mm");
@@ -25,8 +25,8 @@ describe("ScaleGates", () => {
     expect(road).toHaveTextContent("1 m ≙ 41,7 mm");
   });
 
-  it("names the scales that have no models yet", () => {
-    render(<ScaleGates scales={SCALES} />);
+  it("names the scales that have no models yet", async () => {
+    render(await ScaleGates({ scales: SCALES}));
     expect(screen.queryByRole("link", { name: /^Z/ })).toBeNull();
     expect(screen.getByText("Noch ohne Produkte: Z · 1:220")).toBeInTheDocument();
   });

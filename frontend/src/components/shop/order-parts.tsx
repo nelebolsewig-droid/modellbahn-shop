@@ -1,12 +1,15 @@
+"use client";
+
 import type { Route } from "next";
 import Link from "next/link";
 
 import { ResponsivePicture } from "@/components/ui/responsive-picture";
 import type { AddressOut, OrderLineOut, OrderOut } from "@/lib/api/generated/model";
 import { formatPrice } from "@/lib/catalog/format";
-import { formatLongDate, formatClock } from "@/lib/format";
+import { formatClock } from "@/lib/format";
 import { readyBy, type LeadTime } from "@/lib/sales/availability";
 import { cn } from "@/lib/utils";
+import { useLongDate, useCountryName, useT } from "@/lib/i18n/client";
 
 /*
  * The pieces every view of an order shares: the shop's status page, the customer's
@@ -29,32 +32,34 @@ function madeToOrder(order: OrderOut): boolean {
  * filled, the line between them drawn; a cancelled order ends in its own station.
  */
 export function OrderTimeline({ order, className }: { order: OrderOut; className?: string }) {
+  const t = useT();
+  const longDate = useLongDate();
   const stations: Station[] =
     order.status === "cancelled"
       ? [
-          { label: "Bestellt", at: order.placed_at },
-          ...(order.paid_at ? [{ label: "Bezahlt", at: order.paid_at }] : []),
-          { label: "Storniert", at: order.cancelled_at },
+          { label: t("Bestellt"), at: order.placed_at },
+          ...(order.paid_at ? [{ label: t("Bezahlt"), at: order.paid_at }] : []),
+          { label: t("Storniert"), at: order.cancelled_at },
         ]
       : [
-          { label: "Bestellt", at: order.placed_at },
-          { label: "Bezahlt", at: order.paid_at },
+          { label: t("Bestellt"), at: order.placed_at },
+          { label: t("Bezahlt"), at: order.paid_at },
           // Made for the customer: a station of its own, so the weeks between paying and
           // shipping read as work in progress, not as standing still.
           ...(madeToOrder(order)
             ? [
                 {
-                  label: order.shipped_at ? "Gefertigt" : "Wird gefertigt",
+                  label: order.shipped_at ? t("Gefertigt") : t("Wird gefertigt"),
                   at: null,
                   done: order.shipped_at !== null,
                   note:
                     order.shipped_at || !order.paid_at
                       ? undefined
-                      : `bis ca. ${formatLongDate(readyBy(order.paid_at, leadTime(order)))}`,
+                      : t("bis ca. {longDate}", { longDate: longDate(readyBy(order.paid_at, leadTime(order))) }),
                 },
               ]
             : []),
-          { label: "Versendet", at: order.shipped_at },
+          { label: t("Versendet"), at: order.shipped_at },
         ];
   const isDone = (station: Station) => station.at !== null || station.done === true;
   const reached = stations.filter(isDone).length;
@@ -62,7 +67,7 @@ export function OrderTimeline({ order, className }: { order: OrderOut; className
   const working = order.status === "paid" && madeToOrder(order) ? reached : -1;
 
   return (
-    <ol aria-label="Verlauf der Bestellung" className={cn("grid", className)} style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }}>
+    <ol aria-label={t("Verlauf der Bestellung")} className={cn("grid", className)} style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }}>
       {stations.map((station, index) => {
         const done = isDone(station);
         const current = index === working;
@@ -96,13 +101,13 @@ export function OrderTimeline({ order, className }: { order: OrderOut; className
             />
             <p className={cn("text-small font-medium", !done && !current && "text-ink-tertiary", current && "text-accent")}>
               {station.label}
-              <span className="sr-only">{done ? "" : current ? " (gerade)" : " (noch nicht)"}</span>
+              <span className="sr-only">{done ? "" : current ? t(" (gerade)") : t(" (noch nicht)")}</span>
             </p>
             {station.note ? <p className="mt-0.5 text-hint text-ink-tertiary">{station.note}</p> : null}
             {station.at ? (
               <p className="mt-0.5 text-hint text-ink-tertiary">
                 <time dateTime={station.at}>
-                  {formatLongDate(new Date(station.at))}, {formatClock(new Date(station.at))}
+                  {longDate(new Date(station.at))}, {formatClock(new Date(station.at))}
                 </time>
               </p>
             ) : null}
@@ -145,6 +150,7 @@ export function OrderLines({ lines, linkToProducts = true }: { lines: readonly O
 
 /** A postal address as printed on the parcel. */
 export function PostalAddress({ address, className }: { address: AddressOut; className?: string }) {
+  const countryName = useCountryName();
   return (
     <address className={cn("text-small not-italic", className)}>
       {address.recipient}
@@ -153,7 +159,7 @@ export function PostalAddress({ address, className }: { address: AddressOut; cla
       <br />
       {address.postal_code} {address.city}
       <br />
-      {address.country_name}
+      {countryName(address.country_code, address.country_name)}
     </address>
   );
 }

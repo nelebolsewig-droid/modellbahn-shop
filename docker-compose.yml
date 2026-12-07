@@ -92,6 +92,7 @@ x-backend-env: &backend-env
   # Workshop automation and the morning overview (ADR 0034, 0045)
   MB_AUTOPLAN:
   MB_PRINTER_BRIDGE_TOKEN:
+  MB_TRANSLATION_TOKEN:
   MB_SUMUP_TILL:
   MB_DIGEST_EMAILS:
   MB_DIGEST_WHATSAPP:
