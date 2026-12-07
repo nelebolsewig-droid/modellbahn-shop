@@ -128,7 +128,7 @@ def received_mail(
 
 
 def _received_at_stand_mail(order: Order, *, base_url: str, shop_name: str) -> MailContent:
-    """Ordered on the fair's iPad, paid at the stand (ADR 0057)."""
+    """Ordered on the fair's iPad, paid at the stand (ADR 0058)."""
     return MailContent(
         subject=f"Bestellung {order.number} eingegangen",
         greeting=_greeting(order),

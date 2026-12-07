@@ -1,4 +1,4 @@
-"""Use cases of the fair's iPad (ADR 0057): start it, recognise it, end it."""
+"""Use cases of the fair's iPad (ADR 0058): start it, recognise it, end it."""
 
 from collections.abc import Sequence
 from dataclasses import replace

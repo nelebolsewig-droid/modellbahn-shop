@@ -50,7 +50,7 @@ PAYMENT_TIMEOUT: Final = timedelta(hours=24)
 BANK_TRANSFER: Final = "bank_transfer"
 """The ``provider`` of a payment in advance: the staff book it once the money is in (ADR 0022)."""
 AT_STAND: Final = "stand"
-"""The ``provider`` of a payment taken at the fair stand (card reader or cash, ADR 0057):
+"""The ``provider`` of a payment taken at the fair stand (card reader or cash, ADR 0058):
 the staff book it by hand, like a transfer."""
 PAID_BY_HAND: Final = frozenset({BANK_TRANSFER, AT_STAND})
 """Providers whose payments the staff book themselves; nobody is asked about them."""
@@ -621,7 +621,7 @@ class Order:
     payment_reminded_at: datetime | None = None
     """When the customer was last reminded of the bank transfer still to come."""
     taken_at_fair: bool = False
-    """Placed by the customer on the fair's iPad (ADR 0057); counts as a fair sale."""
+    """Placed by the customer on the fair's iPad (ADR 0058); counts as a fair sale."""
     lines: list[OrderLine] = field(default_factory=list)
     payments: list[Payment] = field(default_factory=list)
 
@@ -915,7 +915,7 @@ class Order:
 
     @property
     def pays_at_stand(self) -> bool:
-        """The customer pays at the fair stand (ADR 0057)."""
+        """The customer pays at the fair stand (ADR 0058)."""
         return any(payment.provider == AT_STAND for payment in self.payments)
 
     @property

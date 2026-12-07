@@ -12,7 +12,7 @@ import {
 import type { FairWishOut } from "@/lib/api/generated/model";
 import { formatClock, formatLongDate } from "@/lib/format";
 
-/** Models customers wished for on the fair's iPad (ADR 0057): open ones first. */
+/** Models customers wished for on the fair's iPad (ADR 0058): open ones first. */
 export function KioskWishes() {
   const client = useQueryClient();
   const wishes = useQuery({ queryKey: getListKioskWishesQueryKey(), queryFn: () => listKioskWishes() });

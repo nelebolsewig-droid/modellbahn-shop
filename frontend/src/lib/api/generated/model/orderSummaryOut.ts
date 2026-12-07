@@ -31,7 +31,7 @@ export interface OrderSummaryOut {
   /** All the money went back, e.g. after a withdrawal: no longer on its way. */
   refunded?: boolean;
   status: OrderStatus;
-  /** Placed by the customer on the fair's iPad (ADR 0057). */
+  /** Placed by the customer on the fair's iPad (ADR 0058). */
   taken_at_fair?: boolean;
   /** @minimum 0 */
   total_cents: number;

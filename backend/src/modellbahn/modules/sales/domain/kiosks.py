@@ -1,4 +1,4 @@
-"""The fair's iPad (ADR 0057): a device the staff hand to customers to order themselves.
+"""The fair's iPad (ADR 0058): a device the staff hand to customers to order themselves.
 
 A staff member starts it in the Stellwerk; the device then carries a kiosk token instead of
 the staff session. The token opens nothing but the order form, and ends after a fair day.
@@ -58,7 +58,7 @@ def _clean(value: str, field: str, max_length: int, *, required: bool = True) ->
 class FairWish:
     """A model the shop does not offer, described by a customer on the fair's iPad.
 
-    No price, no order: the team gets back to the customer (ADR 0057).
+    No price, no order: the team gets back to the customer (ADR 0058).
     """
 
     id: UUID

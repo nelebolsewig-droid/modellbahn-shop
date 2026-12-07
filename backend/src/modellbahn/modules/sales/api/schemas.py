@@ -515,7 +515,7 @@ class OrderSummaryOut(BaseModel):
         description="All the money went back, e.g. after a withdrawal: no longer on its way.",
     )
     taken_at_fair: bool = Field(
-        default=False, description="Placed by the customer on the fair's iPad (ADR 0057)."
+        default=False, description="Placed by the customer on the fair's iPad (ADR 0058)."
     )
 
     @classmethod
@@ -637,7 +637,7 @@ class AdminOrderOut(OrderOut):
         description="When the customer was last reminded of the bank transfer still to come.",
     )
     taken_at_fair: bool = Field(
-        default=False, description="Placed by the customer on the fair's iPad (ADR 0057)."
+        default=False, description="Placed by the customer on the fair's iPad (ADR 0058)."
     )
 
     @classmethod
@@ -945,7 +945,7 @@ class SalesReportOut(BaseModel):
         )
 
 
-# --- The fair's iPad (ADR 0057) ---------------------------------------------------------
+# --- The fair's iPad (ADR 0058) ---------------------------------------------------------
 
 
 class KioskLineIn(_Request):

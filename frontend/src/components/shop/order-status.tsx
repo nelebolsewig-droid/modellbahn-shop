@@ -302,7 +302,7 @@ function GuestAccountOffer({ order }: { order: OrderOut }) {
   );
 }
 
-/** Ordered on the fair's iPad, to be paid at the stand (ADR 0057): no payment page. */
+/** Ordered on the fair's iPad, to be paid at the stand (ADR 0058): no payment page. */
 function paysAtStand(order: OrderOut): boolean {
   return order.payments.some((payment) => payment.status === "pending" && payment.provider === AT_STAND);
 }

@@ -39,7 +39,7 @@ const RAISED = "rounded-lg border border-line bg-surface shadow-[0_1px_0_rgba(38
 const PRESS = "transition-transform duration-150 ease-out active:translate-y-0.5 active:shadow-none";
 
 /**
- * The fair's iPad (ADR 0057): the customer picks models, types name and address, chooses
+ * The fair's iPad (ADR 0058): the customer picks models, types name and address, chooses
  * to pay at the stand or by transfer, and orders. Nothing else of the shop or the
  * Stellwerk is reachable from here; the staff lock the device again with "Beenden".
  */

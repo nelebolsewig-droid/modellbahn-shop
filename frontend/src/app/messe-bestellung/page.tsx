@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The fair's iPad (ADR 0057): customers order here themselves; nothing else is reachable. */
+/** The fair's iPad (ADR 0058): customers order here themselves; nothing else is reachable. */
 export default function FairOrderPage() {
   return <KioskOrder />;
 }

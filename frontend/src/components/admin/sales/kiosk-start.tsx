@@ -12,7 +12,7 @@ import type { ApiProblem } from "@/lib/api/problem";
 import { errorMessage } from "@/lib/i18n/problems";
 
 /**
- * Turns this device into the fair's iPad (ADR 0057): the kiosk cookie is set, then the staff
+ * Turns this device into the fair's iPad (ADR 0058): the kiosk cookie is set, then the staff
  * member is logged out here, so the customer holding it reaches the order form only.
  */
 export function KioskStart() {

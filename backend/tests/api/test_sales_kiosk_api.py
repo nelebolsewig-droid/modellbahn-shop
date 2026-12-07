@@ -1,4 +1,4 @@
-"""The fair's iPad over HTTP (ADR 0057): started by staff, ordering only, booked by hand."""
+"""The fair's iPad over HTTP (ADR 0058): started by staff, ordering only, booked by hand."""
 
 from collections.abc import AsyncIterator
 from typing import Any, Final

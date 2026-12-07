@@ -25,7 +25,7 @@ import { errorMessage } from "@/lib/i18n/problems";
 import { AT_STAND, BANK_TRANSFER } from "@/lib/sales/labels";
 
 /** The payment the staff book by hand, if the order waits for one: a bank transfer
- * (ADR 0022), or the money at the fair stand (ADR 0057). */
+ * (ADR 0022), or the money at the fair stand (ADR 0058). */
 export function awaitedTransfer(order: AdminOrderOut): PaymentOut | undefined {
   return order.payments.find(
     (payment) =>

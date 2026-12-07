@@ -34,7 +34,7 @@ export const CANCEL_REASON_LABELS = {
 /** "Bezahlt", or "Teilweise erstattet (49,90 €)" once part of a captured payment went back. */
 /** The provider of payment in advance (ADR 0022): no page, the staff book the transfer. */
 export const BANK_TRANSFER = "bank_transfer";
-/** Paid at the fair stand after ordering on the fair's iPad (ADR 0057); the staff book it. */
+/** Paid at the fair stand after ordering on the fair's iPad (ADR 0058); the staff book it. */
 export const AT_STAND = "stand";
 
 export function paymentLabel(

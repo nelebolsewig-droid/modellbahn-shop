@@ -114,7 +114,7 @@ orders = Table(
     # When the staff pressed „Lackierung & Montage“ (ADR 0046).
     Column("finishing_started_at", DateTime(timezone=True)),
     Column("payment_reminded_at", DateTime(timezone=True)),
-    # Placed by the customer on the fair's iPad (ADR 0057).
+    # Placed by the customer on the fair's iPad (ADR 0058).
     Column("taken_at_fair", Boolean, nullable=False, server_default=text("false")),
     CheckConstraint("status IN ('pending_payment', 'paid', 'shipped', 'cancelled')", name="status"),
     CheckConstraint(
@@ -417,7 +417,7 @@ invoice_counters = Table(
 )
 
 
-# The fair's iPad (ADR 0057): only the token's hash is kept.
+# The fair's iPad (ADR 0058): only the token's hash is kept.
 kiosks = Table(
     "kiosks",
     metadata,
@@ -431,7 +431,7 @@ kiosks = Table(
     schema=SCHEMA,
 )
 
-# What a customer wished for on the fair's iPad, beyond the shop (ADR 0057).
+# What a customer wished for on the fair's iPad, beyond the shop (ADR 0058).
 fair_wishes = Table(
     "fair_wishes",
     metadata,

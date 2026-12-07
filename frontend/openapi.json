@@ -703,7 +703,7 @@
           },
           "taken_at_fair": {
             "default": false,
-            "description": "Placed by the customer on the fair's iPad (ADR 0057).",
+            "description": "Placed by the customer on the fair's iPad (ADR 0058).",
             "title": "Taken At Fair",
             "type": "boolean"
           },
@@ -5934,7 +5934,7 @@
           },
           "taken_at_fair": {
             "default": false,
-            "description": "Placed by the customer on the fair's iPad (ADR 0057).",
+            "description": "Placed by the customer on the fair's iPad (ADR 0058).",
             "title": "Taken At Fair",
             "type": "boolean"
           },

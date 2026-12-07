@@ -1,4 +1,4 @@
-"""The fair's iPad (ADR 0057): started in the Stellwerk, then the customer orders on it.
+"""The fair's iPad (ADR 0058): started in the Stellwerk, then the customer orders on it.
 
 The device carries the ``mb_kiosk`` cookie instead of a staff session. It opens these
 routes only: the order form and its prices. Ending it (or a fair day passing) locks it.

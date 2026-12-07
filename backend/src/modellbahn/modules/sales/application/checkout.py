@@ -94,7 +94,7 @@ class CheckoutRequest:
 
 @dataclass(frozen=True, slots=True)
 class FairOrderRequest:
-    """What the customer typed on the fair's iPad (ADR 0057): what, where, how to pay."""
+    """What the customer typed on the fair's iPad (ADR 0058): what, where, how to pay."""
 
     lines: tuple[tuple[UUID, int], ...]
     email: str
@@ -192,7 +192,7 @@ class CheckoutService:
     async def place_fair_order(
         self, *, request: FairOrderRequest, idempotency_key: UUID
     ) -> CheckoutResult:
-        """An order the customer placed on the fair's iPad (ADR 0057).
+        """An order the customer placed on the fair's iPad (ADR 0058).
 
         No cart of the shop's: the lines come with the request. The order counts as a fair
         sale and waits for its payment at the stand or by bank transfer, chosen right here;

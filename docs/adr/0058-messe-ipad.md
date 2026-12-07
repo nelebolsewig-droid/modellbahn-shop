@@ -1,4 +1,4 @@
-# ADR 0057: Messe-iPad, Kunden bestellen am Stand selbst
+# ADR 0058: Messe-iPad, Kunden bestellen am Stand selbst
 
 Status: angenommen · 07.12.2026
 
