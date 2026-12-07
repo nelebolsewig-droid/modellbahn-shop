@@ -24,6 +24,7 @@ from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
 from modellbahn.modules.sales.application.payments import PaymentService
 from modellbahn.modules.sales.application.report import SalesReportService
+from modellbahn.modules.sales.application.returns import ReturnLabelService
 from modellbahn.modules.sales.application.withdrawals import WithdrawalService
 from modellbahn.modules.sales.domain.model import CART_LIFETIME
 from modellbahn.platform.config import Settings
@@ -81,6 +82,13 @@ def get_label_service(request: Request) -> ShippingLabelService:
 
 
 LabelServiceDep = Annotated[ShippingLabelService, Depends(get_label_service)]
+
+
+def get_return_label_service(request: Request) -> ReturnLabelService:
+    return app_state(request, "return_label_service", ReturnLabelService)
+
+
+ReturnLabelServiceDep = Annotated[ReturnLabelService, Depends(get_return_label_service)]
 
 
 def get_invoice_service(request: Request) -> InvoiceService:

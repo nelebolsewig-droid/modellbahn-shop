@@ -15,6 +15,7 @@ from modellbahn.modules.sales.api.deps import (
     OrderServiceDep,
     OrderShipper,
     OrderViewer,
+    ReturnLabelServiceDep,
     SalesReportServiceDep,
     WithdrawalServiceDep,
     pdf_response,
@@ -29,6 +30,9 @@ from modellbahn.modules.sales.api.schemas import (
     RepaymentAccountIn,
     RepaymentListOut,
     RepaymentSummaryOut,
+    ReturnLabelIn,
+    ReturnLabelListOut,
+    ReturnLabelOut,
     SalesReportOut,
     ShipIn,
     ShippingLabelOut,
@@ -321,13 +325,17 @@ shipping_router = APIRouter(prefix="/admin/shipping", tags=["admin-sales"])
     responses=problems(STAFF_ACCESS, unsafe=False, validated=False),
 )
 async def shipping_setup(
-    _: OrderViewer, labels: LabelServiceDep, invoices: InvoiceServiceDep
+    _: OrderViewer,
+    labels: LabelServiceDep,
+    invoices: InvoiceServiceDep,
+    returns: ReturnLabelServiceDep,
 ) -> ShippingSetupOut:
     return ShippingSetupOut(
         books_labels=labels.books_labels,
         carrier=labels.carrier_name,
         default_weight_g=labels.default_weight_g,
         issues_invoices=invoices.issues_invoices,
+        books_returns=returns.books_returns,
     )
 
 
@@ -439,6 +447,65 @@ async def cancel_shipping_label(
 ) -> Response:
     await labels.cancel(order_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{order_id}/return-labels",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="bookReturnLabel",
+    summary="Book a return label for a shipped order; the customer gets it by e-mail",
+    description="ADR 0057: DHL Retoure, from the customer's shipping address to the shop. "
+    "The label (PDF) and its QR code go to the customer; the Stellwerk can open it too.",
+    responses=problems(
+        {
+            **STAFF_ACCESS,
+            **ORDER_NOT_FOUND,
+            409: ["invalid_order_state", "carrier_rejected"],
+            503: ["carrier_unavailable"],
+        }
+    ),
+)
+async def book_return_label(
+    order_id: UUID, body: ReturnLabelIn, _: OrderShipper, returns: ReturnLabelServiceDep
+) -> ReturnLabelOut:
+    return ReturnLabelOut.from_label(await returns.book(order_id, weight_g=body.weight_g))
+
+
+@router.get(
+    "/{order_id}/return-labels",
+    operation_id="listReturnLabels",
+    summary="The order's return labels, oldest first",
+    responses=problems({**STAFF_ACCESS, **ORDER_NOT_FOUND}, unsafe=False),
+)
+async def list_return_labels(
+    order_id: UUID, _: OrderViewer, returns: ReturnLabelServiceDep
+) -> ReturnLabelListOut:
+    labels = await returns.for_order(order_id)
+    return ReturnLabelListOut(items=[ReturnLabelOut.from_label(label) for label in labels])
+
+
+@router.get(
+    "/{order_id}/return-labels/{label_id}.pdf",
+    operation_id="getReturnLabelDocument",
+    summary="A return label as a PDF",
+    response_class=Response,
+    responses={
+        200: {"content": {"application/pdf": {}}, "description": "The return label."},
+        **problems({**STAFF_ACCESS, **_LABEL_NOT_FOUND}, unsafe=False),
+    },
+)
+async def get_return_label_document(
+    order_id: UUID, label_id: UUID, _: OrderViewer, returns: ReturnLabelServiceDep
+) -> Response:
+    label = await returns.get(order_id, label_id)
+    return Response(
+        content=label.document,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{label.filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 withdrawals_router = APIRouter(prefix="/admin/withdrawals", tags=["admin-sales"])

@@ -16,6 +16,7 @@ IMAGE_DEFAULTS = {
     "studio_model_path",
     "sumup_api_url",
     "dhl_api_url",
+    "dhl_returns_api_url",
 }
 
 

@@ -23,6 +23,7 @@ export const STAFF_EVENT_LABELS = {
   "sales.order.shipped": "Bestellung versendet",
   "sales.order.cancelled": "Bestellung storniert",
   "sales.order.refunded": "Erstattung veranlasst",
+  "sales.order.return_label_booked": "Retourenlabel verschickt",
   "sales.withdrawal.received": "Widerruf eingegangen",
   "inventory.allocation.backordered": "Stück muss gefertigt werden",
   "inventory.parts.arrived": "Teile im Wareneingang",
@@ -43,6 +44,7 @@ export const ORDER_EVENT_TYPES = [
   "sales.order.shipped",
   "sales.order.cancelled",
   "sales.order.refunded",
+  "sales.order.return_label_booked",
   "sales.withdrawal.received",
 ] as const;
 

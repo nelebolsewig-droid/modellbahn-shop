@@ -108,4 +108,4 @@ DHL bietet dafür die „Parcel DE Shipping API“ (Version 2) an:
   Laufzettel.
 - eBay-Bestellungen bekommen ihr Label genauso; die Nummer geht wie bisher an eBay zurück
   (ADR 0014).
-- Offen: Warenpost, Retourenlabels und Zollangaben für Länder außerhalb der EU.
+- Offen: Warenpost und Zollangaben für Länder außerhalb der EU. Retourenlabels: ADR 0057.
