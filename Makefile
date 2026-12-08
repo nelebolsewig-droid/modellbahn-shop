@@ -26,7 +26,7 @@ SERVICE ?=
 ROLE ?= owner
 
 .PHONY: help up down logs dev-db test lint fmt typecheck migrate openapi client staff staff-list staff-delete \
-	catalog-import gallery-colors dhl-check sicherung-pruefen smoke check \
+	catalog-import gallery-colors dhl-check sicherung-pruefen sicherheit-pruefen ssh-nur-schluessel smoke check \
 	check-build check-contract check-compose
 
 help: ## Diese Übersicht
@@ -93,6 +93,19 @@ gallery-colors: .env ## Fotos ihrer Farbe zuordnen, wo der Bildtext sie nennt (�
 # SANDBOX=1 tries DHL's sandbox and books and cancels one test label there.
 dhl-check: .env ## DHL-Zugang prüfen, ohne Label: make dhl-check [SANDBOX=1]
 	$(COMPOSE) run --rm api python -m modellbahn.cli dhl-check $(if $(SANDBOX),--sandbox --buchen)
+
+sicherheit-pruefen: ## Sicherheit des Servers prüfen (SSH, Firewall, Updates), ändert nichts
+	./scripts/sicherheit_pruefen.sh
+
+# Turns off password logins for SSH. Refuses without a key for root, so nobody is locked out;
+# open connections stay. sshd reads the first value, hence a file sorted before cloud-init's.
+ssh-nur-schluessel: ## SSH nur noch mit Schlüssel (vorher prüfen, dass der Schlüssel klappt)
+	@test -s /root/.ssh/authorized_keys || { echo "Kein SSH-Schlüssel für root hinterlegt: abgebrochen."; exit 1; }
+	printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' \
+		> /etc/ssh/sshd_config.d/10-nur-schluessel.conf
+	sshd -t
+	systemctl reload ssh 2>/dev/null || systemctl reload sshd
+	@echo "✓ SSH nur noch mit Schlüssel. Dieses Fenster offen lassen und in einem zweiten testen: ssh root@…"
 
 # Restores the latest offsite backup into a throwaway database next to the running shop and
 # counts what came back (scripts/sicherung_pruefen.sh, ADR 0025). Root only, on the server.

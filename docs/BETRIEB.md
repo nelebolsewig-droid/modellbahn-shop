@@ -659,6 +659,30 @@ der Sicherung aus dem Passwort-Manager und das Passwort der Storage Box.
 6. Prüfen: Shop und Stellwerk im Browser, dann `./scripts/sicherung.sh` und
    `make sicherung-pruefen`. Danach `rm -rf /root/wiederherstellung`.
 
+## Sicherheit prüfen
+
+Auf dem Server, im Ordner `/opt/modellbahn-shop`:
+
+```sh
+make sicherheit-pruefen
+```
+
+Ändert nichts. Zeigt je Punkt ✓ oder ✗ (SSH nur mit Schlüssel, Firewall, fail2ban, offene
+Ports, automatische Updates, offener Neustart, Rechte der `.env`) und zu jedem ✗ den einen
+Befehl, der es behebt. Befehle einzeln eintippen, danach erneut prüfen.
+
+- **SSH nur mit Schlüssel:** erst in einem zweiten Fenster prüfen, dass `ssh root@…` ohne
+  Passwort klappt, dann `make ssh-nur-schluessel`. Das erste Fenster offen lassen, bis die
+  neue Anmeldung im zweiten geklappt hat. Ohne hinterlegten Schlüssel bricht der Befehl ab.
+- **Zwei-Faktor im Stellwerk** (ADR 0059): jeder richtet es selbst ein („Zwei-Faktor
+  einrichten“ oben im Stellwerk). Handy verloren: `make staff-2fa-reset EMAIL=…`;
+  `make staff-list` zeigt, wer es schon hat.
+- **Sicherung gegen Löschen:** Wer den Server übernimmt, kann mit dessen Schlüssel auch die
+  Sicherung auf der Storage Box löschen. Dagegen in der Hetzner Console bei der Storage Box
+  unter „Snapshots“ automatische Snapshots einschalten (täglich, z. B. 4:30 Uhr, die
+  letzten 7 behalten). Snapshots kann nur das Hetzner-Konto löschen, nicht der Server.
+  Dazu Zwei-Faktor für das Hetzner-Konto einschalten.
+
 ## Später: www.adp-modelle.de übernehmen
 
 Der Umzug von Shopify ist ein eigener Schritt. Er setzt voraus:
