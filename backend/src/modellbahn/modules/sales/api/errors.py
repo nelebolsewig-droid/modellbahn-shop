@@ -19,6 +19,7 @@ from modellbahn.modules.sales.domain.errors import (
     InvalidFieldError,
     InvalidOrderStateError,
     InvoiceNotFoundError,
+    KioskNotActiveError,
     LabelExistsError,
     LabelNotFoundError,
     MarketplaceOrderError,
@@ -30,11 +31,13 @@ from modellbahn.modules.sales.domain.errors import (
     RefundNotPossibleError,
     RefundRejectedError,
     VariantUnavailableError,
+    WishNotFoundError,
 )
 from modellbahn.platform.errors import (
     AppError,
     ConflictError,
     FieldError,
+    ForbiddenError,
     NotFoundError,
     ServiceUnavailableError,
     ValidationFailedError,
@@ -134,6 +137,11 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     ),
     AddressBookFullError: lambda _: ConflictError(
         "The address book is full; remove an address first.", code="address_book_full"
+    ),
+    WishNotFoundError: lambda _: NotFoundError("There is no such wish.", code="wish_not_found"),
+    KioskNotActiveError: lambda _: ForbiddenError(
+        "This device is not set up as the fair's iPad; start it in the Stellwerk.",
+        code="kiosk_not_active",
     ),
     MarketplaceOrderError: lambda _: ConflictError(
         "The order came from a marketplace; cancel it there.", code="marketplace_order"

@@ -114,6 +114,8 @@ orders = Table(
     # When the staff pressed „Lackierung & Montage“ (ADR 0046).
     Column("finishing_started_at", DateTime(timezone=True)),
     Column("payment_reminded_at", DateTime(timezone=True)),
+    # Placed by the customer on the fair's iPad (ADR 0058).
+    Column("taken_at_fair", Boolean, nullable=False, server_default=text("false")),
     CheckConstraint("status IN ('pending_payment', 'paid', 'shipped', 'cancelled')", name="status"),
     CheckConstraint(
         "(lead_time_min_weeks IS NULL) = (lead_time_max_weeks IS NULL)", name="lead_time_pair"
@@ -240,7 +242,8 @@ payments = Table(
     CheckConstraint("(status = 'failed') = (failure_code IS NOT NULL)", name="failure_code"),
     # A pending payment waits on the provider's page, or for a bank transfer (ADR 0022).
     CheckConstraint(
-        "(status = 'pending' AND provider <> 'bank_transfer') = (checkout_url IS NOT NULL)",
+        "(status = 'pending' AND provider NOT IN ('bank_transfer', 'stand')) "
+        "= (checkout_url IS NOT NULL)",
         name="checkout_url",
     ),
     CheckConstraint(
@@ -410,5 +413,37 @@ invoice_counters = Table(
     PrimaryKeyConstraint("kind", "year"),
     CheckConstraint("kind IN ('invoice', 'correction')", name="kind"),
     CheckConstraint("last_serial > 0", name="last_serial_positive"),
+    schema=SCHEMA,
+)
+
+
+# The fair's iPad (ADR 0058): only the token's hash is kept.
+kiosks = Table(
+    "kiosks",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("token_hash", CHAR(64), nullable=False, unique=True),
+    Column("started_by", Uuid, nullable=False),
+    Column("started_at", DateTime(timezone=True), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("ended_at", DateTime(timezone=True)),
+    CheckConstraint("expires_at > started_at", name="expires_after_start"),
+    schema=SCHEMA,
+)
+
+# What a customer wished for on the fair's iPad, beyond the shop (ADR 0058).
+fair_wishes = Table(
+    "fair_wishes",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("kiosk_id", Uuid, ForeignKey("sales.kiosks.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("email", Text, nullable=False),
+    Column("phone", Text, nullable=False, server_default=text("''")),
+    Column("text", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("done_at", DateTime(timezone=True)),
+    CheckConstraint("text <> ''", name="text"),
+    Index("fair_wishes_created_idx", "created_at"),
     schema=SCHEMA,
 )

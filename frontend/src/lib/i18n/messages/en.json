@@ -941,5 +941,11 @@
   "Überweisung eingegangen": "Transfer received",
   "Überweisung nicht eingegangen": "Transfer not received",
   "Übrige EU-Länder": "Other EU countries",
-  "← Weiter einkaufen": "← Keep shopping"
+  "← Weiter einkaufen": "← Keep shopping",
+  "Deine Bestellung ist angelegt. Du bezahlst direkt bei uns am Messestand; danach bekommst du eine E-Mail und wir legen los.": "Your order has been placed. You pay right here at our fair stand; then you'll get an e-mail and we'll get started.",
+  "Zahlung am Messestand offen": "Payment at the fair stand open",
+  "Am Messestand bezahlt": "Paid at the fair stand",
+  "Am Messestand nicht bezahlt": "Not paid at the fair stand",
+  "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "This device is not set up as the fair iPad. Please talk to us at the stand.",
+  "Diesen Sonderwunsch gibt es nicht.": "This special request does not exist."
 }

@@ -701,6 +701,12 @@
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
           },
+          "taken_at_fair": {
+            "default": false,
+            "description": "Placed by the customer on the fair's iPad (ADR 0058).",
+            "title": "Taken At Fair",
+            "type": "boolean"
+          },
           "totals": {
             "$ref": "#/components/schemas/TotalsOut"
           },
@@ -2832,6 +2838,75 @@
         "title": "FairOut",
         "type": "object"
       },
+      "FairWishListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FairWishOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FairWishListOut",
+        "type": "object"
+      },
+      "FairWishOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "text",
+          "created_at",
+          "done_at"
+        ],
+        "title": "FairWishOut",
+        "type": "object"
+      },
       "FetchOut": {
         "properties": {
           "received": {
@@ -3664,6 +3739,210 @@
           "filename"
         ],
         "title": "InvoiceOut",
+        "type": "object"
+      },
+      "KioskLineIn": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity": {
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "variant_id": {
+            "format": "uuid",
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "quantity"
+        ],
+        "title": "KioskLineIn",
+        "type": "object"
+      },
+      "KioskOrderIn": {
+        "additionalProperties": false,
+        "description": "The order typed on the fair's iPad.",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "expected_total_cents": {
+            "examples": [
+              8480
+            ],
+            "minimum": 0.0,
+            "title": "Expected Total Cents",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/KioskLineIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "payment": {
+            "description": "``stand``: paid at the stand right away (the staff book it); ``bank_transfer``: payment in advance, the bank details come by e-mail.",
+            "enum": [
+              "stand",
+              "bank_transfer"
+            ],
+            "title": "Payment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "email",
+          "address",
+          "payment",
+          "expected_total_cents"
+        ],
+        "title": "KioskOrderIn",
+        "type": "object"
+      },
+      "KioskOrderOut": {
+        "description": "What the customer sees after ordering: the number and how to pay.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "number": {
+            "examples": [
+              "MB-2026-00042"
+            ],
+            "title": "Number",
+            "type": "string"
+          },
+          "payment": {
+            "enum": [
+              "stand",
+              "bank_transfer"
+            ],
+            "title": "Payment",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          }
+        },
+        "required": [
+          "number",
+          "email",
+          "payment",
+          "totals"
+        ],
+        "title": "KioskOrderOut",
+        "type": "object"
+      },
+      "KioskOut": {
+        "description": "The running kiosk of this device.",
+        "properties": {
+          "bank_transfer": {
+            "description": "Payment in advance can be offered.",
+            "title": "Bank Transfer",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fair_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The fair of today or the next one, for the heading.",
+            "title": "Fair Name"
+          }
+        },
+        "required": [
+          "expires_at",
+          "bank_transfer"
+        ],
+        "title": "KioskOut",
+        "type": "object"
+      },
+      "KioskQuoteIn": {
+        "additionalProperties": false,
+        "description": "What the customer picked so far, and where it goes (for the shipping).",
+        "properties": {
+          "country_code": {
+            "default": "DE",
+            "examples": [
+              "DE"
+            ],
+            "maxLength": 2,
+            "title": "Country Code",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/KioskLineIn"
+            },
+            "maxItems": 50,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "KioskQuoteIn",
+        "type": "object"
+      },
+      "KioskWishIn": {
+        "additionalProperties": false,
+        "description": "A model the shop does not offer, as the customer describes it.",
+        "properties": {
+          "email": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Phone",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "name",
+          "email"
+        ],
+        "title": "KioskWishIn",
         "type": "object"
       },
       "KitPartOut": {
@@ -5652,6 +5931,12 @@
           },
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
+          },
+          "taken_at_fair": {
+            "default": false,
+            "description": "Placed by the customer on the fair's iPad (ADR 0058).",
+            "title": "Taken At Fair",
+            "type": "boolean"
           },
           "total_cents": {
             "examples": [
@@ -14601,6 +14886,12 @@
         "name": "mb_session",
         "type": "apiKey"
       },
+      "kioskCookie": {
+        "description": "The fair's iPad (set by startKiosk in the Stellwerk).",
+        "in": "cookie",
+        "name": "mb_kiosk",
+        "type": "apiKey"
+      },
       "staffSession": {
         "description": "Session cookie of the admin area (set by staffLogin).",
         "in": "cookie",
@@ -20326,6 +20617,257 @@
         "summary": "Take a broken or lost unit out of stock; its order gets another one",
         "tags": [
           "admin-inventory"
+        ]
+      }
+    },
+    "/api/v1/admin/kiosk": {
+      "post": {
+        "description": "Sets the kiosk cookie for one fair day. The Stellwerk logs the staff member out on\nthis device right after, so the customer holding it reaches nothing else.",
+        "operationId": "startKiosk",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Make this device the fair's iPad",
+        "tags": [
+          "admin-kiosk"
+        ]
+      }
+    },
+    "/api/v1/admin/kiosk/wishes": {
+      "get": {
+        "operationId": "listKioskWishes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairWishListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Wishes from the fair's iPad, open ones first",
+        "tags": [
+          "admin-kiosk"
+        ]
+      }
+    },
+    "/api/v1/admin/kiosk/wishes/{wish_id}/done": {
+      "post": {
+        "operationId": "markKioskWishDone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wish Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairWishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found. Problem codes: `wish_not_found`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Mark a wish from the fair's iPad as answered",
+        "tags": [
+          "admin-kiosk"
         ]
       }
     },
@@ -30879,6 +31421,365 @@
         "summary": "Declarations of withdrawal, newest first (§ 356a BGB)",
         "tags": [
           "admin-sales"
+        ]
+      }
+    },
+    "/api/v1/kiosk": {
+      "delete": {
+        "description": "Ends the token and removes the cookie; works without a running kiosk too.",
+        "operationId": "endKiosk",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "kioskCookie": []
+          }
+        ],
+        "summary": "Lock the fair's iPad again",
+        "tags": [
+          "kiosk"
+        ]
+      },
+      "get": {
+        "operationId": "getKiosk",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `kiosk_not_active`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "kioskCookie": []
+          }
+        ],
+        "summary": "Whether this device is the fair's iPad",
+        "tags": [
+          "kiosk"
+        ]
+      }
+    },
+    "/api/v1/kiosk/orders": {
+      "post": {
+        "description": "The order lands in the Stellwerk like a shop order, marked as taken at the fair. It\nwaits for the payment at the stand, or for the transfer; the staff book either.",
+        "operationId": "placeKioskOrder",
+        "parameters": [
+          {
+            "description": "A new UUID per intended action; repeat it when retrying the same request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "A new UUID per intended action; repeat it when retrying the same request.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskOrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskOrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `kiosk_not_active`."
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict. Problem codes: `cart_items_unavailable`, `idempotency_key_reused`, `insufficient_stock`, `price_changed`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests. Problem codes: `too_many_requests`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "kioskCookie": []
+          }
+        ],
+        "summary": "Order on the fair's iPad",
+        "tags": [
+          "kiosk"
+        ]
+      }
+    },
+    "/api/v1/kiosk/quote": {
+      "post": {
+        "description": "Today's prices and availability, with shipping to ``country_code``; nothing is kept.",
+        "operationId": "quoteKiosk",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskQuoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `kiosk_not_active`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "kioskCookie": []
+          }
+        ],
+        "summary": "Price what the customer picked on the fair's iPad",
+        "tags": [
+          "kiosk"
+        ]
+      }
+    },
+    "/api/v1/kiosk/wishes": {
+      "post": {
+        "description": "No price and no order: the team sees it in the Stellwerk and gets back to the customer.",
+        "operationId": "placeKioskWish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskWishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairWishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `kiosk_not_active`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests. Problem codes: `too_many_requests`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "kioskCookie": []
+          }
+        ],
+        "summary": "Note a model the shop does not offer (Sonderwunsch)",
+        "tags": [
+          "kiosk"
         ]
       }
     },

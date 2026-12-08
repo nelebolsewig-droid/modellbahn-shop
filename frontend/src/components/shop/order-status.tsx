@@ -20,6 +20,7 @@ import { formatPrice } from "@/lib/catalog/format";
 import { formatClock } from "@/lib/format";
 import { errorMessage } from "@/lib/i18n/problems";
 import {
+  AT_STAND,
   BANK_TRANSFER,
   CANCEL_REASON_LABELS,
   ORDER_STATUS_LABELS,
@@ -88,7 +89,7 @@ export function OrderDetails({ order, payHref }: OrderDetailsProps) {
           </h2>
           <BankTransferDetails transfer={order.bank_transfer} token={order.public_token} className="mt-5" />
         </section>
-      ) : order.status === "pending_payment" && payHref ? (
+      ) : order.status === "pending_payment" && payHref && !paysAtStand(order) ? (
         <Button asChild className="mt-8">
           <Link href={payHref}>{t("Jetzt {price} bezahlen", { price: formatPrice(order.totals.total_cents) })}</Link>
         </Button>
@@ -185,6 +186,9 @@ function StatusText({ order }: { order: OrderOut }) {
   const longDate = useLongDate();
   switch (order.status) {
     case "pending_payment":
+      if (paysAtStand(order)) {
+        return <p>{t("Deine Bestellung ist angelegt. Du bezahlst direkt bei uns am Messestand; danach bekommst du eine E-Mail und wir legen los.")}</p>;
+      }
       if (order.bank_transfer) {
         return (
           <p>
@@ -296,4 +300,9 @@ function GuestAccountOffer({ order }: { order: OrderOut }) {
       </div>
     </section>
   );
+}
+
+/** Ordered on the fair's iPad, to be paid at the stand (ADR 0058): no payment page. */
+function paysAtStand(order: OrderOut): boolean {
+  return order.payments.some((payment) => payment.status === "pending" && payment.provider === AT_STAND);
 }

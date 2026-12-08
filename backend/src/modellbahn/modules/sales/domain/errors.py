@@ -150,3 +150,11 @@ class CarrierRejectedError(SalesError):
     def __init__(self, reason: str) -> None:
         super().__init__(f"the carrier refused: {reason}")
         self.reason = reason
+
+
+class WishNotFoundError(SalesError):
+    """There is no such wish from the fair's iPad."""
+
+
+class KioskNotActiveError(SalesError):
+    """The device carries no running kiosk token (never started, ended or expired)."""

@@ -122,6 +122,7 @@ from modellbahn.modules.newsletter.infrastructure.mapping import (
 from modellbahn.modules.newsletter.infrastructure.repositories import newsletter_uow_factory
 from modellbahn.modules.sales.api import account as sales_account
 from modellbahn.modules.sales.api import admin as sales_admin
+from modellbahn.modules.sales.api import kiosk as sales_kiosk
 from modellbahn.modules.sales.api import store as sales_store
 from modellbahn.modules.sales.api import webhooks as sales_webhooks
 from modellbahn.modules.sales.api.deps import CHECKOUT_RATE_LIMITER
@@ -134,6 +135,7 @@ from modellbahn.modules.sales.application.checkout import CheckoutService
 from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.delivery_notes import DeliveryNoteService
 from modellbahn.modules.sales.application.invoices import InvoiceService
+from modellbahn.modules.sales.application.kiosks import KioskService
 from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
 from modellbahn.modules.sales.application.payments import PaymentService
@@ -374,6 +376,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(catalog_store.router)
     api.include_router(identity_store.router)
     api.include_router(sales_store.router)
+    api.include_router(sales_kiosk.router)
     api.include_router(sales_account.router)
     api.include_router(inventory_store.router)
     api.include_router(site_store.router)
@@ -382,6 +385,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(catalog_admin.router)
     api.include_router(media_admin.router)
     api.include_router(sales_admin.router)
+    api.include_router(sales_kiosk.admin_router)
     api.include_router(sales_admin.withdrawals_router)
     api.include_router(sales_admin.shipping_router)
     api.include_router(sales_admin.repayments_router)
@@ -522,6 +526,7 @@ def _attach_sales_services(
         default_weight_g=settings.dhl_default_weight_g,
     )
     app.state.order_service = OrderService(uow_factory=uow_factory, clock=clock, gateway=gateway)
+    app.state.kiosk_service = KioskService(uow_factory=uow_factory, clock=clock)
     # The API only reads invoices; the worker issues them (ADR 0038).
     app.state.invoice_service = InvoiceService(
         uow_factory=uow_factory,

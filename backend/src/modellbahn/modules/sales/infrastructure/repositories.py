@@ -43,10 +43,12 @@ from modellbahn.modules.sales.application.ports import (
     SoldLine,
 )
 from modellbahn.modules.sales.domain.invoices import Invoice, InvoiceKind
+from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
 from modellbahn.modules.sales.domain.labels import LabelStatus, ShippingLabel
 from modellbahn.modules.sales.domain.model import (
     BANK_TRANSFER,
     BANK_TRANSFER_TIMEOUT,
+    PAID_BY_HAND,
     PAYMENT_REMINDER_AFTER,
     PAYMENT_TIMEOUT,
     Cart,
@@ -63,8 +65,10 @@ from modellbahn.modules.sales.infrastructure.tables import (
     carts,
     customer_addresses,
     daily_digests,
+    fair_wishes,
     invoice_counters,
     invoices,
+    kiosks,
     order_lines,
     order_number_seq,
     orders,
@@ -172,7 +176,7 @@ class SqlOrderRepository:
     async def overdue_ids(self, now: datetime, limit: int) -> list[UUID]:
         # Orders waiting for a transfer stay out of the 24-hour batch, or they would fill it.
         by_transfer = exists().where(
-            payments.c.order_id == orders.c.id, payments.c.provider == BANK_TRANSFER
+            payments.c.order_id == orders.c.id, payments.c.provider.in_(PAID_BY_HAND)
         )
         statement = (
             select(orders.c.id)
@@ -555,6 +559,7 @@ class SqlSalesLedger:
                 orders.c.id.label("order_id"),
                 orders.c.number,
                 orders.c.channel,
+                orders.c.taken_at_fair,
                 orders.c.paid_at,
             )
             .join(orders, orders.c.id == order_lines.c.order_id)
@@ -568,7 +573,7 @@ class SqlSalesLedger:
             SoldLine(
                 kind=SoldKind.ORDER_LINE,
                 key=str(row.id),
-                channel=_ORDER_CHANNELS[row.channel],
+                channel=ReportChannel.FAIR if row.taken_at_fair else _ORDER_CHANNELS[row.channel],
                 sold_at=row.paid_at,
                 title=row.title,
                 sku=row.sku,
@@ -633,11 +638,39 @@ class SqlMarketplace:
         return await load_received_order(self._uow, marketplace_order_id)
 
 
+class SqlKioskRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    def add(self, kiosk: Kiosk) -> None:
+        self._session.add(kiosk)
+
+    async def by_token_hash(self, token_hash: str) -> Kiosk | None:
+        statement = select(Kiosk).where(kiosks.c.token_hash == token_hash)
+        return (await self._session.execute(statement)).scalar_one_or_none()
+
+    def add_wish(self, wish: FairWish) -> None:
+        self._session.add(wish)
+
+    async def wish(self, wish_id: UUID) -> FairWish | None:
+        return await self._session.get(FairWish, wish_id, with_for_update=True)
+
+    async def wishes(self, limit: int) -> list[FairWish]:
+        # Open ones first, newest on top; done ones after them.
+        statement = (
+            select(FairWish)
+            .order_by(fair_wishes.c.done_at.is_not(None), fair_wishes.c.created_at.desc())
+            .limit(limit)
+        )
+        return list((await self._session.execute(statement)).scalars())
+
+
 class SqlSalesUnitOfWork(UnitOfWork):
     """Unit of work with the sales repositories attached."""
 
     carts: SqlCartRepository
     orders: SqlOrderRepository
+    kiosks: SqlKioskRepository
     addresses: SqlAddressRepository
     withdrawals: SqlWithdrawalRepository
     labels: SqlLabelRepository
@@ -662,6 +695,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
         start_mappers()
         self.carts = SqlCartRepository(session)
         self.orders = SqlOrderRepository(session)
+        self.kiosks = SqlKioskRepository(session)
         self.addresses = SqlAddressRepository(session)
         self.withdrawals = SqlWithdrawalRepository(session)
         self.labels = SqlLabelRepository(session)

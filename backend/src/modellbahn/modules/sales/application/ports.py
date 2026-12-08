@@ -16,6 +16,7 @@ from modellbahn.modules.inventory.contracts.availability import PickProgress
 from modellbahn.modules.marketplace.contracts.orders import ReceivedOrder
 from modellbahn.modules.media.contracts.images import ImageView
 from modellbahn.modules.sales.domain.invoices import Invoice, InvoiceDocument, InvoiceKind
+from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
 from modellbahn.modules.sales.domain.labels import LabelAddress, ShippingLabel, ShippingProduct
 from modellbahn.modules.sales.domain.model import (
     Cart,
@@ -57,6 +58,18 @@ class CartRepository(Protocol):
     async def delete_expired(self, now: datetime) -> int:
         """Remove carts that expired before ``now``; the number removed."""
         ...
+
+
+class KioskRepository(Protocol):
+    def add(self, kiosk: Kiosk) -> None: ...
+
+    async def by_token_hash(self, token_hash: str) -> Kiosk | None: ...
+
+    def add_wish(self, wish: FairWish) -> None: ...
+
+    async def wish(self, wish_id: UUID) -> FairWish | None: ...
+
+    async def wishes(self, limit: int) -> list[FairWish]: ...
 
 
 class OrderRepository(Protocol):
@@ -476,6 +489,9 @@ class SalesUnitOfWork(Protocol):
 
     @property
     def orders(self) -> OrderRepository: ...
+
+    @property
+    def kiosks(self) -> KioskRepository: ...
 
     @property
     def addresses(self) -> AddressRepository: ...
