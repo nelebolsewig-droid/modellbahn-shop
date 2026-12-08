@@ -6,6 +6,7 @@ names; ``tests/integration/test_migrations.py`` compares both.
 
 from sqlalchemy import (
     CHAR,
+    BigInteger,
     CheckConstraint,
     Column,
     DateTime,
@@ -49,6 +50,8 @@ accounts = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
     Column("version", Integer, nullable=False, server_default=text("1")),
+    Column("totp_secret", Text),
+    Column("totp_last_step", BigInteger),
     UniqueConstraint("kind", "email"),
     # Target of the (id, kind) foreign keys that keep sessions in their own area.
     UniqueConstraint("id", "kind"),
@@ -58,6 +61,7 @@ accounts = Table(
     CheckConstraint("status IN ('active', 'deleted')", name="status"),
     CheckConstraint("failed_login_count >= 0", name="failed_login_count_non_negative"),
     CheckConstraint("(kind = 'staff') = (role IS NOT NULL)", name="role_only_for_staff"),
+    CheckConstraint("totp_secret IS NULL OR kind = 'staff'", name="totp_only_for_staff"),
     schema=SCHEMA,
 )
 

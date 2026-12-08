@@ -95,8 +95,8 @@ class TestStaffAccounts:
         listed = await asyncio.to_thread(CliRunner().invoke, cli, ["list-staff"])
         assert listed.exit_code == 0, listed.output
         assert listed.output.splitlines() == [
-            "chefin@example.com  owner  Inhaber",
-            "ihre.echte@adresse.de  owner  Inhaber",
+            "chefin@example.com  owner  ohne 2FA  Inhaber",
+            "ihre.echte@adresse.de  owner  ohne 2FA  Inhaber",
         ]
 
         # Without --yes it asks first; "n" leaves the account as it is.

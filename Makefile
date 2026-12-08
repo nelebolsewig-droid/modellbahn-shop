@@ -25,7 +25,7 @@ SERVICE ?=
 # make staff EMAIL=... NAME="..." [ROLE=owner|staff|packer]
 ROLE ?= owner
 
-.PHONY: help up down logs dev-db test lint fmt typecheck migrate openapi client staff staff-list staff-delete \
+.PHONY: help up down logs dev-db test lint fmt typecheck migrate openapi client staff staff-list staff-delete staff-2fa-reset \
 	catalog-import gallery-colors dhl-check sicherung-pruefen smoke check \
 	check-build check-contract check-compose
 
@@ -85,6 +85,11 @@ staff-delete: export STAFF_EMAIL = $(EMAIL)
 staff-delete: .env ## Mitarbeiterkonto löschen: make staff-delete EMAIL=...
 	$(if $(EMAIL),,$(error Aufruf: make staff-delete EMAIL=adresse@example.de))
 	$(COMPOSE) run --rm api python -m modellbahn.cli delete-staff --email "$$STAFF_EMAIL"
+
+staff-2fa-reset: export STAFF_EMAIL = $(EMAIL)
+staff-2fa-reset: .env ## Zwei-Faktor entfernen (Handy verloren): make staff-2fa-reset EMAIL=...
+	$(if $(EMAIL),,$(error Aufruf: make staff-2fa-reset EMAIL=adresse@example.de))
+	$(COMPOSE) run --rm api python -m modellbahn.cli reset-2fa --email "$$STAFF_EMAIL"
 
 gallery-colors: .env ## Fotos ihrer Farbe zuordnen, wo der Bildtext sie nennt („Modell, Rot“)
 	$(COMPOSE) run --rm api python -m modellbahn.cli gallery-colors
