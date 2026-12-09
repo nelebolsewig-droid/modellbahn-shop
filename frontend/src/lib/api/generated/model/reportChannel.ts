@@ -22,6 +22,8 @@ export const ReportChannel = {
   shop: 'shop',
   ebay: 'ebay',
   fair: 'fair',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
   store: 'store',
   private: 'private',
   other: 'other',

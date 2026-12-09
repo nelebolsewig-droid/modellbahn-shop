@@ -496,6 +496,12 @@
           "channel": {
             "$ref": "#/components/schemas/SalesChannel"
           },
+          "contact_phone": {
+            "default": "",
+            "description": "The customer's phone number, for orders taken by hand.",
+            "title": "Contact Phone",
+            "type": "string"
+          },
           "customer_account_id": {
             "anyOf": [
               {
@@ -706,6 +712,22 @@
             "description": "Placed by the customer on the fair's iPad (ADR 0058).",
             "title": "Taken At Fair",
             "type": "boolean"
+          },
+          "taken_via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "phone",
+                  "whatsapp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Taken by the staff on the phone or from WhatsApp (ADR 0060).",
+            "title": "Taken Via"
           },
           "totals": {
             "$ref": "#/components/schemas/TotalsOut"
@@ -5938,6 +5960,22 @@
             "title": "Taken At Fair",
             "type": "boolean"
           },
+          "taken_via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "phone",
+                  "whatsapp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Taken by the staff on the phone or from WhatsApp (ADR 0060).",
+            "title": "Taken Via"
+          },
           "total_cents": {
             "examples": [
               8480
@@ -7084,6 +7122,130 @@
         ],
         "title": "PaymentStatus",
         "type": "string"
+      },
+      "PhoneOrderIn": {
+        "additionalProperties": false,
+        "description": "The order the staff typed while on the phone or reading a WhatsApp chat.",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "expected_total_cents": {
+            "examples": [
+              8480
+            ],
+            "minimum": 0.0,
+            "title": "Expected Total Cents",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/KioskLineIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "payment": {
+            "description": "``bank_transfer``: payment in advance, the bank details come by e-mail; ``link``: the customer pays online through the link in the confirmation (24 hours).",
+            "enum": [
+              "bank_transfer",
+              "link"
+            ],
+            "title": "Payment",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Phone",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "phone",
+              "whatsapp"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "via",
+          "lines",
+          "email",
+          "address",
+          "payment",
+          "expected_total_cents"
+        ],
+        "title": "PhoneOrderIn",
+        "type": "object"
+      },
+      "PhoneOrderOptionsOut": {
+        "properties": {
+          "bank_transfer": {
+            "description": "Payment in advance can be offered.",
+            "title": "Bank Transfer",
+            "type": "boolean"
+          },
+          "pay_by_link": {
+            "description": "A payment provider is set up for online payment.",
+            "title": "Pay By Link",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bank_transfer",
+          "pay_by_link"
+        ],
+        "title": "PhoneOrderOptionsOut",
+        "type": "object"
+      },
+      "PhoneOrderOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "examples": [
+              "MB-2026-00042"
+            ],
+            "title": "Number",
+            "type": "string"
+          },
+          "payment": {
+            "enum": [
+              "bank_transfer",
+              "link"
+            ],
+            "title": "Payment",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "email",
+          "payment",
+          "totals"
+        ],
+        "title": "PhoneOrderOut",
+        "type": "object"
       },
       "PhotoLayout": {
         "description": "Where a help topic's photos stand on a wide screen (phones always show them below).",
@@ -9952,6 +10114,8 @@
           "shop",
           "ebay",
           "fair",
+          "phone",
+          "whatsapp",
           "store",
           "private",
           "other",
@@ -28724,6 +28888,288 @@
         "summary": "The label as a picture at 300 dpi, for label printers whose apps print images",
         "tags": [
           "admin-sales"
+        ]
+      }
+    },
+    "/api/v1/admin/phone-orders": {
+      "get": {
+        "operationId": "getPhoneOrderOptions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneOrderOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "How a phone or WhatsApp order can be paid",
+        "tags": [
+          "admin-phone-orders"
+        ]
+      },
+      "post": {
+        "description": "The order lands under „Bestellungen“ like a shop order, marked „Telefon“ or\n„WhatsApp“; the customer gets the confirmation by e-mail.",
+        "operationId": "placePhoneOrder",
+        "parameters": [
+          {
+            "description": "A new UUID per intended action; repeat it when retrying the same request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "A new UUID per intended action; repeat it when retrying the same request.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneOrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneOrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict. Problem codes: `cart_items_unavailable`, `idempotency_key_reused`, `insufficient_stock`, `price_changed`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests. Problem codes: `too_many_requests`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Take an order on the phone or from WhatsApp",
+        "tags": [
+          "admin-phone-orders"
+        ]
+      }
+    },
+    "/api/v1/admin/phone-orders/quote": {
+      "post": {
+        "description": "Today's prices and availability, with shipping to ``country_code``; nothing is kept.",
+        "operationId": "quotePhoneOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskQuoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Price what the customer asked for on the phone or in WhatsApp",
+        "tags": [
+          "admin-phone-orders"
         ]
       }
     },

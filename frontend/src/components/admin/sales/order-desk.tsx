@@ -8,7 +8,7 @@ import { useState } from "react";
 import { ConnectionLamp } from "@/components/admin/connection-lamp";
 import { PickList, PickProgress } from "@/components/admin/inventory/pick-list";
 import { Panel } from "@/components/admin/panel";
-import { ChannelBadge } from "@/components/admin/sales/channel-badge";
+import { ChannelBadge, TAKEN_VIA_LABELS } from "@/components/admin/sales/channel-badge";
 import { MakingStart, madeToOrder } from "@/components/admin/sales/making-start";
 import { RefundPanel } from "@/components/admin/sales/refund-panel";
 import { RefundRefusal, refusalOf } from "@/components/admin/sales/refund-refusal";
@@ -153,15 +153,23 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="label-caps text-ink-tertiary">Bestellung</span>
             <StatusBadge tone={ORDER_STATUS_TONES[data.status]}>{ORDER_STATUS_LABELS[data.status]}</StatusBadge>
-            {fromEbay ? <ChannelBadge /> : data.taken_at_fair ? <ChannelBadge label="Messe" /> : null}
+            {fromEbay ? (
+              <ChannelBadge />
+            ) : data.taken_at_fair ? (
+              <ChannelBadge label="Messe" />
+            ) : data.taken_via ? (
+              <ChannelBadge label={TAKEN_VIA_LABELS[data.taken_via]} />
+            ) : null}
           </p>
           <h1 className="mt-3 font-mono text-heading sm:text-title">{data.number}</h1>
           <p className="mt-2 text-small text-ink-secondary">
             Eingegangen am {formatLongDate(new Date(data.placed_at))}, {formatClock(new Date(data.placed_at))} Uhr ·{" "}
             {fromEbay
               ? `über eBay, Bestellnummer ${data.external_ref ?? ""}`
-              : data.customer_account_id
-                ? "Kundenkonto"
+              : data.taken_via
+                ? `${data.taken_via === "phone" ? "am Telefon" : "per WhatsApp"} aufgenommen`
+                : data.customer_account_id
+                  ? "Kundenkonto"
                 : "Gastbestellung"}
           </p>
         </div>
@@ -241,6 +249,16 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
                   </a>
                 </dd>
               </div>
+              {data.contact_phone ? (
+                <div>
+                  <dt className="label-caps text-ink-tertiary">Telefon</dt>
+                  <dd className="mt-1">
+                    <a href={`tel:${data.contact_phone.replace(/[^\d+]/g, "")}`} className="text-accent hover:underline hover:underline-offset-4">
+                      {data.contact_phone}
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="label-caps text-ink-tertiary">Bestellt</dt>
                 <dd className="mt-1">

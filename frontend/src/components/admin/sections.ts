@@ -17,6 +17,7 @@ export type SectionKey =
   | "manufacturing"
   | "fairs"
   | "kiosk"
+  | "phoneOrder"
   | "projects"
   | "help"
   | "newsletter"
@@ -36,6 +37,7 @@ const SECTIONS = {
   manufacturing: { href: "/admin/fertigung", label: "Fertigung", roles: EVERYONE },
   fairs: { href: "/admin/messen", label: "Messen", roles: OFFICE_ROLES },
   kiosk: { href: "/admin/messe-ipad", label: "Messe-iPad", roles: OFFICE_ROLES },
+  phoneOrder: { href: "/admin/bestellung-aufnehmen", label: "Bestellung aufnehmen", roles: OFFICE_ROLES },
   projects: { href: "/admin/projekte", label: "Projekte", roles: OFFICE_ROLES },
   help: { href: "/admin/hilfestellung", label: "Hilfestellung", roles: OFFICE_ROLES },
   newsletter: { href: "/admin/newsletter", label: "Newsletter", roles: OFFICE_ROLES },
@@ -47,12 +49,13 @@ const SECTIONS = {
  * The rail on a desk (ADR 0030): Heute first, then the day's work, the rest after it.
  * Scannen is the large button at the rail's foot.
  */
-const RAIL_KEYS: readonly SectionKey[] = ["overview", "orders", "sales", "models", "decals", "stock", "manufacturing", "fairs", "kiosk", "projects", "help", "newsletter", "ebay", "settings"];
+const RAIL_KEYS: readonly SectionKey[] = ["overview", "orders", "phoneOrder", "sales", "models", "decals", "stock", "manufacturing", "fairs", "kiosk", "projects", "help", "newsletter", "ebay", "settings"];
 
 /** The phone's bottom bar: the day's work, Scannen in the middle; the rest is behind "Mehr". */
 const BAR_KEYS: readonly SectionKey[] = ["models", "orders", "scan", "stock"];
 const MORE_KEYS: readonly SectionKey[] = [
   "overview",
+  "phoneOrder",
   "decals",
   "sales",
   "manufacturing",

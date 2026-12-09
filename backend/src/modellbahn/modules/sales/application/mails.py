@@ -68,6 +68,11 @@ def dispatch_note(order: Order) -> str:
     )
 
 
+def _taken_by_hand(order: Order) -> str:
+    """How the staff took the order (ADR 0060), for the thank-you."""
+    return {"phone": " am Telefon", "whatsapp": " per WhatsApp"}.get(order.taken_via or "", "")
+
+
 def _greeting(order: Order) -> str:
     return f"Hallo {order.shipping_address.recipient},"
 
@@ -107,8 +112,9 @@ def received_mail(
         subject=f"Bestellung {order.number} eingegangen",
         greeting=_greeting(order),
         paragraphs=(
-            f"danke für deine Bestellung bei {shop_name}! Wir haben sie erhalten; verbindlich "
-            f"wird sie, sobald die Zahlung eingegangen ist.{deadline}",
+            f"danke für deine Bestellung{_taken_by_hand(order)} bei {shop_name}! Wir haben "
+            "sie erhalten; verbindlich wird sie, sobald die Zahlung eingegangen ist."
+            f"{deadline}",
             dispatch_note(order),
             f"Bestellnummer {order.number}:",
         ),

@@ -535,6 +535,17 @@ _ORDER_CHANNELS: Final = {
 }
 
 
+def _order_channel(
+    channel: SalesChannel, *, taken_at_fair: bool, taken_via: str | None
+) -> ReportChannel:
+    """The fair's iPad and orders taken by hand count in their own channel."""
+    if taken_at_fair:
+        return ReportChannel.FAIR
+    if taken_via is not None:
+        return ReportChannel(taken_via)
+    return _ORDER_CHANNELS[channel]
+
+
 class SqlSalesLedger:
     """What was sold (ADR 0039): paid order lines here, pieces booked out as sold from
     the inventory module, named by the catalogue."""
@@ -560,6 +571,7 @@ class SqlSalesLedger:
                 orders.c.number,
                 orders.c.channel,
                 orders.c.taken_at_fair,
+                orders.c.taken_via,
                 orders.c.paid_at,
             )
             .join(orders, orders.c.id == order_lines.c.order_id)
@@ -573,7 +585,9 @@ class SqlSalesLedger:
             SoldLine(
                 kind=SoldKind.ORDER_LINE,
                 key=str(row.id),
-                channel=ReportChannel.FAIR if row.taken_at_fair else _ORDER_CHANNELS[row.channel],
+                channel=_order_channel(
+                    row.channel, taken_at_fair=row.taken_at_fair, taken_via=row.taken_via
+                ),
                 sold_at=row.paid_at,
                 title=row.title,
                 sku=row.sku,

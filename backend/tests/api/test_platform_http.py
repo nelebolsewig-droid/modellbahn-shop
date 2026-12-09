@@ -188,6 +188,9 @@ EXPECTED_OPERATIONS = {
     ("POST", "/api/v1/kiosk/wishes"): ("placeKioskWish", "kiosk"),
     ("GET", "/api/v1/admin/kiosk/wishes"): ("listKioskWishes", "admin-kiosk"),
     ("POST", "/api/v1/admin/kiosk/wishes/{wish_id}/done"): ("markKioskWishDone", "admin-kiosk"),
+    ("GET", "/api/v1/admin/phone-orders"): ("getPhoneOrderOptions", "admin-phone-orders"),
+    ("POST", "/api/v1/admin/phone-orders"): ("placePhoneOrder", "admin-phone-orders"),
+    ("POST", "/api/v1/admin/phone-orders/quote"): ("quotePhoneOrder", "admin-phone-orders"),
     ("GET", "/api/v1/store/orders/{public_token}"): ("getOrderByToken", "store-sales"),
     ("POST", "/api/v1/store/orders/{public_token}/payments"): ("payOrder", "store-sales"),
     ("POST", "/api/v1/store/orders/{public_token}/payments/sync"): (

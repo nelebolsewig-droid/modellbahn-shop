@@ -116,6 +116,10 @@ orders = Table(
     Column("payment_reminded_at", DateTime(timezone=True)),
     # Placed by the customer on the fair's iPad (ADR 0058).
     Column("taken_at_fair", Boolean, nullable=False, server_default=text("false")),
+    # Taken by the staff on the phone or from WhatsApp (ADR 0060).
+    Column("taken_via", Text),
+    Column("contact_phone", Text, nullable=False, server_default=text("''")),
+    CheckConstraint("taken_via IN ('phone', 'whatsapp')", name="taken_via"),
     CheckConstraint("status IN ('pending_payment', 'paid', 'shipped', 'cancelled')", name="status"),
     CheckConstraint(
         "(lead_time_min_weeks IS NULL) = (lead_time_max_weeks IS NULL)", name="lead_time_pair"

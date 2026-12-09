@@ -22,6 +22,7 @@ describe("Stellwerk sections", () => {
       expect(labels(railSections(role))).toEqual([
         "Heute",
         "Bestellungen",
+        "Bestellung aufnehmen",
         "Verkäufe",
         "Modelle",
         "Decals",
@@ -38,6 +39,7 @@ describe("Stellwerk sections", () => {
       expect(labels(barSections(role))).toEqual(["Modelle", "Bestellungen", "Scannen", "Lager"]);
       expect(labels(moreSections(role))).toEqual([
         "Heute",
+        "Bestellung aufnehmen",
         "Decals",
         "Verkäufe",
         "Fertigung",

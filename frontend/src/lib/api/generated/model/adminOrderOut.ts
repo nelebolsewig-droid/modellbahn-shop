@@ -12,6 +12,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AddressOut } from './addressOut';
+import type { AdminOrderOutTakenVia } from './adminOrderOutTakenVia';
 import type { BankTransferOut } from './bankTransferOut';
 import type { CancelReason } from './cancelReason';
 import type { InvoiceOut } from './invoiceOut';
@@ -33,6 +34,8 @@ export interface AdminOrderOut {
   cancelled_at: string | null;
   carrier: string;
   channel: SalesChannel;
+  /** The customer's phone number, for orders taken by hand. */
+  contact_phone?: string;
   customer_account_id: string | null;
   email: string;
   /** The marketplace's order number, e.g. eBay's 12-34567-89012. */
@@ -66,6 +69,8 @@ export interface AdminOrderOut {
   status: OrderStatus;
   /** Placed by the customer on the fair's iPad (ADR 0058). */
   taken_at_fair?: boolean;
+  /** Taken by the staff on the phone or from WhatsApp (ADR 0060). */
+  taken_via?: AdminOrderOutTakenVia;
   totals: TotalsOut;
   tracking_number: string;
 }
