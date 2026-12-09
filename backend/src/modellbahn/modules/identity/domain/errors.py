@@ -31,6 +31,14 @@ class InvalidCredentialsError(IdentityError):
     """Login failed. Deliberately says nothing about why (unknown, wrong or locked)."""
 
 
+class TotpRequiredError(IdentityError):
+    """The password was right; the account also asks for the code of its authenticator app."""
+
+
+class InvalidTotpCodeError(IdentityError):
+    """The code of the authenticator app is wrong, expired or was already used."""
+
+
 class EmailNotVerifiedError(IdentityError):
     """The password was right, but the customer has not confirmed the e-mail address yet."""
 

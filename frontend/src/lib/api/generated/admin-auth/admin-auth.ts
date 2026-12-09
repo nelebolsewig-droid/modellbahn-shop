@@ -31,10 +31,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  LoginIn,
   PasswordChangeIn,
   Problem,
+  StaffLoginIn,
   StaffOut,
+  TotpDisableIn,
+  TotpEnableIn,
+  TotpSetupOut,
   ValidationProblem
 } from '../model';
 
@@ -333,9 +336,12 @@ export const useStaffLogout = <TError = ErrorType<Problem>,
 
 /**
  * Sets the ``mb_admin`` cookie. Locked accounts answer like wrong credentials.
+ *
+ * With a second factor, a login without ``code`` answers 401 ``totp_required``; the
+ * form then asks for the code and sends everything again.
  * @summary Log in to the admin area
  */
-export const staffLogin = async (loginIn: LoginIn, options?: Parameters<typeof apiFetch>[1]): Promise<StaffOut> => {
+export const staffLogin = async (staffLoginIn: StaffLoginIn, options?: Parameters<typeof apiFetch>[1]): Promise<StaffOut> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -356,7 +362,7 @@ return apiFetch<StaffOut>(getStaffLoginUrl(),
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(loginIn)
+    body: JSON.stringify(staffLoginIn)
   }
 );}
 
@@ -394,9 +400,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type StaffLoginMutationResult = NonNullable<Awaited<ReturnType<typeof staffLogin>>>
-    export type StaffLoginMutationBody = LoginIn
+    export type StaffLoginMutationBody = StaffLoginIn
     export type StaffLoginMutationError = ErrorType<Problem | ValidationProblem>
-    export type StaffLoginMutationVariables = {data: LoginIn}
+    export type StaffLoginMutationVariables = {data: StaffLoginIn}
 
     /**
  * @summary Log in to the admin area
@@ -410,4 +416,253 @@ export const useStaffLogin = <TError = ErrorType<Problem | ValidationProblem>,
         TContext
       > => {
       return useMutation(getStaffLoginMutationOptions(options), queryClient);
+    }
+    export const getEnableStaffTotpUrl = () => {
+
+
+
+
+  return `/api/v1/admin/auth/totp`
+}
+
+/**
+ * Ends every other admin session of the account.
+ * @summary Switch on the second login factor
+ */
+export const enableStaffTotp = async (totpEnableIn: TotpEnableIn, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<void>(getEnableStaffTotpUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(totpEnableIn)
+  }
+);}
+
+
+
+
+
+export const getEnableStaffTotpMutationKey = () => ['enableStaffTotp'] as const;
+
+export const getEnableStaffTotpMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enableStaffTotp>>, TError,EnableStaffTotpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof enableStaffTotp>>, TError,EnableStaffTotpMutationVariables, TContext> => {
+
+const mutationKey = getEnableStaffTotpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof enableStaffTotp>>, EnableStaffTotpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  enableStaffTotp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnableStaffTotpMutationResult = NonNullable<Awaited<ReturnType<typeof enableStaffTotp>>>
+    export type EnableStaffTotpMutationBody = TotpEnableIn
+    export type EnableStaffTotpMutationError = ErrorType<Problem | ValidationProblem>
+    export type EnableStaffTotpMutationVariables = {data: TotpEnableIn}
+
+    /**
+ * @summary Switch on the second login factor
+ */
+export const useEnableStaffTotp = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enableStaffTotp>>, TError,EnableStaffTotpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof enableStaffTotp>>,
+        TError,
+        EnableStaffTotpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnableStaffTotpMutationOptions(options), queryClient);
+    }
+    export const getDisableStaffTotpUrl = () => {
+
+
+
+
+  return `/api/v1/admin/auth/totp/disable`
+}
+
+/**
+ * @summary Switch off the second login factor
+ */
+export const disableStaffTotp = async (totpDisableIn: TotpDisableIn, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<void>(getDisableStaffTotpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(totpDisableIn)
+  }
+);}
+
+
+
+
+
+export const getDisableStaffTotpMutationKey = () => ['disableStaffTotp'] as const;
+
+export const getDisableStaffTotpMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableStaffTotp>>, TError,DisableStaffTotpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disableStaffTotp>>, TError,DisableStaffTotpMutationVariables, TContext> => {
+
+const mutationKey = getDisableStaffTotpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disableStaffTotp>>, DisableStaffTotpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  disableStaffTotp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisableStaffTotpMutationResult = NonNullable<Awaited<ReturnType<typeof disableStaffTotp>>>
+    export type DisableStaffTotpMutationBody = TotpDisableIn
+    export type DisableStaffTotpMutationError = ErrorType<Problem | ValidationProblem>
+    export type DisableStaffTotpMutationVariables = {data: TotpDisableIn}
+
+    /**
+ * @summary Switch off the second login factor
+ */
+export const useDisableStaffTotp = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableStaffTotp>>, TError,DisableStaffTotpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disableStaffTotp>>,
+        TError,
+        DisableStaffTotpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDisableStaffTotpMutationOptions(options), queryClient);
+    }
+    export const getStartStaffTotpSetupUrl = () => {
+
+
+
+
+  return `/api/v1/admin/auth/totp/setup`
+}
+
+/**
+ * Stores nothing: the secret counts only once ``enableStaffTotp`` confirms it.
+ * @summary A new secret and QR code for the authenticator app
+ */
+export const startStaffTotpSetup = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TotpSetupOut> => {
+
+  return apiFetch<TotpSetupOut>(getStartStaffTotpSetupUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartStaffTotpSetupMutationKey = () => ['startStaffTotpSetup'] as const;
+
+export const getStartStaffTotpSetupMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startStaffTotpSetup>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startStaffTotpSetup>>, TError,void, TContext> => {
+
+const mutationKey = getStartStaffTotpSetupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startStaffTotpSetup>>, void> = () => {
+
+
+          return  startStaffTotpSetup(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartStaffTotpSetupMutationResult = NonNullable<Awaited<ReturnType<typeof startStaffTotpSetup>>>
+
+    export type StartStaffTotpSetupMutationError = ErrorType<Problem>
+
+
+    /**
+ * @summary A new secret and QR code for the authenticator app
+ */
+export const useStartStaffTotpSetup = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startStaffTotpSetup>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startStaffTotpSetup>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartStaffTotpSetupMutationOptions(options), queryClient);
     }

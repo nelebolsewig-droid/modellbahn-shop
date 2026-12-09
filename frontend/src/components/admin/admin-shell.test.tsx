@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
 const fetchMock = vi.fn<typeof fetch>();
 
 function staff(role: StaffRole): StaffOut {
-  return { id: "s1", email: "jana@example.de", display_name: "Jana", role };
+  return { id: "s1", email: "jana@example.de", display_name: "Jana", role, totp_enabled: false };
 }
 
 async function openShell(role: StaffRole, pathname: string, toMake = 0) {

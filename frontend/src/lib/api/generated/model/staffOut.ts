@@ -21,4 +21,5 @@ export interface StaffOut {
   email: string;
   id: string;
   role: StaffRole;
+  totp_enabled: boolean;
 }

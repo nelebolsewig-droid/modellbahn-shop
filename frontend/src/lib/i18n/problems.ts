@@ -18,6 +18,9 @@ export const PROBLEM_MESSAGES: Messages = {
     m("Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt."),
   invalid_token: INVALID_LINK,
   invalid_password: m("Das Passwort ist nicht richtig."),
+  totp_required: "Bitte gib den Code aus deiner Authenticator-App ein.",
+  invalid_totp_code:
+    "Der Code stimmt nicht oder ist abgelaufen. Nimm den aktuellen Code aus der App.",
   not_authenticated:
     m("Du bist nicht mehr angemeldet. Bitte melde dich erneut an."),
 

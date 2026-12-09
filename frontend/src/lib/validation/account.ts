@@ -106,3 +106,15 @@ export const emailVerificationSchema = z.object({ password: currentPassword });
 export type LoginValues = z.output<typeof loginSchema>;
 export type EmailValues = z.output<typeof emailSchema>;
 export type PasswordChangeValues = z.output<typeof passwordChangeSchema>;
+
+/** Six digits from the authenticator app; spaces as some apps show them are dropped. */
+const totpCode = z
+  .string()
+  .transform((value) => value.replace(/\s/gu, ""))
+  .pipe(z.string().regex(/^\d{6}$/u, "Bitte gib die sechs Ziffern aus der App ein."));
+
+export const totpCodeSchema = z.object({ code: totpCode });
+export type TotpCodeValues = z.infer<typeof totpCodeSchema>;
+
+export const totpConfirmSchema = z.object({ code: totpCode, current_password: currentPassword });
+export type TotpConfirmValues = z.infer<typeof totpConfirmSchema>;

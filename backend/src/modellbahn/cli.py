@@ -125,6 +125,24 @@ def unlock_staff(
     typer.echo(f"Sperre aufgehoben: {email}")
 
 
+@app.command("reset-2fa")
+def reset_staff_totp(
+    email: Annotated[str, typer.Option(help="E-Mail-Adresse des Mitarbeiterkontos.")],
+) -> None:
+    """Zwei-Faktor-Anmeldung eines Mitarbeiterkontos entfernen (Handy verloren).
+
+    Offene Sitzungen enden. Danach reicht das Passwort; die Authenticator-App wird im
+    Stellwerk neu eingerichtet.
+    """
+    try:
+        asyncio.run(
+            _with_service(Settings(), lambda service: service.reset_staff_totp(email=email))
+        )
+    except AccountNotFoundError:
+        _fail(f"Es gibt kein aktives Mitarbeiterkonto mit der Adresse {email}.")
+    typer.echo(f"Zwei-Faktor-Anmeldung entfernt: {email}")
+
+
 @app.command("list-staff")
 def list_staff() -> None:
     """Aktive Mitarbeiterkonten anzeigen: Adresse, Rolle, Name."""
@@ -134,7 +152,8 @@ def list_staff() -> None:
         return
     for member in members:
         role = member.role.value if member.role is not None else "-"
-        typer.echo(f"{member.email}  {role}  {member.display_name}")
+        second = "2FA" if member.totp_enabled else "ohne 2FA"
+        typer.echo(f"{member.email}  {role}  {second}  {member.display_name}")
 
 
 @app.command("set-staff-role")
