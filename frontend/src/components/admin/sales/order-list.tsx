@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 
 import { ConnectionLamp } from "@/components/admin/connection-lamp";
 import { Panel } from "@/components/admin/panel";
-import { ChannelBadge } from "@/components/admin/sales/channel-badge";
+import { ChannelBadge, TAKEN_VIA_LABELS } from "@/components/admin/sales/channel-badge";
 import { ToMakeList, useToMakeCount } from "@/components/admin/sales/to-make-list";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -235,6 +235,8 @@ function OrderRow({ order, fresh }: { order: OrderSummaryOut; fresh: boolean }) 
               <ChannelBadge />
             ) : order.taken_at_fair ? (
               <ChannelBadge label="Messe" />
+            ) : order.taken_via ? (
+              <ChannelBadge label={TAKEN_VIA_LABELS[order.taken_via]} />
             ) : order.guest ? (
               <span className="shrink-0 rounded-none border border-line px-2 text-hint text-ink-tertiary">Gast</span>
             ) : null}

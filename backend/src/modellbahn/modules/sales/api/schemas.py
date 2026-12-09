@@ -517,6 +517,9 @@ class OrderSummaryOut(BaseModel):
     taken_at_fair: bool = Field(
         default=False, description="Placed by the customer on the fair's iPad (ADR 0058)."
     )
+    taken_via: Literal["phone", "whatsapp"] | None = Field(
+        default=None, description="Taken by the staff on the phone or from WhatsApp (ADR 0060)."
+    )
 
     @classmethod
     def from_order(cls, order: Order) -> Self:
@@ -533,6 +536,7 @@ class OrderSummaryOut(BaseModel):
             guest=order.is_guest_order,
             refunded=order.total_cents > 0 and order.refunded_cents >= order.total_cents,
             taken_at_fair=order.taken_at_fair,
+            taken_via=order.taken_via,  # type: ignore[arg-type]
         )
 
 
@@ -639,6 +643,13 @@ class AdminOrderOut(OrderOut):
     taken_at_fair: bool = Field(
         default=False, description="Placed by the customer on the fair's iPad (ADR 0058)."
     )
+    taken_via: Literal["phone", "whatsapp"] | None = Field(
+        default=None, description="Taken by the staff on the phone or from WhatsApp (ADR 0060)."
+    )
+
+    contact_phone: str = Field(
+        default="", description="The customer's phone number, for orders taken by hand."
+    )
 
     @classmethod
     def from_details(cls, details: OrderDetails, *, bank: BankAccount | None = None) -> Self:
@@ -655,6 +666,8 @@ class AdminOrderOut(OrderOut):
             repayment=RepaymentOut.from_order(order),
             payment_reminded_at=order.payment_reminded_at,
             taken_at_fair=order.taken_at_fair,
+            taken_via=order.taken_via,  # type: ignore[arg-type]
+            contact_phone=order.contact_phone,
         )
 
 
@@ -1025,3 +1038,34 @@ class FairWishOut(BaseModel):
 
 class FairWishListOut(BaseModel):
     items: list[FairWishOut]
+
+
+# --- Orders taken on the phone or from WhatsApp (ADR 0060) ---------------------------
+
+
+class PhoneOrderIn(_Request):
+    """The order the staff typed while on the phone or reading a WhatsApp chat."""
+
+    via: Literal["phone", "whatsapp"]
+    lines: list[KioskLineIn] = Field(min_length=1, max_length=CART_MAX_LINES)
+    email: str = Field(max_length=254)
+    phone: str = Field(default="", max_length=40)
+    address: AddressIn
+    payment: Literal["bank_transfer", "link"] = Field(
+        description="``bank_transfer``: payment in advance, the bank details come by e-mail; "
+        "``link``: the customer pays online through the link in the confirmation (24 hours)."
+    )
+    expected_total_cents: Cents
+
+
+class PhoneOrderOptionsOut(BaseModel):
+    bank_transfer: bool = Field(description="Payment in advance can be offered.")
+    pay_by_link: bool = Field(description="A payment provider is set up for online payment.")
+
+
+class PhoneOrderOut(BaseModel):
+    id: UUID
+    number: str = Field(examples=["MB-2026-00042"])
+    email: str
+    payment: Literal["bank_transfer", "link"]
+    totals: TotalsOut

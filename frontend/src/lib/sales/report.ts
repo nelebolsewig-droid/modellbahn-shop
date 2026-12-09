@@ -7,12 +7,14 @@ import type { ReportChannel, SaleChannel, SoldLineOut } from "@/lib/api/generate
 
 const SHOP_TIME_ZONE = "Europe/Berlin";
 
-export const CHANNEL_ORDER: readonly ReportChannel[] = ["shop", "ebay", "fair", "store", "private", "other", "unknown"];
+export const CHANNEL_ORDER: readonly ReportChannel[] = ["shop", "ebay", "fair", "phone", "whatsapp", "store", "private", "other", "unknown"];
 
 export const CHANNEL_LABELS: Readonly<Record<ReportChannel, string>> = {
   shop: "Onlineshop",
   ebay: "eBay",
   fair: "Messe",
+  phone: "Telefon",
+  whatsapp: "WhatsApp",
   store: "Laden",
   private: "Privat",
   other: "Sonstiges",
@@ -31,6 +33,8 @@ export const CHANNEL_SWATCHES: Readonly<Record<ReportChannel, string>> = {
   shop: "bg-ink",
   ebay: "bg-ink-tertiary",
   fair: "bg-action",
+  phone: "bg-accent",
+  whatsapp: "bg-success",
   store: "bg-highlight",
   private: "bg-line-control",
   other: "bg-line-strong",

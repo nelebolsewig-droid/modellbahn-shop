@@ -6,6 +6,7 @@ export * from './admin-manufacturing/admin-manufacturing';
 export * from './admin-marketplace/admin-marketplace';
 export * from './admin-media/admin-media';
 export * from './admin-newsletter/admin-newsletter';
+export * from './admin-phone-orders/admin-phone-orders';
 export * from './admin-sales/admin-sales';
 export * from './admin-site/admin-site';
 export * from './kiosk/kiosk';

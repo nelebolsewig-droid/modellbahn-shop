@@ -123,6 +123,7 @@ from modellbahn.modules.newsletter.infrastructure.repositories import newsletter
 from modellbahn.modules.sales.api import account as sales_account
 from modellbahn.modules.sales.api import admin as sales_admin
 from modellbahn.modules.sales.api import kiosk as sales_kiosk
+from modellbahn.modules.sales.api import phone_orders as sales_phone_orders
 from modellbahn.modules.sales.api import store as sales_store
 from modellbahn.modules.sales.api import webhooks as sales_webhooks
 from modellbahn.modules.sales.api.deps import CHECKOUT_RATE_LIMITER
@@ -386,6 +387,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(media_admin.router)
     api.include_router(sales_admin.router)
     api.include_router(sales_kiosk.admin_router)
+    api.include_router(sales_phone_orders.router)
     api.include_router(sales_admin.withdrawals_router)
     api.include_router(sales_admin.shipping_router)
     api.include_router(sales_admin.repayments_router)

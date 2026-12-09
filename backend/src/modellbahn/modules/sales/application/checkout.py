@@ -9,7 +9,9 @@ With SumUp the payment begins here and ends on SumUp's page (ADR 0019): the orde
 carries a pending payment with the page's address, and :mod:`.payments` learns the outcome.
 """
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from typing import Final
 from uuid import UUID
 
 from modellbahn.modules.sales.application.cart import price_cart
@@ -41,6 +43,7 @@ from modellbahn.modules.sales.domain.model import (
     ADDRESS_BOOK_MAX_SIZE,
     AT_STAND,
     BANK_TRANSFER,
+    TAKEN_VIA,
     Cart,
     CustomerAddress,
     Order,
@@ -105,6 +108,25 @@ class FairOrderRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class PhoneOrderRequest:
+    """An order the staff took on the phone or from WhatsApp (ADR 0060)."""
+
+    via: str
+    """``phone`` or ``whatsapp``."""
+    lines: tuple[tuple[UUID, int], ...]
+    email: str
+    address: AddressInput
+    payment: str
+    """``bank_transfer`` (payment in advance) or ``link`` (the customer pays online through
+    the link in the confirmation, within 24 hours)."""
+    expected_total_cents: int
+    phone: str = ""
+
+
+PAY_BY_LINK: Final = "link"
+
+
+@dataclass(frozen=True, slots=True)
 class Buyer:
     """The logged-in customer placing the order (absent for guests)."""
 
@@ -140,6 +162,15 @@ class CheckoutService:
         self._shop_url = shop_url.rstrip("/")
         self._bank_transfer = bank_transfer
         """Payment in advance is offered (the shop's bank account is configured)."""
+
+    @property
+    def offers_bank_transfer(self) -> bool:
+        return self._bank_transfer
+
+    @property
+    def takes_payments_online(self) -> bool:
+        """A payment provider is set up: a link in the mail lets the customer pay online."""
+        return self._gateway.takes_payments
 
     async def place_order(
         self,
@@ -202,16 +233,73 @@ class CheckoutService:
             raise InvalidFieldError("payment", "unknown", "no bank account configured")
         if request.payment not in {BANK_TRANSFER, AT_STAND}:
             raise InvalidFieldError("payment", "unknown", "not a payment method")
-        request_fingerprint = fingerprint({"fair": asdict(request)})
+
+        def mark(order: Order) -> None:
+            order.taken_at_fair = True
+
+        return await self._place_by_hand(
+            lines=request.lines,
+            checkout=CheckoutRequest(
+                expected_total_cents=request.expected_total_cents,
+                email=request.email,
+                address=request.address,
+            ),
+            payment=request.payment,
+            mark=mark,
+            request_fingerprint=fingerprint({"fair": asdict(request)}),
+            idempotency_key=idempotency_key,
+        )
+
+    async def place_phone_order(
+        self, *, request: PhoneOrderRequest, idempotency_key: UUID
+    ) -> CheckoutResult:
+        """An order the staff took on the phone or from WhatsApp (ADR 0060).
+
+        Like the fair's iPad, but typed by the staff: the order counts in its own channel
+        and keeps the customer's phone number. It waits for the transfer, or for the
+        customer to pay online through the link in the confirmation.
+        """
+        if request.via not in TAKEN_VIA:
+            raise InvalidFieldError("via", "unknown", "not a way of taking orders")
+        if request.payment == BANK_TRANSFER and not self._bank_transfer:
+            raise InvalidFieldError("payment", "unknown", "no bank account configured")
+        if request.payment == PAY_BY_LINK and not self._gateway.takes_payments:
+            raise InvalidFieldError("payment", "unknown", "no online payment configured")
+        if request.payment not in {BANK_TRANSFER, PAY_BY_LINK}:
+            raise InvalidFieldError("payment", "unknown", "not a payment method")
+
+        def mark(order: Order) -> None:
+            order.taken_via = request.via
+            order.contact_phone = request.phone.strip()
+
+        return await self._place_by_hand(
+            lines=request.lines,
+            checkout=CheckoutRequest(
+                expected_total_cents=request.expected_total_cents,
+                email=request.email,
+                address=request.address,
+            ),
+            payment=request.payment,
+            mark=mark,
+            request_fingerprint=fingerprint({"by_hand": asdict(request)}),
+            idempotency_key=idempotency_key,
+        )
+
+    async def _place_by_hand(
+        self,
+        *,
+        lines: tuple[tuple[UUID, int], ...],
+        checkout: CheckoutRequest,
+        payment: str,
+        mark: Callable[[Order], None],
+        request_fingerprint: str,
+        idempotency_key: UUID,
+    ) -> CheckoutResult:
+        """An order without a cart of the shop's: the lines come with the request."""
         now = self._clock.now()
         cart = Cart.start(now)
-        for variant_id, quantity in request.lines:
+        for variant_id, quantity in lines:
             cart.set_quantity(variant_id, quantity, now)
-        checkout = CheckoutRequest(
-            expected_total_cents=request.expected_total_cents,
-            email=request.email,
-            address=request.address,
-        )
         try:
             async with self._uow() as uow:
                 replay = await self._replay_checkout(uow, idempotency_key, request_fingerprint)
@@ -225,19 +313,20 @@ class CheckoutService:
                     idempotency_key=idempotency_key,
                     request_fingerprint=request_fingerprint,
                 )
-                order.taken_at_fair = True
-                choose = (
-                    order.choose_stand_payment
-                    if request.payment == AT_STAND
-                    else order.choose_bank_transfer
-                )
-                events = choose(
-                    payment_id=new_id(),
-                    idempotency_key=new_id(),
-                    request_fingerprint=request_fingerprint,
-                    now=now,
-                )
-                uow.publish(*events)
+                mark(order)
+                if payment in {AT_STAND, BANK_TRANSFER}:
+                    choose = (
+                        order.choose_stand_payment
+                        if payment == AT_STAND
+                        else order.choose_bank_transfer
+                    )
+                    events = choose(
+                        payment_id=new_id(),
+                        idempotency_key=new_id(),
+                        request_fingerprint=request_fingerprint,
+                        now=now,
+                    )
+                    uow.publish(*events)
                 await uow.commit()
                 return CheckoutResult(details=await order_details(uow, order), replayed=False)
         except UniqueViolationError as exc:

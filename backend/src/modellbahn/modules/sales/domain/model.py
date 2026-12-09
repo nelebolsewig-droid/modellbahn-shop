@@ -52,6 +52,8 @@ BANK_TRANSFER: Final = "bank_transfer"
 AT_STAND: Final = "stand"
 """The ``provider`` of a payment taken at the fair stand (card reader or cash, ADR 0058):
 the staff book it by hand, like a transfer."""
+TAKEN_VIA: Final = frozenset({"phone", "whatsapp"})
+"""How the staff can take an order by hand (ADR 0060)."""
 PAID_BY_HAND: Final = frozenset({BANK_TRANSFER, AT_STAND})
 """Providers whose payments the staff book themselves; nobody is asked about them."""
 BANK_TRANSFER_TIMEOUT: Final = timedelta(days=10)
@@ -622,6 +624,11 @@ class Order:
     """When the customer was last reminded of the bank transfer still to come."""
     taken_at_fair: bool = False
     """Placed by the customer on the fair's iPad (ADR 0058); counts as a fair sale."""
+    taken_via: str | None = None
+    """Taken by the staff on the phone or from a WhatsApp chat (ADR 0060): ``phone`` or
+    ``whatsapp``; counts as a sale of that channel."""
+    contact_phone: str = ""
+    """The customer's phone number, for orders the staff took by hand."""
     lines: list[OrderLine] = field(default_factory=list)
     payments: list[Payment] = field(default_factory=list)
 

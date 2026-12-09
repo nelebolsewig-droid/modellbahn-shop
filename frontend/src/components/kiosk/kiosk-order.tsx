@@ -35,8 +35,8 @@ const STEPS: readonly { key: Exclude<Step, "done" | "wish" | "wished">; label: s
 ];
 
 /** A raised surface: the cards stand off the canvas a little, as on a workbench. */
-const RAISED = "rounded-lg border border-line bg-surface shadow-[0_1px_0_rgba(38,33,30,0.06),0_18px_36px_-22px_rgba(38,33,30,0.45)]";
-const PRESS = "transition-transform duration-150 ease-out active:translate-y-0.5 active:shadow-none";
+export const RAISED = "rounded-lg border border-line bg-surface shadow-[0_1px_0_rgba(38,33,30,0.06),0_18px_36px_-22px_rgba(38,33,30,0.45)]";
+export const PRESS = "transition-transform duration-150 ease-out active:translate-y-0.5 active:shadow-none";
 
 /**
  * The fair's iPad (ADR 0058): the customer picks models, types name and address, chooses
@@ -276,7 +276,7 @@ function OrderFlow({ fairName, bankTransfer }: { fairName: string | null; bankTr
   );
 }
 
-function add(current: Picked[], variantId: string): Picked[] {
+export function add(current: Picked[], variantId: string): Picked[] {
   const line = current.find((p) => p.variantId === variantId);
   if (line) {
     return current.map((p) => (p.variantId === variantId ? { ...p, quantity: Math.min(99, p.quantity + 1) } : p));
@@ -284,7 +284,7 @@ function add(current: Picked[], variantId: string): Picked[] {
   return [...current, { variantId, quantity: 1 }];
 }
 
-function setQuantity(current: Picked[], variantId: string, quantity: number): Picked[] {
+export function setQuantity(current: Picked[], variantId: string, quantity: number): Picked[] {
   if (quantity <= 0) {
     return current.filter((p) => p.variantId !== variantId);
   }
@@ -312,7 +312,7 @@ function StepRail({ step }: { step: Step }) {
   );
 }
 
-function Catalogue({ onPick }: { onPick: (variantId: string) => void }) {
+export function Catalogue({ onPick, emptyText = "Dazu haben wir nichts gefunden. Frag uns gern direkt am Stand." }: { onPick: (variantId: string) => void; emptyText?: string }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<StoreProductCardOut | null>(null);
   const q = search.trim();
@@ -343,7 +343,7 @@ function Catalogue({ onPick }: { onPick: (variantId: string) => void }) {
                 ) : null}
               </span>
               <span className="flex flex-1 flex-col gap-1 p-4">
-                <span className="text-body-lg font-semibold leading-snug">{product.name}</span>
+                <span className="text-body-lg font-semibold leading-snug hyphens-auto [overflow-wrap:anywhere]" lang="de">{product.name}</span>
                 <span className="mt-auto text-body text-ink-secondary tabular-nums">
                   {product.price_from_cents !== null ? `${product.price_varies ? "ab " : ""}${formatPrice(product.price_from_cents)}` : ""}
                 </span>
@@ -353,7 +353,7 @@ function Catalogue({ onPick }: { onPick: (variantId: string) => void }) {
         ))}
       </ul>
       {products.data && products.data.items.length === 0 ? (
-        <p className="mt-10 text-body-lg text-ink-secondary">Dazu haben wir nichts gefunden. Frag uns gern direkt am Stand.</p>
+        <p className="mt-10 text-body-lg text-ink-secondary">{emptyText}</p>
       ) : null}
       <VariantPicker
         product={open}
@@ -408,21 +408,25 @@ function VariantPicker({ product, onClose, onPick }: { product: StoreProductCard
   );
 }
 
-function Basket({
+export function Basket({
   quote,
   onQuantity,
   action,
+  title = "Deine Auswahl",
+  emptyText = "Noch leer. Tippe auf ein Modell, um es hinzuzufügen.",
 }: {
+  title?: string;
+  emptyText?: string;
   quote: CartOut | undefined;
   onQuantity?: (variantId: string, quantity: number) => void;
   action?: ReactNode;
 }) {
   const lines = quote?.lines ?? [];
   return (
-    <aside className={cn(RAISED, "flex h-fit flex-col p-6 lg:sticky lg:top-6")} aria-label="Deine Auswahl">
-      <h2 className="label-caps text-ink-tertiary">Deine Auswahl</h2>
+    <aside className={cn(RAISED, "flex h-fit flex-col p-6 lg:sticky lg:top-6")} aria-label={title}>
+      <h2 className="label-caps text-ink-tertiary">{title}</h2>
       {lines.length === 0 ? (
-        <p className="mt-4 text-body text-ink-secondary">Noch leer. Tippe auf ein Modell, um es hinzuzufügen.</p>
+        <p className="mt-4 text-body text-ink-secondary">{emptyText}</p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {lines.map((line) => (
@@ -485,7 +489,7 @@ function StepButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function DetailsForm({
   details,
@@ -569,7 +573,7 @@ function DetailsForm({
   );
 }
 
-function PayChoice({ selected, onSelect, title, text }: { selected: boolean; onSelect: () => void; title: string; text: string }) {
+export function PayChoice({ selected, onSelect, title, text }: { selected: boolean; onSelect: () => void; title: string; text: string }) {
   return (
     <button
       type="button"

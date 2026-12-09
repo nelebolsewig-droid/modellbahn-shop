@@ -12,6 +12,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { OrderStatus } from './orderStatus';
+import type { OrderSummaryOutTakenVia } from './orderSummaryOutTakenVia';
 import type { SalesChannel } from './salesChannel';
 
 /**
@@ -33,6 +34,8 @@ export interface OrderSummaryOut {
   status: OrderStatus;
   /** Placed by the customer on the fair's iPad (ADR 0058). */
   taken_at_fair?: boolean;
+  /** Taken by the staff on the phone or from WhatsApp (ADR 0060). */
+  taken_via?: OrderSummaryOutTakenVia;
   /** @minimum 0 */
   total_cents: number;
 }
