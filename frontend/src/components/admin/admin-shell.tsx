@@ -20,6 +20,7 @@ import { OFFICE_ROLES, STAFF_ROLE_LABELS } from "@/lib/staff";
 import { QuickFind } from "./quick-find";
 import { useToMakeCount } from "./sales/to-make-list";
 import { StaffPasswordDialog } from "./staff-password-dialog";
+import { StaffTotpDialog } from "./staff-totp-dialog";
 import { PhoneBar, RailNav, ScanButton } from "./stellwerk-nav";
 
 export type AdminDesk = {
@@ -104,6 +105,7 @@ export function AdminShell({ children }: AdminShellProps) {
               </Link>
             </Button>
             <StaffPasswordDialog />
+            <StaffTotpDialog />
             <Button
               type="button"
               variant="secondary"

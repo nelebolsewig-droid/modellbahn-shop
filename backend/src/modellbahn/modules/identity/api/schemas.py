@@ -50,9 +50,38 @@ class EmailVerificationIn(_Request):
     password: CurrentPassword
 
 
+TotpCode = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9 ]{6,7}$")]
+
+
 class LoginIn(_Request):
     email: EmailStr
     password: CurrentPassword
+
+
+class StaffLoginIn(LoginIn):
+    code: TotpCode | None = Field(
+        default=None,
+        description="Six digits from the authenticator app, once a login answered totp_required.",
+    )
+
+
+class TotpSetupOut(BaseModel):
+    """A new secret for the authenticator app; it counts only once confirmed."""
+
+    secret: str
+    uri: str
+    qr_svg: str
+
+
+class TotpEnableIn(_Request):
+    secret: Annotated[str, Field(min_length=16, max_length=64)]
+    code: TotpCode
+    current_password: CurrentPassword
+
+
+class TotpDisableIn(_Request):
+    code: TotpCode
+    current_password: CurrentPassword
 
 
 class DisplayNameIn(_Request):
@@ -112,6 +141,7 @@ class StaffOut(BaseModel):
     email: str
     display_name: str
     role: StaffRole
+    totp_enabled: bool
 
     @classmethod
     def from_account(cls, account: Account) -> Self:
@@ -124,4 +154,5 @@ class StaffOut(BaseModel):
             email=account.email,
             display_name=account.display_name,
             role=account.role,
+            totp_enabled=account.totp_enabled,
         )

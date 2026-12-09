@@ -164,6 +164,10 @@ class Account:
     updated_at: datetime
     # Maintained by the persistence layer for optimistic locking.
     version: int = 1
+    # Second login factor (staff only, ADR 0059): the authenticator app's secret and
+    # the last time step used, so no code is accepted twice.
+    totp_secret: str | None = None
+    totp_last_step: int | None = None
 
     @classmethod
     def register_customer(
@@ -270,6 +274,27 @@ class Account:
     def record_correct_password(self, now: datetime) -> None:
         """The password was right, even if the login cannot complete (unverified address)."""
         self.unlock(now)
+
+    @property
+    def totp_enabled(self) -> bool:
+        return self.totp_secret is not None
+
+    def use_totp_step(self, step: int, now: datetime) -> None:
+        """Remember the step of an accepted code; it and earlier steps never count again."""
+        self.totp_last_step = step
+        self.updated_at = now
+
+    def enable_totp(self, secret: str, step: int, now: datetime) -> None:
+        if self.role is None:
+            raise ValueError("Only staff accounts have a second factor.")
+        self.totp_secret = secret
+        self.use_totp_step(step, now)
+
+    def disable_totp(self, now: datetime) -> None:
+        if self.totp_secret is not None or self.totp_last_step is not None:
+            self.totp_secret = None
+            self.totp_last_step = None
+            self.updated_at = now
 
     def change_role(self, role: StaffRole, now: datetime) -> None:
         """Give a staff account another role; it holds from the account's next request."""

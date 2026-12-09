@@ -20,8 +20,10 @@ from modellbahn.modules.identity.domain.errors import (
     InvalidCredentialsError,
     InvalidPasswordError,
     InvalidTokenError,
+    InvalidTotpCodeError,
     LastOwnerError,
     NotAuthenticatedError,
+    TotpRequiredError,
 )
 from modellbahn.modules.identity.domain.events import MAIL_REQUEST_EVENT_TYPES
 from modellbahn.modules.identity.domain.model import (
@@ -36,6 +38,7 @@ from modellbahn.modules.identity.domain.model import (
     mail_request_allowed,
     normalize_display_name,
 )
+from modellbahn.platform import totp
 from modellbahn.platform.clock import Clock
 from modellbahn.platform.security import generate_token, hash_token
 from modellbahn.platform.uow import UniqueViolationError
@@ -156,12 +159,21 @@ class IdentityService:
     # --- Sessions --------------------------------------------------------------------
 
     async def login(
-        self, *, kind: AccountKind, email: str, password: str, user_agent: str | None
+        self,
+        *,
+        kind: AccountKind,
+        email: str,
+        password: str,
+        user_agent: str | None,
+        code: str | None = None,
     ) -> StartedSession:
         """Check the credentials for the area ``kind`` and start a session.
 
         Unknown addresses, wrong passwords and locked accounts all raise
-        :class:`InvalidCredentialsError` after a full password verification.
+        :class:`InvalidCredentialsError` after a full password verification. A staff
+        account with a second factor also needs ``code`` from the authenticator app:
+        without it the login stops at :class:`TotpRequiredError` (nothing is counted),
+        a wrong code counts like a wrong password towards the lockout.
         """
         async with self._uow() as uow:
             now = self._clock.now()
@@ -177,6 +189,17 @@ class IdentityService:
                 account.record_correct_password(now)
                 await uow.commit()
                 raise EmailNotVerifiedError
+            if account.totp_secret is not None:
+                if not code:
+                    raise TotpRequiredError
+                step = totp.matching_step(
+                    account.totp_secret, code, now, after=account.totp_last_step
+                )
+                if step is None:
+                    account.record_failed_login(now)
+                    await uow.commit()
+                    raise InvalidTotpCodeError
+                account.use_totp_step(step, now)
             if self._hasher.needs_rehash(account.password_hash):
                 account.rehash_password(await self._hasher.hash(password), now)
             await uow.sessions.delete_expired_for_account(account.id, now)
@@ -239,6 +262,49 @@ class IdentityService:
             await uow.sessions.delete_for_account(account.id, except_token_hash=session_token_hash)
             await uow.tokens.delete_unused(account.id, TokenPurpose.RESET_PASSWORD)
             uow.publish(changed)
+            await uow.commit()
+
+    async def enable_totp(
+        self,
+        *,
+        account_id: UUID,
+        session_token_hash: str,
+        current_password: str,
+        secret: str,
+        code: str,
+    ) -> None:
+        """Switch on the second factor with a secret the app has read; other sessions end.
+
+        The code proves that the app holds ``secret``; the password, that the person at
+        the keyboard owns the account and not just an open session.
+        """
+        async with self._uow() as uow:
+            now = self._clock.now()
+            account = await self._load_active(uow, account_id)
+            await self._confirm_password(uow, account, current_password, now)
+            if not totp.is_valid_secret(secret):
+                raise InvalidTotpCodeError
+            step = totp.matching_step(secret, code, now)
+            if step is None:
+                raise InvalidTotpCodeError
+            account.enable_totp(secret, step, now)
+            await uow.sessions.delete_for_account(account.id, except_token_hash=session_token_hash)
+            await uow.commit()
+
+    async def disable_totp(self, *, account_id: UUID, current_password: str, code: str) -> None:
+        """Switch the second factor off; needs the password and a current code."""
+        async with self._uow() as uow:
+            now = self._clock.now()
+            account = await self._load_active(uow, account_id)
+            await self._confirm_password(uow, account, current_password, now)
+            if account.totp_secret is None:
+                return
+            step = totp.matching_step(account.totp_secret, code, now, after=account.totp_last_step)
+            if step is None:
+                account.record_failed_login(now)
+                await uow.commit()
+                raise InvalidTotpCodeError
+            account.disable_totp(now)
             await uow.commit()
 
     async def request_password_reset(self, *, email: str) -> None:
@@ -319,6 +385,20 @@ class IdentityService:
             if account is None or not account.is_active:
                 raise AccountNotFoundError
             account.unlock(self._clock.now())
+            await uow.commit()
+
+    async def reset_staff_totp(self, *, email: str) -> None:
+        """Remove the second factor of a staff account whose phone is lost (CLI only).
+
+        Its sessions end; the next login needs the password only, and the person sets
+        up the authenticator app again in the Stellwerk.
+        """
+        async with self._uow() as uow:
+            account = await uow.accounts.get_by_email(AccountKind.STAFF, email, for_update=True)
+            if account is None or not account.is_active:
+                raise AccountNotFoundError
+            account.disable_totp(self._clock.now())
+            await uow.sessions.delete_for_account(account.id)
             await uow.commit()
 
     async def staff_members(self) -> list[Account]:

@@ -12,9 +12,11 @@ from modellbahn.modules.identity.domain.errors import (
     InvalidDisplayNameError,
     InvalidPasswordError,
     InvalidTokenError,
+    InvalidTotpCodeError,
     NotAuthenticatedError,
     PasswordPolicyViolationError,
     PasswordRule,
+    TotpRequiredError,
 )
 from modellbahn.platform.errors import (
     AppError,
@@ -57,6 +59,12 @@ def password_field(field: str) -> Iterator[None]:
 _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     InvalidCredentialsError: lambda _: UnauthorizedError(
         "The e-mail address or the password is wrong.", code="invalid_credentials"
+    ),
+    TotpRequiredError: lambda _: UnauthorizedError(
+        "Enter the code of your authenticator app.", code="totp_required"
+    ),
+    InvalidTotpCodeError: lambda _: BadRequestError(
+        "The code is wrong or has expired.", code="invalid_totp_code"
     ),
     EmailNotVerifiedError: lambda _: ForbiddenError(
         "The e-mail address has not been verified yet.", code="email_not_verified"
