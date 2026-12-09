@@ -618,14 +618,14 @@ banner "Modellbahn-Shop auf dem Strato-Server einrichten"
 # ── 1 ─────────────────────────────────────────────────────────────────────
 stage "Grundsystem: Updates und Firewall"
 say "Der Server bekommt die neuesten Pakete, die Werkzeuge für den Shop und eine Firewall,"
-say "die nur SSH (22), HTTP (80) und HTTPS (443) durchlässt."
+say "die nur SSH (22), HTTP (80) und HTTPS (443) durchlässt, und fail2ban gegen Passwort-Raten."
 warn "SSH bleibt offen, die Verbindung bricht nicht ab."
 if confirm "Jetzt aktualisieren und die Firewall einschalten?"; then
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -q
   # Changed configuration files (e.g. of SSH) keep their current version.
   apt-get upgrade -yq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
-  apt-get install -yq ufw unattended-upgrades git make curl dnsutils openssl ca-certificates
+  apt-get install -yq ufw fail2ban unattended-upgrades git make curl dnsutils openssl ca-certificates
   ufw allow OpenSSH
   ufw allow 80/tcp
   ufw allow 443/tcp
