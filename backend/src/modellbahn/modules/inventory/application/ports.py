@@ -153,6 +153,10 @@ class UnitRepository(Protocol):
         """Free units of the variant, oldest first, locked; units others lock are skipped."""
         ...
 
+    async def scrapped_with_note(self, note: str) -> int:
+        """How many units left the stock with exactly this note (replacements, ADR 0061)."""
+        ...
+
     async def serving(
         self, allocation_ids: Collection[UUID], *, for_update: bool = False
     ) -> dict[UUID, Unit]:

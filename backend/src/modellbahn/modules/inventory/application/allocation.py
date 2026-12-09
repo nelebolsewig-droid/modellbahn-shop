@@ -30,6 +30,7 @@ from modellbahn.modules.inventory.domain.model import (
     Allocation,
     AllocationStatus,
     Location,
+    ScrapReason,
     Unit,
     UnitStatus,
 )
@@ -335,6 +336,40 @@ class AllocationService:
                 await journal.book(unit, unit.ship(now))
                 allocation.ship(now)
             await uow.commit()
+
+    async def book_out_replacement(self, order_id: UUID, *, note: str) -> int:
+        """A replacement parcel left for a shipped order (ADR 0061): the oldest free piece
+        of each model the order had leaves the stock once more, as damaged, with ``note``.
+
+        What is not in stock is left out (it was printed anew or taken from elsewhere); a
+        count puts that right. The note names the replacement's shipment, so a second run
+        of the same event books nothing again. Returns how many pieces left.
+        """
+        async with self._uow() as uow:
+            if await uow.units.scrapped_with_note(note):
+                return 0
+            allocations = await uow.allocations.for_order(order_id)
+            wanted: dict[UUID, int] = {}
+            for allocation in allocations:
+                if allocation.status is AllocationStatus.SHIPPED:
+                    wanted[allocation.variant_id] = wanted.get(allocation.variant_id, 0) + 1
+            journal = Journal(uow, staff_id=None, now=self._clock.now())
+            booked = 0
+            missing = 0
+            for variant_id, count in wanted.items():
+                free = await uow.units.oldest_free(variant_id, limit=count)
+                missing += count - len(free)
+                for unit in free:
+                    await journal.book(unit, unit.scrap(note, journal.now, ScrapReason.DAMAGED))
+                    booked += 1
+            await uow.commit()
+        _logger.info(
+            "inventory.replacement.booked_out",
+            order_id=str(order_id),
+            units=booked,
+            not_in_stock=missing,
+        )
+        return booked
 
     async def pick_list(self, order_id: UUID) -> PickList:
         async with self._uow() as uow:

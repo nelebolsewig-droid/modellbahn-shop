@@ -16,6 +16,7 @@ from modellbahn.modules.inventory.application.allocation import AllocationServic
 from modellbahn.modules.inventory.application.locations import LocationService
 from modellbahn.modules.inventory.application.scanning import ScanService
 from modellbahn.modules.inventory.application.units import UnitService
+from modellbahn.modules.inventory.domain.model import ScrapReason, UnitStatus
 from modellbahn.modules.media.application.services import MediaService
 from modellbahn.modules.sales.application.cart import CartService
 from modellbahn.modules.sales.application.checkout import CheckoutService
@@ -42,6 +43,7 @@ from modellbahn.modules.sales.domain.errors import (
 from modellbahn.modules.sales.domain.events import OrderCancelled
 from modellbahn.modules.sales.domain.labels import LabelStatus, ShippingProduct
 from modellbahn.modules.sales.domain.model import OrderStatus
+from modellbahn.modules.sales.domain.replacements import ReplacementReason
 from modellbahn.modules.sales.infrastructure.carriers import TEST_SHIPPER, NoCarrier, TestCarrier
 from modellbahn.modules.sales.infrastructure.returns import NoReturns, TestReturns
 from modellbahn.platform.clock import FixedClock
@@ -553,3 +555,85 @@ class TestReturnLabels:
         assert not returns.books_returns
         with pytest.raises(CarrierUnavailableError):
             await returns.book(uuid4())
+
+
+class TestReplacements:
+    async def test_a_damaged_parcel_goes_out_once_more_from_the_stock(
+        self,
+        labels: ShippingLabelService,
+        carts: CartService,
+        checkout: CheckoutService,
+        deliver: Deliver,
+        locations: LocationService,
+        units: UnitService,
+        orders: OrderService,
+        painted: UUID,
+    ) -> None:
+        first, spare = await stock_up(locations, units, painted, quantity=2)
+        order_id = await paid_order(carts, checkout, painted)
+        await deliver()
+        with pytest.raises(InvalidOrderStateError):  # not shipped yet
+            await labels.book_replacement(order_id, reason=ReplacementReason.TRANSPORT_DAMAGE)
+        original = await labels.book(order_id, ship=True)
+        await deliver()
+
+        replacement = await labels.book_replacement(
+            order_id,
+            reason=ReplacementReason.TRANSPORT_DAMAGE,
+            note="  Kran   abgebrochen ",
+            weight_g=800,
+        )
+        await deliver()
+        await deliver()  # a second run books nothing again
+
+        assert replacement.shipment_number != original.shipment_number
+        assert (replacement.note, replacement.weight_g) == ("Kran abgebrochen", 800)
+        assert replacement.product is ShippingProduct.PARCEL
+        assert [r.id for r in await labels.replacements(order_id)] == [replacement.id]
+        assert (await labels.replacement(order_id, replacement.id)).document.startswith(b"%PDF")
+        with pytest.raises(LabelNotFoundError):
+            await labels.replacement(uuid4(), replacement.id)
+        # The order itself stays shipped with its own label.
+        assert (await labels.active(order_id)).shipment_number == original.shipment_number
+        assert (await orders.get(order_id)).order.status is OrderStatus.SHIPPED
+        spare_unit = (await units.details(spare)).view.unit
+        assert (spare_unit.status, spare_unit.scrap_reason) == (
+            UnitStatus.SCRAPPED,
+            ScrapReason.DAMAGED,
+        )
+        assert replacement.shipment_number in spare_unit.scrap_note
+        assert (await units.details(first)).view.unit.status is UnitStatus.SHIPPED
+
+    async def test_without_stock_or_from_elsewhere_nothing_leaves(
+        self,
+        labels: ShippingLabelService,
+        carts: CartService,
+        checkout: CheckoutService,
+        deliver: Deliver,
+        locations: LocationService,
+        units: UnitService,
+        painted: UUID,
+    ) -> None:
+        (_, spare) = await stock_up(locations, units, painted, quantity=2)
+        order_id = await paid_order(carts, checkout, painted)
+        await deliver()
+        await labels.book(order_id, ship=True)
+        await deliver()
+
+        await labels.book_replacement(order_id, reason=ReplacementReason.LOST, from_stock=False)
+        await deliver()
+
+        assert (await units.details(spare)).view.unit.status is UnitStatus.IN_STOCK
+
+    async def test_without_a_carrier_nothing_is_booked(
+        self, sales_uow: UnitOfWorkFactory, clock: FixedClock
+    ) -> None:
+        service = ShippingLabelService(
+            uow_factory=sales_uow,
+            clock=clock,
+            carrier=NoCarrier(),
+            shipper=TEST_SHIPPER,
+            default_weight_g=1000,
+        )
+        with pytest.raises(CarrierUnavailableError):
+            await service.book_replacement(uuid4(), reason=ReplacementReason.OTHER)

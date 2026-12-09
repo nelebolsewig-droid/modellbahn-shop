@@ -30,6 +30,11 @@ from modellbahn.modules.sales.domain.labels import (
     product_for,
 )
 from modellbahn.modules.sales.domain.model import Order, OrderStatus
+from modellbahn.modules.sales.domain.replacements import (
+    ReplacementLabel,
+    ReplacementReason,
+    check_replaceable,
+)
 from modellbahn.platform.clock import Clock
 from modellbahn.platform.outbox import HandlerRegistry
 
@@ -128,6 +133,76 @@ class ShippingLabelService:
             product=product.value,
         )
         return label
+
+    async def book_replacement(
+        self,
+        order_id: UUID,
+        *,
+        reason: ReplacementReason,
+        note: str = "",
+        weight_g: int | None = None,
+        from_stock: bool = True,
+    ) -> ReplacementLabel:
+        """Book the label of a replacement parcel for a shipped order (ADR 0061).
+
+        Free of charge for the customer: nothing about the order's money, invoice or
+        status changes. The label stays with the order as its note; with ``from_stock`` the
+        worker books the order's pieces out once more. Several per order are possible.
+        """
+        if self._shipper is None or not self._carrier.books_labels:
+            raise CarrierUnavailableError
+        async with self._uow() as uow:
+            order = await _locked(uow, order_id)
+            check_replaceable(order)
+            weight = check_weight(weight_g if weight_g is not None else self._default_weight_g)
+            product = product_for(order.shipping_address.country_code)
+            booked = await self._carrier.book(
+                LabelRequest(
+                    reference=order.number,
+                    product=product,
+                    shipper=self._shipper,
+                    consignee=LabelAddress.of(order.shipping_address),
+                    weight_g=weight,
+                )
+            )
+            try:
+                label, event = ReplacementLabel.book(
+                    order=order,
+                    reason=reason,
+                    note=note,
+                    from_stock=from_stock,
+                    carrier=self._carrier.name,
+                    product=product,
+                    shipment_number=booked.shipment_number,
+                    weight_g=weight,
+                    print_format=booked.print_format,
+                    document=booked.document,
+                    now=self._clock.now(),
+                )
+                uow.replacement_labels.add(label)
+                uow.publish(event)
+                await uow.commit()
+            except BaseException:
+                await self._drop_unused(booked.shipment_number, order=order.number)
+                raise
+        _logger.info(
+            "sales.replacement.booked",
+            order=order.number,
+            shipment=label.shipment_number,
+            reason=reason.value,
+        )
+        return label
+
+    async def replacements(self, order_id: UUID) -> list[ReplacementLabel]:
+        async with self._uow() as uow:
+            return await uow.replacement_labels.for_order(order_id)
+
+    async def replacement(self, order_id: UUID, label_id: UUID) -> ReplacementLabel:
+        async with self._uow() as uow:
+            label = await uow.replacement_labels.get(label_id)
+            if label is None or label.order_id != order_id:
+                raise LabelNotFoundError
+            return label
 
     async def _drop_unused(self, shipment_number: str, *, order: str) -> None:
         """Cancel a label the shop could not keep; best effort, the original error wins."""

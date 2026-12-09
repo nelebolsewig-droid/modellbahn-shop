@@ -9,6 +9,7 @@ from modellbahn.modules.sales.domain.events import (
     OrderPlaced,
     OrderRefunded,
     OrderShipped,
+    ReplacementShipped,
     WithdrawalReceived,
 )
 
@@ -18,5 +19,6 @@ __all__ = [
     "OrderPlaced",
     "OrderRefunded",
     "OrderShipped",
+    "ReplacementShipped",
     "WithdrawalReceived",
 ]

@@ -3,6 +3,7 @@
 * ``sales.order.paid``: allocate the order (FIFO units, backorders for the rest).
 * ``sales.order.cancelled``: give its units back; backorders lapse.
 * ``sales.order.shipped``: its picked units leave the workshop.
+* ``sales.order.replacement_shipped``: its pieces leave the stock once more (ADR 0061).
 * ``manufacturing.print_job.completed``: the plate's good parts arrive in receiving.
 
 Delivery is at least once. Allocating does nothing for an order that has its
@@ -16,7 +17,12 @@ from modellbahn.modules.inventory.application.allocation import AllocationServic
 from modellbahn.modules.inventory.application.parts import PartStoreService
 from modellbahn.modules.inventory.domain.errors import OrderNotAllocatableError
 from modellbahn.modules.manufacturing.contracts.events import PrintJobCompleted
-from modellbahn.modules.sales.contracts.events import OrderCancelled, OrderPaid, OrderShipped
+from modellbahn.modules.sales.contracts.events import (
+    OrderCancelled,
+    OrderPaid,
+    OrderShipped,
+    ReplacementShipped,
+)
 from modellbahn.platform.outbox import HandlerRegistry
 
 _logger = structlog.get_logger(__name__)
@@ -32,6 +38,7 @@ class InventoryHandlers:
         registry.register(OrderPaid, self.allocate)
         registry.register(OrderCancelled, self.release)
         registry.register(OrderShipped, self.ship)
+        registry.register(ReplacementShipped, self.replace)
         registry.register(PrintJobCompleted, self.receive)
 
     async def allocate(self, event: OrderPaid) -> None:
@@ -46,6 +53,12 @@ class InventoryHandlers:
 
     async def ship(self, event: OrderShipped) -> None:
         await self._allocation.ship_order(event.aggregate_id)
+
+    async def replace(self, event: ReplacementShipped) -> None:
+        if not event.from_stock:
+            return
+        note = f"Ersatzlieferung {event.number}, Sendung {event.shipment_number}"
+        await self._allocation.book_out_replacement(event.aggregate_id, note=note)
 
     async def receive(self, event: PrintJobCompleted) -> None:
         await self._parts.receive_print_job(event.aggregate_id)

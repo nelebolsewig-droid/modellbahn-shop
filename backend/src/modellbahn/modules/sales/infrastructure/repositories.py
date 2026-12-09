@@ -58,6 +58,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentStatus,
     SalesChannel,
 )
+from modellbahn.modules.sales.domain.replacements import ReplacementLabel
 from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.sales.infrastructure.mapping import start_mappers
@@ -73,6 +74,7 @@ from modellbahn.modules.sales.infrastructure.tables import (
     order_number_seq,
     orders,
     payments,
+    replacement_labels,
     return_labels,
     shipping_labels,
     withdrawals,
@@ -308,6 +310,25 @@ class SqlReturnLabelRepository:
         return list((await self._session.execute(statement)).scalars())
 
     def add(self, label: ReturnLabel) -> None:
+        self._session.add(label)
+
+
+class SqlReplacementLabelRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, label_id: UUID) -> ReplacementLabel | None:
+        return await self._session.get(ReplacementLabel, label_id)
+
+    async def for_order(self, order_id: UUID) -> list[ReplacementLabel]:
+        statement = (
+            select(ReplacementLabel)
+            .where(replacement_labels.c.order_id == order_id)
+            .order_by(replacement_labels.c.created_at)
+        )
+        return list((await self._session.execute(statement)).scalars())
+
+    def add(self, label: ReplacementLabel) -> None:
         self._session.add(label)
 
 
@@ -689,6 +710,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
     withdrawals: SqlWithdrawalRepository
     labels: SqlLabelRepository
     return_labels: SqlReturnLabelRepository
+    replacement_labels: SqlReplacementLabelRepository
     invoices: SqlInvoiceRepository
     catalog: SqlCatalog
     images: SqlImages
@@ -714,6 +736,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
         self.withdrawals = SqlWithdrawalRepository(session)
         self.labels = SqlLabelRepository(session)
         self.return_labels = SqlReturnLabelRepository(session)
+        self.replacement_labels = SqlReplacementLabelRepository(session)
         self.invoices = SqlInvoiceRepository(session)
         self.catalog = SqlCatalog(self)
         self.images = SqlImages(self, self._public_base_url)

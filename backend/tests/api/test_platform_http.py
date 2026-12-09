@@ -269,6 +269,22 @@ EXPECTED_OPERATIONS = {
         "getReturnLabelDocument",
         "admin-sales",
     ),
+    ("POST", "/api/v1/admin/orders/{order_id}/replacements"): (
+        "bookReplacement",
+        "admin-sales",
+    ),
+    ("GET", "/api/v1/admin/orders/{order_id}/replacements"): (
+        "listReplacements",
+        "admin-sales",
+    ),
+    ("GET", "/api/v1/admin/orders/{order_id}/replacements/{label_id}.pdf"): (
+        "getReplacementLabelDocument",
+        "admin-sales",
+    ),
+    ("GET", "/api/v1/admin/orders/{order_id}/replacements/{label_id}.png"): (
+        "getReplacementLabelImage",
+        "admin-sales",
+    ),
     ("GET", "/api/v1/admin/orders/{order_id}/invoices/{invoice_id}/document.pdf"): (
         "getInvoiceDocument",
         "admin-sales",

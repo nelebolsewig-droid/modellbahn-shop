@@ -45,6 +45,11 @@ from modellbahn.modules.sales.domain.model import (
     SalesChannel,
     ShippingZone,
 )
+from modellbahn.modules.sales.domain.replacements import (
+    REPLACEMENT_NOTE_MAX_LENGTH,
+    ReplacementLabel,
+    ReplacementReason,
+)
 from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import (
     ORDER_REFERENCE_MAX_LENGTH,
@@ -889,6 +894,51 @@ class ReturnLabelOut(BaseModel):
 
 class ReturnLabelListOut(BaseModel):
     items: list[ReturnLabelOut]
+
+
+class ReplacementIn(_Request):
+    reason: ReplacementReason = ReplacementReason.TRANSPORT_DAMAGE
+    note: str = Field(default="", max_length=REPLACEMENT_NOTE_MAX_LENGTH)
+    weight_g: int | None = Field(
+        default=None,
+        ge=LABEL_WEIGHT_MIN_G,
+        le=LABEL_WEIGHT_MAX_G,
+        description="Of the replacement parcel; the configured default if left out.",
+    )
+    from_stock: bool = Field(
+        default=True,
+        description="Book the order's pieces out of the stock once more (as damaged).",
+    )
+
+
+class ReplacementOut(BaseModel):
+    id: UUID
+    reason: ReplacementReason
+    note: str
+    from_stock: bool
+    carrier: str = Field(examples=["DHL"])
+    product: ShippingProduct
+    shipment_number: str = Field(examples=["00340434161094042557"])
+    weight_g: int
+    created_at: datetime
+
+    @classmethod
+    def from_label(cls, label: ReplacementLabel) -> Self:
+        return cls(
+            id=label.id,
+            reason=label.reason,
+            note=label.note,
+            from_stock=label.from_stock,
+            carrier=label.carrier,
+            product=label.product,
+            shipment_number=label.shipment_number,
+            weight_g=label.weight_g,
+            created_at=label.created_at,
+        )
+
+
+class ReplacementListOut(BaseModel):
+    items: list[ReplacementOut]
 
 
 # --- Sales report (ADR 0039) ----------------------------------------------------------
