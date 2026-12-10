@@ -39,6 +39,8 @@ import type {
   KioskQuoteIn,
   KioskWishIn,
   Problem,
+  ShopWishIn,
+  ShopWishOut,
   ValidationProblem
 } from '../model';
 
@@ -503,4 +505,92 @@ export const usePlaceKioskWish = <TError = ErrorType<Problem | ValidationProblem
         TContext
       > => {
       return useMutation(getPlaceKioskWishMutationOptions(options), queryClient);
+    }
+    export const getPlaceShopWishUrl = () => {
+
+
+
+
+  return `/api/v1/wishes`
+}
+
+/**
+ * No price and no order: the team gets an e-mail and answers the customer.
+ * @summary Ask for a model the shop does not offer (Sonderanfertigung)
+ */
+export const placeShopWish = async (shopWishIn: ShopWishIn, options?: Parameters<typeof apiFetch>[1]): Promise<ShopWishOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<ShopWishOut>(getPlaceShopWishUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(shopWishIn)
+  }
+);}
+
+
+
+
+
+export const getPlaceShopWishMutationKey = () => ['placeShopWish'] as const;
+
+export const getPlaceShopWishMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeShopWish>>, TError,PlaceShopWishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof placeShopWish>>, TError,PlaceShopWishMutationVariables, TContext> => {
+
+const mutationKey = getPlaceShopWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof placeShopWish>>, PlaceShopWishMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  placeShopWish(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlaceShopWishMutationResult = NonNullable<Awaited<ReturnType<typeof placeShopWish>>>
+    export type PlaceShopWishMutationBody = ShopWishIn
+    export type PlaceShopWishMutationError = ErrorType<Problem | ValidationProblem>
+    export type PlaceShopWishMutationVariables = {data: ShopWishIn}
+
+    /**
+ * @summary Ask for a model the shop does not offer (Sonderanfertigung)
+ */
+export const usePlaceShopWish = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeShopWish>>, TError,PlaceShopWishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof placeShopWish>>,
+        TError,
+        PlaceShopWishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlaceShopWishMutationOptions(options), queryClient);
     }

@@ -10,7 +10,7 @@ from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.mails import SHOP_TIME_ZONE
 from modellbahn.modules.sales.domain.errors import KioskNotActiveError, WishNotFoundError
 from modellbahn.modules.sales.domain.events import FairWishNoted
-from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
+from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk, WishSource
 from modellbahn.modules.sales.domain.model import Cart, Totals, shipping_zone
 from modellbahn.platform.clock import Clock
 from modellbahn.platform.security import generate_token, hash_token
@@ -71,8 +71,24 @@ class KioskService:
 
     async def wish(self, kiosk: Kiosk, *, name: str, email: str, phone: str, text: str) -> FairWish:
         """Note a model the shop does not offer; the team gets back to the customer."""
+        return await self.note_wish(
+            "fair", name=name, email=email, phone=phone, text=text, kiosk_id=kiosk.id
+        )
+
+    async def note_wish(
+        self,
+        source: WishSource,
+        *,
+        name: str,
+        email: str,
+        phone: str,
+        text: str,
+        kiosk_id: UUID | None = None,
+    ) -> FairWish:
+        """A Sonderwunsch from anywhere; the customer gets a confirmation by e-mail."""
         wish = FairWish.note(
-            kiosk_id=kiosk.id,
+            source=source,
+            kiosk_id=kiosk_id,
             name=name,
             email=email,
             phone=phone,

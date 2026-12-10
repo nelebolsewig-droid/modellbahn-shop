@@ -147,7 +147,7 @@ class SalesHandlers:
         await self._send(event, order, content)
 
     async def send_wish_confirmation(self, event: FairWishNoted) -> None:
-        """The customer's special request from the fair's iPad arrived (ADR 0058)."""
+        """A Sonderwunsch arrived (ADR 0058); one from the shop also goes to the team."""
         async with self._uow() as uow:
             wish = await uow.kiosks.wish(event.aggregate_id)
         if wish is None:  # pragma: no cover - wishes are never deleted
@@ -161,6 +161,16 @@ class SalesHandlers:
             )
         )
         _logger.info("sales.mail.sent", event_id=str(event.event_id), event_type=event.event_type)
+        if wish.source == "shop" and self._shop_email:
+            # Nobody stood beside it: the team learns of a wish from the shop by e-mail.
+            await self._mailer.send(
+                compose(
+                    mails.wish_note_mail(wish, base_url=self._base_url),
+                    to=self._shop_email,
+                    shop_name=self._shop_name,
+                    sender=self._sender,
+                )
+            )
 
     async def send_payment_reminder(self, event: PaymentReminderDue) -> None:
         """The friendly reminder of a transfer that has not come in."""

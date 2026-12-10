@@ -256,6 +256,8 @@ WRITABLE_TABLES = (
     "inventory.units",
     "inventory.allocations",
     "inventory.locations",
+    "sales.fair_wishes",
+    "sales.kiosks",
     "sales.withdrawals",
     "sales.invoices",
     "sales.invoice_counters",

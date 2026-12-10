@@ -29,6 +29,8 @@ from modellbahn.modules.sales.api.schemas import (
     KioskOut,
     KioskQuoteIn,
     KioskWishIn,
+    ShopWishIn,
+    ShopWishOut,
     TotalsOut,
 )
 from modellbahn.modules.sales.application.checkout import FairOrderRequest
@@ -65,6 +67,7 @@ RunningKiosk = Annotated[Kiosk, Depends(running_kiosk)]
 
 admin_router = APIRouter(prefix="/admin/kiosk", tags=["admin-kiosk"])
 router = APIRouter(prefix="/kiosk", tags=["kiosk"])
+shop_router = APIRouter(prefix="/wishes", tags=["kiosk"])
 
 
 def _private(response: Response) -> None:
@@ -230,10 +233,46 @@ async def place_kiosk_wish(
     return FairWishOut.from_wish(wish)
 
 
+@admin_router.post(
+    "/wishes",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="noteWish",
+    summary="Note a Sonderwunsch a customer told on the phone or on WhatsApp",
+    responses=problems({**STAFF_ACCESS, 422: ["validation_failed"]}),
+)
+async def note_wish(body: KioskWishIn, _: OrderManager, service: KioskServiceDep) -> FairWishOut:
+    """The customer gets the same confirmation by e-mail as on the iPad."""
+    wish = await service.note_wish(
+        "phone", name=body.name, email=body.email, phone=body.phone, text=body.text
+    )
+    return FairWishOut.from_wish(wish)
+
+
+@shop_router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="placeShopWish",
+    summary="Ask for a model the shop does not offer (Sonderanfertigung)",
+    responses=problems({422: ["validation_failed"]}, rate_limited=True),
+    dependencies=[Depends(limit_checkouts)],
+)
+async def place_shop_wish(
+    body: ShopWishIn, service: KioskServiceDep, response: Response
+) -> ShopWishOut:
+    """No price and no order: the team gets an e-mail and answers the customer."""
+    _private(response)
+    if not body.website:
+        await service.note_wish(
+            "shop", name=body.name, email=body.email, phone=body.phone, text=body.text
+        )
+    # A bot that filled the trap hears the same as a person, so it learns nothing.
+    return ShopWishOut(received=True)
+
+
 @admin_router.get(
     "/wishes",
     operation_id="listKioskWishes",
-    summary="Wishes from the fair's iPad, open ones first",
+    summary="All Sonderwünsche (fair, shop, phone), open ones first",
     responses=problems(STAFF_ACCESS),
 )
 async def list_kiosk_wishes(_: OrderViewer, service: KioskServiceDep) -> FairWishListOut:
@@ -243,7 +282,7 @@ async def list_kiosk_wishes(_: OrderViewer, service: KioskServiceDep) -> FairWis
 @admin_router.post(
     "/wishes/{wish_id}/done",
     operation_id="markKioskWishDone",
-    summary="Mark a wish from the fair's iPad as answered",
+    summary="Mark a Sonderwunsch as answered",
     responses=problems({**STAFF_ACCESS, 404: ["wish_not_found"]}),
 )
 async def mark_kiosk_wish_done(

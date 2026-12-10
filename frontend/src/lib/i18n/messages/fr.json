@@ -947,5 +947,15 @@
   "Am Messestand bezahlt": "Payé au stand",
   "Am Messestand nicht bezahlt": "Non payé au stand",
   "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "Cet appareil n'est pas activé comme iPad du salon. Adresse-toi à nous au stand.",
-  "Diesen Sonderwunsch gibt es nicht.": "Cette demande spéciale n'existe pas."
+  "Diesen Sonderwunsch gibt es nicht.": "Cette demande spéciale n'existe pas.",
+  "Bitte beschreib dein Wunschmodell.": "Merci de décrire le modèle souhaité.",
+  "Danke, dein Wunsch ist bei uns!": "Merci, nous avons bien reçu ta demande !",
+  "Dein Wunsch": "Ta demande",
+  "Lieber direkt? Fotos und Zeichnungen gern per E-Mail.": "Tu préfères nous contacter directement ? Photos et plans bienvenus par e-mail.",
+  "Telefon (freiwillig)": "Téléphone (facultatif)",
+  "Unverbindlich: Bestellt ist damit noch nichts. Wir nutzen deine Angaben nur, um dir zu antworten ({privacy}).": "Sans engagement : ce n'est pas encore une commande. Nous utilisons tes données uniquement pour te répondre ({privacy}).",
+  "Vor- und Nachname": "Prénom et nom",
+  "Vorbild, Maßstab, Stückzahl, Bausatz oder fertig: Je genauer, desto besser.": "Modèle réel, échelle, quantité, kit ou fini : plus c'est précis, mieux c'est.",
+  "Wir haben dir eine Bestätigung per E-Mail geschickt. Wir schauen uns deinen Wunsch in Ruhe an und melden uns mit einem unverbindlichen Angebot.": "Nous t'avons envoyé une confirmation par e-mail. Nous étudions ta demande tranquillement et revenons vers toi avec une offre sans engagement.",
+  "Wunsch senden": "Envoyer la demande"
 }

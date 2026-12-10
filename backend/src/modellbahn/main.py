@@ -378,6 +378,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(identity_store.router)
     api.include_router(sales_store.router)
     api.include_router(sales_kiosk.router)
+    api.include_router(sales_kiosk.shop_router)
     api.include_router(sales_account.router)
     api.include_router(inventory_store.router)
     api.include_router(site_store.router)

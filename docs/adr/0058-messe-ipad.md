@@ -36,3 +36,8 @@ dabei nichts anderes vom Stellwerk zeigen.
 - Am Stand nicht doppelt buchen: Den Kartenleser-Betrag nicht zusätzlich über die Kasse
   (ADR 0041) einem Artikel zuordnen, sonst zählt der Verkauf zweimal.
 - Tipp fürs iPad: „Geführter Zugriff“ hält Safari im Vordergrund.
+- Sonderwünsche kommen auch aus dem Shop (Formular auf „Sonderanfertigung“, mit Bot-Falle
+  und Ratenbegrenzung) und vom Telefon/WhatsApp (Stellwerk „Sonderwünsche“ → notieren).
+  `fair_wishes.source` (fair/shop/phone, Migration 0053), `kiosk_id` nur bei Messe. Die
+  Bestätigungsmail passt ihren ersten Satz an die Herkunft an; ein Wunsch aus dem Shop geht
+  zusätzlich als Mail ans Team (MB_SHOP_EMAIL), weil ihn niemand entgegengenommen hat.

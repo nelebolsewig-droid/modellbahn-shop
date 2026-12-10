@@ -2912,6 +2912,15 @@
             "title": "Phone",
             "type": "string"
           },
+          "source": {
+            "enum": [
+              "fair",
+              "shop",
+              "phone"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -2919,6 +2928,7 @@
         },
         "required": [
           "id",
+          "source",
           "name",
           "email",
           "phone",
@@ -11745,6 +11755,62 @@
           "issues_invoices"
         ],
         "title": "ShippingSetupOut",
+        "type": "object"
+      },
+      "ShopWishIn": {
+        "additionalProperties": false,
+        "description": "A Sonderwunsch from the shop's page. ``website`` is a bot trap: people leave it empty.",
+        "properties": {
+          "email": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Phone",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "website": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "name",
+          "email"
+        ],
+        "title": "ShopWishIn",
+        "type": "object"
+      },
+      "ShopWishOut": {
+        "properties": {
+          "received": {
+            "title": "Received",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "title": "ShopWishOut",
         "type": "object"
       },
       "SliceFileIn": {
@@ -21444,7 +21510,92 @@
             "staffSession": []
           }
         ],
-        "summary": "Wishes from the fair's iPad, open ones first",
+        "summary": "All Sonderwünsche (fair, shop, phone), open ones first",
+        "tags": [
+          "admin-kiosk"
+        ]
+      },
+      "post": {
+        "description": "The customer gets the same confirmation by e-mail as on the iPad.",
+        "operationId": "noteWish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskWishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairWishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Note a Sonderwunsch a customer told on the phone or on WhatsApp",
         "tags": [
           "admin-kiosk"
         ]
@@ -21542,7 +21693,7 @@
             "staffSession": []
           }
         ],
-        "summary": "Mark a wish from the fair's iPad as answered",
+        "summary": "Mark a Sonderwunsch as answered",
         "tags": [
           "admin-kiosk"
         ]
@@ -36884,6 +37035,88 @@
         "summary": "Leave the newsletter from the mail program's own button (RFC 8058)",
         "tags": [
           "webhooks"
+        ]
+      }
+    },
+    "/api/v1/wishes": {
+      "post": {
+        "description": "No price and no order: the team gets an e-mail and answers the customer.",
+        "operationId": "placeShopWish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopWishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopWishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests. Problem codes: `too_many_requests`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "summary": "Ask for a model the shop does not offer (Sonderanfertigung)",
+        "tags": [
+          "kiosk"
         ]
       }
     },

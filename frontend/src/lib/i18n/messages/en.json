@@ -947,5 +947,15 @@
   "Am Messestand bezahlt": "Paid at the fair stand",
   "Am Messestand nicht bezahlt": "Not paid at the fair stand",
   "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "This device is not set up as the fair iPad. Please talk to us at the stand.",
-  "Diesen Sonderwunsch gibt es nicht.": "This special request does not exist."
+  "Diesen Sonderwunsch gibt es nicht.": "This special request does not exist.",
+  "Bitte beschreib dein Wunschmodell.": "Please describe the model you'd like.",
+  "Danke, dein Wunsch ist bei uns!": "Thank you, we've received your request!",
+  "Dein Wunsch": "Your request",
+  "Lieber direkt? Fotos und Zeichnungen gern per E-Mail.": "Prefer to get in touch directly? Photos and drawings are welcome by e-mail.",
+  "Telefon (freiwillig)": "Phone (optional)",
+  "Unverbindlich: Bestellt ist damit noch nichts. Wir nutzen deine Angaben nur, um dir zu antworten ({privacy}).": "No obligation: this is not an order yet. We only use your details to reply to you ({privacy}).",
+  "Vor- und Nachname": "First and last name",
+  "Vorbild, Maßstab, Stückzahl, Bausatz oder fertig: Je genauer, desto besser.": "Prototype, scale, quantity, kit or finished: the more detail, the better.",
+  "Wir haben dir eine Bestätigung per E-Mail geschickt. Wir schauen uns deinen Wunsch in Ruhe an und melden uns mit einem unverbindlichen Angebot.": "We've sent you a confirmation by e-mail. We'll take a careful look at your request and get back to you with a non-binding quote.",
+  "Wunsch senden": "Send request"
 }
