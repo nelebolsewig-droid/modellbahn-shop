@@ -40,4 +40,4 @@ dabei nichts anderes vom Stellwerk zeigen.
   und Ratenbegrenzung) und vom Telefon/WhatsApp (Stellwerk „Sonderwünsche“ → notieren).
   `fair_wishes.source` (fair/shop/phone, Migration 0053), `kiosk_id` nur bei Messe. Die
   Bestätigungsmail passt ihren ersten Satz an die Herkunft an; ein Wunsch aus dem Shop geht
-  zusätzlich als Mail ans Team (MB_SHOP_EMAIL), weil ihn niemand entgegengenommen hat.
+  zusätzlich als Mail ans Team (Impressum-Adresse), weil ihn niemand entgegengenommen hat.
