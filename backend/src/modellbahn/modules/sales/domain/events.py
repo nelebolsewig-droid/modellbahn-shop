@@ -195,3 +195,15 @@ class WithdrawalReceived(DomainEvent):
             "order_id": str(self.order_id) if self.order_id is not None else None,
             "number": self.number,
         }
+
+
+@domain_event
+@dataclass(frozen=True, kw_only=True)
+class FairWishNoted(DomainEvent):
+    """A customer described a model on the fair's iPad (ADR 0058); they get a confirmation.
+
+    No payload: the handler loads the wish, so name and address stay out of the outbox.
+    """
+
+    event_type: ClassVar[str] = "sales.fair_wish.noted"
+    aggregate_type: ClassVar[str] = "sales.fair_wish"

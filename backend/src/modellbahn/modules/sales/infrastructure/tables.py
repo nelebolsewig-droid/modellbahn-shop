@@ -461,12 +461,14 @@ kiosks = Table(
     schema=SCHEMA,
 )
 
-# What a customer wished for on the fair's iPad, beyond the shop (ADR 0058).
+# What a customer wished for beyond the shop (Sonderwunsch, ADR 0058): on the fair's
+# iPad, on the shop's page, or on the phone.
 fair_wishes = Table(
     "fair_wishes",
     metadata,
     Column("id", Uuid, primary_key=True),
-    Column("kiosk_id", Uuid, ForeignKey("sales.kiosks.id", ondelete="CASCADE"), nullable=False),
+    Column("kiosk_id", Uuid, ForeignKey("sales.kiosks.id", ondelete="CASCADE")),
+    Column("source", Text, nullable=False, server_default=text("'fair'")),
     Column("name", Text, nullable=False),
     Column("email", Text, nullable=False),
     Column("phone", Text, nullable=False, server_default=text("''")),
@@ -474,6 +476,7 @@ fair_wishes = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("done_at", DateTime(timezone=True)),
     CheckConstraint("text <> ''", name="text"),
+    CheckConstraint("source IN ('fair', 'shop', 'phone')", name="source"),
     Index("fair_wishes_created_idx", "created_at"),
     schema=SCHEMA,
 )

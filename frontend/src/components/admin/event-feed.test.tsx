@@ -11,7 +11,10 @@ const REGISTERED = {
   id: "0192f1c4-7a3e-7cc2-9d5e-1b2c3d4e5f60",
   type: "identity.customer.registered",
   occurred_at: "2026-10-22T12:32:05Z",
-  data: { account_id: "0192f1c4-0000-7000-8000-000000000001", display_name: "Erika Mustermann" },
+  data: {
+    account_id: "0192f1c4-0000-7000-8000-000000000001",
+    display_name: "Erika Mustermann",
+  },
   truncated: false,
 };
 
@@ -32,7 +35,9 @@ describe("EventFeed", () => {
 
     act(() => latestSource().open());
     expect(screen.getByText("Live verbunden")).toBeInTheDocument();
-    expect(screen.getByText(/Seit dem Öffnen dieser Seite ist nichts passiert/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Seit dem Öffnen dieser Seite ist nichts passiert/),
+    ).toBeInTheDocument();
   });
 
   it("shows a registration live, newest first, and announces it", () => {
@@ -52,10 +57,9 @@ describe("EventFeed", () => {
     expect(items[0]).toHaveTextContent("E-Mail-Adresse bestätigt");
     expect(items[1]).toHaveTextContent("Neue Registrierung");
     expect(items[1]).toHaveTextContent("Erika Mustermann");
-    expect(screen.getByText("E-Mail-Adresse bestätigt: Erika Mustermann")).toHaveAttribute(
-      "aria-live",
-      "polite",
-    );
+    expect(
+      screen.getByText("E-Mail-Adresse bestätigt: Erika Mustermann"),
+    ).toHaveAttribute("aria-live", "polite");
   });
 
   it("does not show an event twice when the reconnect replays it", () => {
@@ -64,7 +68,9 @@ describe("EventFeed", () => {
       latestSource().emit("identity.customer.registered", REGISTERED);
       latestSource().fail({ closed: false });
     });
-    expect(screen.getByText("Unterbrochen – verbindet neu …")).toBeInTheDocument();
+    expect(
+      screen.getByText("Unterbrochen – verbindet neu …"),
+    ).toBeInTheDocument();
 
     act(() => {
       latestSource().open();
@@ -85,7 +91,9 @@ describe("EventFeed", () => {
 
     act(() => vi.advanceTimersByTime(RETRY_AFTER_CLOSE_MS));
     expect(FakeEventSource.instances).toHaveLength(2);
-    expect(FakeEventSource.instances[0]?.readyState).toBe(FakeEventSource.CLOSED);
+    expect(FakeEventSource.instances[0]?.readyState).toBe(
+      FakeEventSource.CLOSED,
+    );
     expect(screen.getByText("Verbindet …")).toBeInTheDocument();
   });
 

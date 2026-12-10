@@ -18,6 +18,7 @@ export type SectionKey =
   | "fairs"
   | "kiosk"
   | "phoneOrder"
+  | "wishes"
   | "projects"
   | "help"
   | "newsletter"
@@ -29,33 +30,87 @@ export type Section = { key: SectionKey; href: Route; label: string };
 const SECTIONS = {
   models: { href: "/admin/modelle", label: "Modelle", roles: CATALOG_ROLES },
   decals: { href: "/admin/decals", label: "Decals", roles: OFFICE_ROLES },
-  orders: { href: "/admin/bestellungen", label: "Bestellungen", roles: EVERYONE },
+  orders: {
+    href: "/admin/bestellungen",
+    label: "Bestellungen",
+    roles: EVERYONE,
+  },
   sales: { href: "/admin/verkaeufe", label: "Verkäufe", roles: OFFICE_ROLES },
   scan: { href: "/admin/scanner", label: "Scannen", roles: EVERYONE },
   stock: { href: "/admin/lager", label: "Lager", roles: EVERYONE },
   overview: { href: "/admin", label: "Heute", roles: EVERYONE },
-  manufacturing: { href: "/admin/fertigung", label: "Fertigung", roles: EVERYONE },
+  manufacturing: {
+    href: "/admin/fertigung",
+    label: "Fertigung",
+    roles: EVERYONE,
+  },
   fairs: { href: "/admin/messen", label: "Messen", roles: OFFICE_ROLES },
-  kiosk: { href: "/admin/messe-ipad", label: "Messe-iPad", roles: OFFICE_ROLES },
-  phoneOrder: { href: "/admin/bestellung-aufnehmen", label: "Bestellung aufnehmen", roles: OFFICE_ROLES },
+  kiosk: {
+    href: "/admin/messe-ipad",
+    label: "Messe-iPad",
+    roles: OFFICE_ROLES,
+  },
+  phoneOrder: {
+    href: "/admin/bestellung-aufnehmen",
+    label: "Bestellung aufnehmen",
+    roles: OFFICE_ROLES,
+  },
+  wishes: {
+    href: "/admin/sonderwuensche",
+    label: "Sonderwünsche",
+    roles: OFFICE_ROLES,
+  },
   projects: { href: "/admin/projekte", label: "Projekte", roles: OFFICE_ROLES },
-  help: { href: "/admin/hilfestellung", label: "Hilfestellung", roles: OFFICE_ROLES },
-  newsletter: { href: "/admin/newsletter", label: "Newsletter", roles: OFFICE_ROLES },
+  help: {
+    href: "/admin/hilfestellung",
+    label: "Hilfestellung",
+    roles: OFFICE_ROLES,
+  },
+  newsletter: {
+    href: "/admin/newsletter",
+    label: "Newsletter",
+    roles: OFFICE_ROLES,
+  },
   ebay: { href: "/admin/ebay", label: "eBay", roles: OFFICE_ROLES },
-  settings: { href: "/admin/einstellungen", label: "Einstellungen", roles: OFFICE_ROLES },
-} as const satisfies Record<SectionKey, { href: Route; label: string; roles: ReadonlySet<StaffRole> }>;
+  settings: {
+    href: "/admin/einstellungen",
+    label: "Einstellungen",
+    roles: OFFICE_ROLES,
+  },
+} as const satisfies Record<
+  SectionKey,
+  { href: Route; label: string; roles: ReadonlySet<StaffRole> }
+>;
 
 /**
  * The rail on a desk (ADR 0030): Heute first, then the day's work, the rest after it.
  * Scannen is the large button at the rail's foot.
  */
-const RAIL_KEYS: readonly SectionKey[] = ["overview", "orders", "phoneOrder", "sales", "models", "decals", "stock", "manufacturing", "fairs", "kiosk", "projects", "help", "newsletter", "ebay", "settings"];
+const RAIL_KEYS: readonly SectionKey[] = [
+  "overview",
+  "orders",
+  "phoneOrder",
+  "wishes",
+  "sales",
+  "models",
+  "decals",
+  "stock",
+  "manufacturing",
+  "fairs",
+  "kiosk",
+  "projects",
+  "help",
+  "newsletter",
+  "ebay",
+  "settings",
+];
 
 /** The phone's bottom bar: the day's work, Scannen in the middle; the rest is behind "Mehr". */
 const BAR_KEYS: readonly SectionKey[] = ["models", "orders", "scan", "stock"];
 const MORE_KEYS: readonly SectionKey[] = [
   "overview",
   "phoneOrder",
+  "wishes",
   "decals",
   "sales",
   "manufacturing",

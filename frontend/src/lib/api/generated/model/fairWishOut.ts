@@ -11,6 +11,7 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+import type { FairWishOutSource } from './fairWishOutSource';
 
 export interface FairWishOut {
   created_at: string;
@@ -19,5 +20,6 @@ export interface FairWishOut {
   id: string;
   name: string;
   phone: string;
+  source: FairWishOutSource;
   text: string;
 }

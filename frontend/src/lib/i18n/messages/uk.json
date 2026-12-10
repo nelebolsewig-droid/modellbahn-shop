@@ -947,5 +947,15 @@
   "Am Messestand bezahlt": "Оплачено на стенді",
   "Am Messestand nicht bezahlt": "Не оплачено на стенді",
   "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "Цей пристрій не налаштовано як виставковий iPad. Звернися, будь ласка, до нас на стенді.",
-  "Diesen Sonderwunsch gibt es nicht.": "Такого особливого побажання не існує."
+  "Diesen Sonderwunsch gibt es nicht.": "Такого особливого побажання не існує.",
+  "Bitte beschreib dein Wunschmodell.": "Будь ласка, опиши бажану модель.",
+  "Danke, dein Wunsch ist bei uns!": "Дякуємо, твоє побажання отримано!",
+  "Dein Wunsch": "Твоє побажання",
+  "Lieber direkt? Fotos und Zeichnungen gern per E-Mail.": "Краще напряму? Фото й креслення надсилай електронною поштою.",
+  "Telefon (freiwillig)": "Телефон (необов'язково)",
+  "Unverbindlich: Bestellt ist damit noch nichts. Wir nutzen deine Angaben nur, um dir zu antworten ({privacy}).": "Без зобов'язань: це ще не замовлення. Твої дані використовуємо лише для відповіді ({privacy}).",
+  "Vor- und Nachname": "Ім'я та прізвище",
+  "Vorbild, Maßstab, Stückzahl, Bausatz oder fertig: Je genauer, desto besser.": "Прототип, масштаб, кількість, набір чи готова модель: чим точніше, тим краще.",
+  "Wir haben dir eine Bestätigung per E-Mail geschickt. Wir schauen uns deinen Wunsch in Ruhe an und melden uns mit einem unverbindlichen Angebot.": "Ми надіслали тобі підтвердження електронною поштою. Уважно розглянемо твоє побажання й повернемося з необов'язковою пропозицією.",
+  "Wunsch senden": "Надіслати побажання"
 }

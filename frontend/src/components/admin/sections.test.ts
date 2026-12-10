@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { activeSection, barSections, railSections, moreSections } from "./sections";
+import {
+  activeSection,
+  barSections,
+  railSections,
+  moreSections,
+} from "./sections";
 
-const labels = (sections: readonly { label: string }[]) => sections.map((section) => section.label);
+const labels = (sections: readonly { label: string }[]) =>
+  sections.map((section) => section.label);
 
 describe("Stellwerk sections", () => {
   it("shows a partner only the models", () => {
@@ -12,8 +18,17 @@ describe("Stellwerk sections", () => {
   });
 
   it("shows a packer only what a packer can use", () => {
-    expect(labels(railSections("packer"))).toEqual(["Heute", "Bestellungen", "Lager", "Fertigung"]);
-    expect(labels(barSections("packer"))).toEqual(["Bestellungen", "Scannen", "Lager"]);
+    expect(labels(railSections("packer"))).toEqual([
+      "Heute",
+      "Bestellungen",
+      "Lager",
+      "Fertigung",
+    ]);
+    expect(labels(barSections("packer"))).toEqual([
+      "Bestellungen",
+      "Scannen",
+      "Lager",
+    ]);
     expect(labels(moreSections("packer"))).toEqual(["Heute", "Fertigung"]);
   });
 
@@ -23,6 +38,7 @@ describe("Stellwerk sections", () => {
         "Heute",
         "Bestellungen",
         "Bestellung aufnehmen",
+        "Sonderwünsche",
         "Verkäufe",
         "Modelle",
         "Decals",
@@ -36,10 +52,16 @@ describe("Stellwerk sections", () => {
         "eBay",
         "Einstellungen",
       ]);
-      expect(labels(barSections(role))).toEqual(["Modelle", "Bestellungen", "Scannen", "Lager"]);
+      expect(labels(barSections(role))).toEqual([
+        "Modelle",
+        "Bestellungen",
+        "Scannen",
+        "Lager",
+      ]);
       expect(labels(moreSections(role))).toEqual([
         "Heute",
         "Bestellung aufnehmen",
+        "Sonderwünsche",
         "Decals",
         "Verkäufe",
         "Fertigung",

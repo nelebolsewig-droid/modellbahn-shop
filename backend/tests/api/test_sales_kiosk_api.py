@@ -17,7 +17,7 @@ from modellbahn.platform.config import Settings
 from modellbahn.platform.mail import InMemoryMailer
 from tests.api.helpers import ClientFactory, assert_problem
 from tests.api.test_sales_api import ADDRESS, ADMIN_ORDERS
-from tests.conftest import Deliver
+from tests.conftest import SHOP_EMAIL, Deliver
 from tests.media_support import InMemoryMediaStorage
 from tests.sales_support import shop_product, variant_id
 from tests.support import mails_to
@@ -142,7 +142,11 @@ class TestFairKiosk:
         assert_problem(await ipad.get(KIOSK), 403, "kiosk_not_active")
 
     async def test_a_wish_reaches_the_stellwerk(
-        self, ipad: AsyncClient, staff_client: AsyncClient
+        self,
+        ipad: AsyncClient,
+        staff_client: AsyncClient,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
     ) -> None:
         response = await ipad.post(
             f"{KIOSK}/wishes",
@@ -154,10 +158,22 @@ class TestFairKiosk:
         )
         assert response.status_code == 201, response.text
         assert response.json()["text"] == "Kraz 255 als Kipper in TT"
+        await deliver()
+        (confirmation,) = mails_to(mailer, CUSTOMER)
+        assert confirmation.subject == "Dein Sonderwunsch ist bei uns angekommen"
+        assert "Hallo Erika Mustermann," in confirmation.text
+        assert "am Messestand" in confirmation.text
+        assert "Kraz 255 als Kipper in TT" in confirmation.text
+        assert mails_to(mailer, SHOP_EMAIL) == []
         assert_problem(await ipad.get(f"{START}/wishes"), 401, "not_authenticated")
 
         (wish,) = (await staff_client.get(f"{START}/wishes")).json()["items"]
-        assert (wish["name"], wish["phone"], wish["done_at"]) == ("Erika Mustermann", "", None)
+        assert (wish["source"], wish["name"], wish["phone"], wish["done_at"]) == (
+            "fair",
+            "Erika Mustermann",
+            "",
+            None,
+        )
         done = await staff_client.post(f"{START}/wishes/{wish['id']}/done")
         assert done.status_code == 200, done.text
         assert done.json()["done_at"] is not None
@@ -169,3 +185,62 @@ class TestFairKiosk:
             f"{KIOSK}/wishes", json={"text": "   ", "name": "Erika", "email": CUSTOMER}
         )
         assert_problem(response, 422, "validation_failed")
+
+
+class TestWishesBeyondTheFair:
+    async def test_a_wish_from_the_shop_page(
+        self,
+        client: AsyncClient,
+        staff_client: AsyncClient,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+    ) -> None:
+        response = await client.post(
+            "/api/v1/wishes",
+            json={"text": "Tatra 813 in H0", "name": "Max", "email": CUSTOMER, "phone": "0170 1"},
+        )
+        assert response.status_code == 201, response.text
+        assert response.json() == {"received": True}
+        await deliver()
+        (confirmation,) = mails_to(mailer, CUSTOMER)
+        assert "am Messestand" not in confirmation.text
+        assert "schön, dass du dich bei uns meldest!" in confirmation.text
+        (note,) = mails_to(mailer, SHOP_EMAIL)
+        assert note.subject == "Neuer Sonderwunsch von Max"
+        assert "Tatra 813 in H0" in note.text
+        assert "0170 1" in note.text
+        (wish,) = (await staff_client.get(f"{START}/wishes")).json()["items"]
+        assert wish["source"] == "shop"
+
+    async def test_a_bot_in_the_trap_notes_nothing(
+        self,
+        client: AsyncClient,
+        staff_client: AsyncClient,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+    ) -> None:
+        response = await client.post(
+            "/api/v1/wishes",
+            json={"text": "Spam", "name": "Bot", "email": CUSTOMER, "website": "http://x"},
+        )
+        assert response.status_code == 201, response.text
+        await deliver()
+        assert mails_to(mailer, CUSTOMER) == []
+        assert (await staff_client.get(f"{START}/wishes")).json()["items"] == []
+
+    async def test_a_wish_on_the_phone(
+        self,
+        client: AsyncClient,
+        staff_client: AsyncClient,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
+    ) -> None:
+        payload = {"text": "Ural 4320 in TT", "name": "Erika", "email": CUSTOMER}
+        assert_problem(await client.post(f"{START}/wishes", json=payload), 401, "not_authenticated")
+        response = await staff_client.post(f"{START}/wishes", json=payload)
+        assert response.status_code == 201, response.text
+        assert response.json()["source"] == "phone"
+        await deliver()
+        (confirmation,) = mails_to(mailer, CUSTOMER)
+        assert "schön, dass du dich bei uns gemeldet hast!" in confirmation.text
+        assert mails_to(mailer, SHOP_EMAIL) == []

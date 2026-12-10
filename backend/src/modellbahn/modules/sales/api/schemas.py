@@ -1064,8 +1064,19 @@ class KioskWishIn(_Request):
     phone: str = Field(default="", max_length=200)
 
 
+class ShopWishIn(KioskWishIn):
+    """A Sonderwunsch from the shop's page. ``website`` is a bot trap: people leave it empty."""
+
+    website: str = Field(default="", max_length=200)
+
+
+class ShopWishOut(BaseModel):
+    received: bool
+
+
 class FairWishOut(BaseModel):
     id: UUID
+    source: Literal["fair", "shop", "phone"]
     name: str
     email: str
     phone: str
@@ -1077,6 +1088,7 @@ class FairWishOut(BaseModel):
     def from_wish(cls, wish: FairWish) -> Self:
         return cls(
             id=wish.id,
+            source=wish.source,
             name=wish.name,
             email=wish.email,
             phone=wish.phone,

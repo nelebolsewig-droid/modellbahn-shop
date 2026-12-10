@@ -6,7 +6,7 @@ the staff session. The token opens nothing but the order form, and ends after a 
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID
 
 from modellbahn.modules.sales.domain.errors import InvalidFieldError
@@ -14,6 +14,9 @@ from modellbahn.platform.ids import new_id
 
 WISH_TEXT_MAX_LENGTH: Final = 2000
 WISH_FIELD_MAX_LENGTH: Final = 200
+WishSource = Literal["fair", "shop", "phone"]
+"""Where a Sonderwunsch came from: the fair's iPad, the shop's page, or a call/WhatsApp."""
+WISH_SOURCES: Final[tuple[WishSource, ...]] = ("fair", "shop", "phone")
 KIOSK_LIFETIME: Final = timedelta(hours=16)
 """One fair day, with setting up and packing away."""
 
@@ -56,13 +59,14 @@ def _clean(value: str, field: str, max_length: int, *, required: bool = True) ->
 
 @dataclass(eq=False)
 class FairWish:
-    """A model the shop does not offer, described by a customer on the fair's iPad.
+    """A model the shop does not offer (Sonderwunsch), from the fair, the shop or the phone.
 
     No price, no order: the team gets back to the customer (ADR 0058).
     """
 
     id: UUID
-    kiosk_id: UUID
+    kiosk_id: UUID | None
+    source: WishSource
     name: str
     email: str
     phone: str
@@ -72,7 +76,15 @@ class FairWish:
 
     @classmethod
     def note(
-        cls, *, kiosk_id: UUID, name: str, email: str, phone: str, text: str, now: datetime
+        cls,
+        *,
+        source: WishSource,
+        name: str,
+        email: str,
+        phone: str,
+        text: str,
+        now: datetime,
+        kiosk_id: UUID | None = None,
     ) -> "FairWish":
         cleaned_email = _clean(email, "email", WISH_FIELD_MAX_LENGTH)
         if "@" not in cleaned_email:
@@ -80,6 +92,7 @@ class FairWish:
         return cls(
             id=new_id(),
             kiosk_id=kiosk_id,
+            source=source,
             name=_clean(name, "name", WISH_FIELD_MAX_LENGTH),
             email=cleaned_email,
             phone=_clean(phone, "phone", WISH_FIELD_MAX_LENGTH, required=False),

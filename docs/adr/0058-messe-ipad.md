@@ -29,9 +29,15 @@ dabei nichts anderes vom Stellwerk zeigen.
 - Sonderwunsch: Gibt es ein Modell nicht im Shop, beschreibt der Kunde es frei (Text,
   Name, E-Mail, Telefon freiwillig), ohne Preis und ohne Bestellung
   (`POST /kiosk/wishes`, Tabelle `sales.fair_wishes`). Das Team sieht die Wünsche auf
-  „Messe-iPad“, offene zuerst, und hakt sie nach der Antwort als erledigt ab.
+  „Messe-iPad“, offene zuerst, und hakt sie nach der Antwort als erledigt ab. Der Kunde
+  bekommt eine Eingangsbestätigung per E-Mail mit seinem Wunschtext.
 
 ## Folgen
 - Am Stand nicht doppelt buchen: Den Kartenleser-Betrag nicht zusätzlich über die Kasse
   (ADR 0041) einem Artikel zuordnen, sonst zählt der Verkauf zweimal.
 - Tipp fürs iPad: „Geführter Zugriff“ hält Safari im Vordergrund.
+- Sonderwünsche kommen auch aus dem Shop (Formular auf „Sonderanfertigung“, mit Bot-Falle
+  und Ratenbegrenzung) und vom Telefon/WhatsApp (Stellwerk „Sonderwünsche“ → notieren).
+  `fair_wishes.source` (fair/shop/phone, Migration 0053), `kiosk_id` nur bei Messe. Die
+  Bestätigungsmail passt ihren ersten Satz an die Herkunft an; ein Wunsch aus dem Shop geht
+  zusätzlich als Mail ans Team (Impressum-Adresse), weil ihn niemand entgegengenommen hat.

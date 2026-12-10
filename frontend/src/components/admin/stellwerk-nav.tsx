@@ -2,11 +2,25 @@
 
 import Link from "next/link";
 
-import { Dialog, DialogClose, DialogTitle, DialogTrigger, SheetContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogTitle,
+  DialogTrigger,
+  SheetContent,
+} from "@/components/ui/dialog";
 import type { StaffRole } from "@/lib/api/generated/model";
 import { cn } from "@/lib/utils";
 
-import { activeSection, barSections, railSections, moreSections, section, type Section, type SectionKey } from "./sections";
+import {
+  activeSection,
+  barSections,
+  railSections,
+  moreSections,
+  section,
+  type Section,
+  type SectionKey,
+} from "./sections";
 
 /** Counts beside entries: the pieces paid orders wait for, beside Bestellungen. */
 export type NavCounts = Partial<Record<SectionKey, number>>;
@@ -48,7 +62,13 @@ export function RailNav({ role, pathname, counts = {} }: NavProps) {
 }
 
 /** How many pieces wait for the workshop, as a small number beside the entry. */
-function Count({ value, className }: { value: number | undefined; className?: string }) {
+function Count({
+  value,
+  className,
+}: {
+  value: number | undefined;
+  className?: string;
+}) {
   if (!value) {
     return null;
   }
@@ -56,11 +76,16 @@ function Count({ value, className }: { value: number | undefined; className?: st
     <>
       <span
         aria-hidden="true"
-        className={cn("inline-grid min-w-5 place-items-center bg-action px-1.5 font-mono text-[0.6875rem] leading-5 font-medium text-on-action tabular-nums", className)}
+        className={cn(
+          "inline-grid min-w-5 place-items-center bg-action px-1.5 font-mono text-[0.6875rem] leading-5 font-medium text-on-action tabular-nums",
+          className,
+        )}
       >
         {value}
       </span>
-      <span className="sr-only">, {value === 1 ? "1 Stück" : `${value} Stücke`} zu fertigen</span>
+      <span className="sr-only">
+        , {value === 1 ? "1 Stück" : `${value} Stücke`} zu fertigen
+      </span>
     </>
   );
 }
@@ -95,13 +120,24 @@ export function PhoneBar({ role, pathname, counts = {} }: NavProps) {
       aria-label="Stellwerk"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden"
     >
-      <ul className={cn("grid h-16", tabs.length + (more.length > 0 ? 1 : 0) > 4 ? "grid-cols-5" : "grid-cols-4")}>
+      <ul
+        className={cn(
+          "grid h-16",
+          tabs.length + (more.length > 0 ? 1 : 0) > 4
+            ? "grid-cols-5"
+            : "grid-cols-4",
+        )}
+      >
         {tabs.map((entry) => (
           <li key={entry.key} className="min-w-0">
             {entry.key === "scan" ? (
               <ScanTab entry={entry} current={active === "scan"} />
             ) : (
-              <Tab entry={entry} current={active === entry.key} count={counts[entry.key]} />
+              <Tab
+                entry={entry}
+                current={active === entry.key}
+                count={counts[entry.key]}
+              />
             )}
           </li>
         ))}
@@ -122,12 +158,23 @@ export function PhoneBar({ role, pathname, counts = {} }: NavProps) {
 const TAB_CLASSES =
   "relative flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-none font-medium transition-colors";
 
-function Tab({ entry, current, count }: { entry: Section; current: boolean; count?: number | undefined }) {
+function Tab({
+  entry,
+  current,
+  count,
+}: {
+  entry: Section;
+  current: boolean;
+  count?: number | undefined;
+}) {
   return (
     <Link
       href={entry.href}
       aria-current={current ? "page" : undefined}
-      className={cn(TAB_CLASSES, current ? "text-ink" : "text-ink-secondary hover:text-ink")}
+      className={cn(
+        TAB_CLASSES,
+        current ? "text-ink" : "text-ink-secondary hover:text-ink",
+      )}
     >
       <Marker shown={current} />
       <Glyph name={entry.key} />
@@ -157,17 +204,30 @@ function ScanTab({ entry, current }: { entry: Section; current: boolean }) {
   );
 }
 
-function MoreTab({ entries, active }: { entries: readonly Section[]; active: SectionKey | null }) {
+function MoreTab({
+  entries,
+  active,
+}: {
+  entries: readonly Section[];
+  active: SectionKey | null;
+}) {
   const inside = entries.some((entry) => entry.key === active);
   return (
     <Dialog>
-      <DialogTrigger className={cn(TAB_CLASSES, inside ? "text-ink" : "text-ink-secondary hover:text-ink")}>
+      <DialogTrigger
+        className={cn(
+          TAB_CLASSES,
+          inside ? "text-ink" : "text-ink-secondary hover:text-ink",
+        )}
+      >
         <Marker shown={inside} />
         <Glyph name="more" />
         <span>Mehr</span>
       </DialogTrigger>
       <SheetContent aria-describedby={undefined}>
-        <DialogTitle className="text-body font-medium tracking-normal">Mehr</DialogTitle>
+        <DialogTitle className="text-body font-medium tracking-normal">
+          Mehr
+        </DialogTitle>
         <ul className="mt-3 divide-y divide-line border-y border-line">
           {entries.map((entry) => (
             <li key={entry.key}>
@@ -177,7 +237,9 @@ function MoreTab({ entries, active }: { entries: readonly Section[]; active: Sec
                   aria-current={entry.key === active ? "page" : undefined}
                   className={cn(
                     "flex h-13 items-center gap-3 text-body",
-                    entry.key === active ? "font-medium text-ink" : "text-ink-secondary hover:text-ink",
+                    entry.key === active
+                      ? "font-medium text-ink"
+                      : "text-ink-secondary hover:text-ink",
                   )}
                 >
                   <Glyph name={entry.key} />
@@ -195,23 +257,30 @@ function MoreTab({ entries, active }: { entries: readonly Section[]; active: Sec
 /** The current tab's mark: a short bar on the top edge, like a lit section of track. */
 function Marker({ shown }: { shown: boolean }) {
   return shown ? (
-    <span aria-hidden="true" className="absolute inset-x-1/4 top-0 h-0.5 rounded-b-xs bg-selected" />
+    <span
+      aria-hidden="true"
+      className="absolute inset-x-1/4 top-0 h-0.5 rounded-b-xs bg-selected"
+    />
   ) : null;
 }
 
 /** Line drawings in the stroke of the blueprints, one per entry. */
 const GLYPHS: Readonly<Record<SectionKey | "more", string>> = {
-  overview: "M3.5 3.5h5v5h-5Z M11.5 3.5h5v5h-5Z M3.5 11.5h5v5h-5Z M11.5 11.5h5v5h-5Z",
+  overview:
+    "M3.5 3.5h5v5h-5Z M11.5 3.5h5v5h-5Z M3.5 11.5h5v5h-5Z M11.5 11.5h5v5h-5Z",
   orders: "M3 6.5 10 3l7 3.5v7L10 17l-7-3.5Z M3 6.5l7 3.5 7-3.5 M10 10v7",
   sales: "M3.5 16.5h13 M6 16.5v-4 M10 16.5v-7.5 M14 16.5V4.5",
   stock: "M4 3v14 M16 3v14 M4 7h12 M4 11.5h12 M4 16h12",
-  manufacturing: "M3.5 3.5h13v13h-13Z M3.5 6.5h13 M8 6.5v3h4v-3 M10 9.5v2 M6.5 16.5v-2.5h7v2.5",
+  manufacturing:
+    "M3.5 3.5h13v13h-13Z M3.5 6.5h13 M8 6.5v3h4v-3 M10 9.5v2 M6.5 16.5v-2.5h7v2.5",
   scan: "M3 7V3h4 M13 3h4v4 M17 13v4h-4 M7 17H3v-4 M6 10h8",
   models: "M4 3.5h12v13H4Z M7 7h6 M7 10h6 M7 13h3",
   decals: "M4 3.5h12v8l-5 5H4Z M16 11.5h-5v5 M7 7h4",
   fairs: "M3.5 5.5h13v11h-13Z M3.5 9h13 M7 3.5v4 M13 3.5v4",
   kiosk: "M5 2.5h10v15H5Z M8.5 15h3 M7.5 6h5 M7.5 9h5",
-  phoneOrder: "M5 3h3l1.5 4-2 1.2a8 8 0 0 0 4.3 4.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A13 13 0 0 1 3 5a2 2 0 0 1 2-2Z",
+  phoneOrder:
+    "M5 3h3l1.5 4-2 1.2a8 8 0 0 0 4.3 4.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A13 13 0 0 1 3 5a2 2 0 0 1 2-2Z",
+  wishes: "M10 3l2 4.5 5 .5-3.8 3.3 1.1 4.9L10 13.8l-4.3 2.4 1.1-4.9L3 8l5-.5Z",
   projects: "M5 17V3 M5 4h10l-2.5 3 2.5 3H5",
   help: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M7.8 8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.5 M10 14.2v.3",
   newsletter: "M3 5.5h14v9H3Z M3 5.5l7 5.5 7-5.5",
@@ -220,7 +289,13 @@ const GLYPHS: Readonly<Record<SectionKey | "more", string>> = {
   more: "M4.5 10h.01 M10 10h.01 M15.5 10h.01",
 };
 
-function Glyph({ name, className }: { name: SectionKey | "more"; className?: string }) {
+function Glyph({
+  name,
+  className,
+}: {
+  name: SectionKey | "more";
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"

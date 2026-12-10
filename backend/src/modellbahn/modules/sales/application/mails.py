@@ -6,6 +6,7 @@ from typing import Final
 from zoneinfo import ZoneInfo
 
 from modellbahn.modules.sales.application.ports import DigestFacts
+from modellbahn.modules.sales.domain.kiosks import FairWish, WishSource
 from modellbahn.modules.sales.domain.model import CancelReason, Order, OrderLine
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.site.contracts.next_fair import NextFair
@@ -701,4 +702,46 @@ def transfer_back_mail(order: Order, *, amount_cents: int, base_url: str) -> Mai
             label="Rückzahlung im Stellwerk",
             url=f"{base_url}{ADMIN_ORDERS_PATH}/{order.id}",
         ),
+    )
+
+
+_WISH_OPENINGS: Final[dict[WishSource, str]] = {
+    "fair": "schön, dass du uns am Messestand besucht hast! ",
+    "shop": "schön, dass du dich bei uns meldest! ",
+    "phone": "schön, dass du dich bei uns gemeldet hast! ",
+}
+
+
+def wish_mail(wish: FairWish, *, shop_name: str) -> MailContent:
+    """The confirmation of a Sonderwunsch (ADR 0058): no order yet. Its start fits the source."""
+    return MailContent(
+        subject="Dein Sonderwunsch ist bei uns angekommen",
+        greeting=f"Hallo {wish.name},",
+        paragraphs=(
+            f"{_WISH_OPENINGS[wish.source]}Deinen Sonderwunsch haben wir erhalten, vielen "
+            f"Dank dafür. Wir von {shop_name} schauen ihn uns in Ruhe an und prüfen, ob und "
+            "wie wir dein Wunschmodell umsetzen können.",
+            "Danach melden wir uns per E-Mail bei dir, gern mit einem Angebot. Bestellt ist "
+            "damit noch nichts, du gehst also keinerlei Verpflichtung ein.",
+            "Das hast du uns geschrieben:",
+            wish.text,
+        ),
+        closing=("Bis bald und viele Grüße aus unserer Werkstatt!",),
+    )
+
+
+def wish_note_mail(wish: FairWish, *, base_url: str) -> MailContent:
+    """The team's to-do for a Sonderwunsch from the shop's page: nobody saw it come in."""
+    contact = f"{wish.name}, {wish.email}" + (f", {wish.phone}" if wish.phone else "")
+    return MailContent(
+        subject=f"Neuer Sonderwunsch von {wish.name}",
+        greeting="Hallo,",
+        paragraphs=(
+            "über die Seite „Sonderanfertigung“ im Shop ist ein Sonderwunsch gekommen. Die "
+            "Kundin oder der Kunde hat schon eine Eingangsbestätigung bekommen.",
+            f"Kontakt: {contact}",
+            wish.text,
+            "Bitte im Stellwerk abhaken, sobald er beantwortet ist.",
+        ),
+        action=MailAction(label="Sonderwünsche öffnen", url=f"{base_url}/admin/sonderwuensche"),
     )

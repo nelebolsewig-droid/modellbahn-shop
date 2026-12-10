@@ -947,5 +947,15 @@
   "Am Messestand bezahlt": "Оплачено на стенде",
   "Am Messestand nicht bezahlt": "Не оплачено на стенде",
   "Dieses Gerät ist nicht als Messe-iPad freigeschaltet. Bitte sprich uns am Stand an.": "Это устройство не настроено как выставочный iPad. Пожалуйста, обратись к нам на стенде.",
-  "Diesen Sonderwunsch gibt es nicht.": "Такого особого пожелания не существует."
+  "Diesen Sonderwunsch gibt es nicht.": "Такого особого пожелания не существует.",
+  "Bitte beschreib dein Wunschmodell.": "Пожалуйста, опиши желаемую модель.",
+  "Danke, dein Wunsch ist bei uns!": "Спасибо, твоё пожелание получено!",
+  "Dein Wunsch": "Твоё пожелание",
+  "Lieber direkt? Fotos und Zeichnungen gern per E-Mail.": "Лучше напрямую? Фото и чертежи присылай по электронной почте.",
+  "Telefon (freiwillig)": "Телефон (необязательно)",
+  "Unverbindlich: Bestellt ist damit noch nichts. Wir nutzen deine Angaben nur, um dir zu antworten ({privacy}).": "Без обязательств: это ещё не заказ. Твои данные используем только для ответа ({privacy}).",
+  "Vor- und Nachname": "Имя и фамилия",
+  "Vorbild, Maßstab, Stückzahl, Bausatz oder fertig: Je genauer, desto besser.": "Прототип, масштаб, количество, набор или готовая модель: чем точнее, тем лучше.",
+  "Wir haben dir eine Bestätigung per E-Mail geschickt. Wir schauen uns deinen Wunsch in Ruhe an und melden uns mit einem unverbindlichen Angebot.": "Мы отправили тебе подтверждение по электронной почте. Внимательно рассмотрим твоё пожелание и вернёмся с необязывающим предложением.",
+  "Wunsch senden": "Отправить пожелание"
 }

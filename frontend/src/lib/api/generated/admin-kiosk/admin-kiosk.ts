@@ -34,6 +34,7 @@ import type {
   FairWishListOut,
   FairWishOut,
   KioskOut,
+  KioskWishIn,
   Problem,
   ValidationProblem
 } from '../model';
@@ -145,7 +146,7 @@ export const useStartKiosk = <TError = ErrorType<Problem | ValidationProblem>,
 }
 
 /**
- * @summary Wishes from the fair's iPad, open ones first
+ * @summary All Sonderwünsche (fair, shop, phone), open ones first
  */
 export const listKioskWishes = async ( options?: Parameters<typeof apiFetch>[1]): Promise<FairWishListOut> => {
 
@@ -216,7 +217,7 @@ export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Wishes from the fair's iPad, open ones first
+ * @summary All Sonderwünsche (fair, shop, phone), open ones first
  */
 
 export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWishes>>, TError = ErrorType<Problem | ValidationProblem>>(
@@ -236,7 +237,95 @@ export function useListKioskWishes<TData = Awaited<ReturnType<typeof listKioskWi
 
 
 
-export const getMarkKioskWishDoneUrl = (wishId: string,) => {
+export const getNoteWishUrl = () => {
+
+
+
+
+  return `/api/v1/admin/kiosk/wishes`
+}
+
+/**
+ * The customer gets the same confirmation by e-mail as on the iPad.
+ * @summary Note a Sonderwunsch a customer told on the phone or on WhatsApp
+ */
+export const noteWish = async (kioskWishIn: KioskWishIn, options?: Parameters<typeof apiFetch>[1]): Promise<FairWishOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<FairWishOut>(getNoteWishUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(kioskWishIn)
+  }
+);}
+
+
+
+
+
+export const getNoteWishMutationKey = () => ['noteWish'] as const;
+
+export const getNoteWishMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noteWish>>, TError,NoteWishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof noteWish>>, TError,NoteWishMutationVariables, TContext> => {
+
+const mutationKey = getNoteWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof noteWish>>, NoteWishMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  noteWish(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NoteWishMutationResult = NonNullable<Awaited<ReturnType<typeof noteWish>>>
+    export type NoteWishMutationBody = KioskWishIn
+    export type NoteWishMutationError = ErrorType<Problem | ValidationProblem>
+    export type NoteWishMutationVariables = {data: KioskWishIn}
+
+    /**
+ * @summary Note a Sonderwunsch a customer told on the phone or on WhatsApp
+ */
+export const useNoteWish = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noteWish>>, TError,NoteWishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof noteWish>>,
+        TError,
+        NoteWishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNoteWishMutationOptions(options), queryClient);
+    }
+    export const getMarkKioskWishDoneUrl = (wishId: string,) => {
 
 
 
@@ -245,7 +334,7 @@ export const getMarkKioskWishDoneUrl = (wishId: string,) => {
 }
 
 /**
- * @summary Mark a wish from the fair's iPad as answered
+ * @summary Mark a Sonderwunsch as answered
  */
 export const markKioskWishDone = async (wishId: string, options?: Parameters<typeof apiFetch>[1]): Promise<FairWishOut> => {
 
@@ -297,7 +386,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MarkKioskWishDoneMutationVariables = {wishId: string}
 
     /**
- * @summary Mark a wish from the fair's iPad as answered
+ * @summary Mark a Sonderwunsch as answered
  */
 export const useMarkKioskWishDone = <TError = ErrorType<Problem | ValidationProblem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markKioskWishDone>>, TError,MarkKioskWishDoneMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
