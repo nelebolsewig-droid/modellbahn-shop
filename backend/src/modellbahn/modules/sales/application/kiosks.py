@@ -9,6 +9,7 @@ from modellbahn.modules.sales.application.cart import CartView, price_cart
 from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.mails import SHOP_TIME_ZONE
 from modellbahn.modules.sales.domain.errors import KioskNotActiveError, WishNotFoundError
+from modellbahn.modules.sales.domain.events import FairWishNoted
 from modellbahn.modules.sales.domain.kiosks import FairWish, Kiosk
 from modellbahn.modules.sales.domain.model import Cart, Totals, shipping_zone
 from modellbahn.platform.clock import Clock
@@ -80,6 +81,7 @@ class KioskService:
         )
         async with self._uow() as uow:
             uow.kiosks.add_wish(wish)
+            uow.publish(FairWishNoted(aggregate_id=wish.id, occurred_at=wish.created_at))
             await uow.commit()
         return wish
 

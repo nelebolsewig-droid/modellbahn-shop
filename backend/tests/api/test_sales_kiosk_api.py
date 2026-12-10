@@ -142,7 +142,11 @@ class TestFairKiosk:
         assert_problem(await ipad.get(KIOSK), 403, "kiosk_not_active")
 
     async def test_a_wish_reaches_the_stellwerk(
-        self, ipad: AsyncClient, staff_client: AsyncClient
+        self,
+        ipad: AsyncClient,
+        staff_client: AsyncClient,
+        deliver: Deliver,
+        mailer: InMemoryMailer,
     ) -> None:
         response = await ipad.post(
             f"{KIOSK}/wishes",
@@ -154,6 +158,11 @@ class TestFairKiosk:
         )
         assert response.status_code == 201, response.text
         assert response.json()["text"] == "Kraz 255 als Kipper in TT"
+        await deliver()
+        (confirmation,) = mails_to(mailer, CUSTOMER)
+        assert confirmation.subject == "Dein Sonderwunsch ist bei uns angekommen"
+        assert "Hallo Erika Mustermann," in confirmation.text
+        assert "Kraz 255 als Kipper in TT" in confirmation.text
         assert_problem(await ipad.get(f"{START}/wishes"), 401, "not_authenticated")
 
         (wish,) = (await staff_client.get(f"{START}/wishes")).json()["items"]

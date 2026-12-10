@@ -29,6 +29,7 @@ from modellbahn.modules.sales.application.common import UnitOfWorkFactory
 from modellbahn.modules.sales.application.invoices import InvoiceService
 from modellbahn.modules.sales.domain.events import (
     BankTransferChosen,
+    FairWishNoted,
     OrderCancelled,
     OrderDelayed,
     OrderFinishingStarted,
@@ -83,6 +84,7 @@ class SalesHandlers:
         registry.register(OrderPlaced, self.send_receipt)
         registry.register(OrderPaid, self.send_confirmation)
         registry.register(BankTransferChosen, self.send_transfer_details)
+        registry.register(FairWishNoted, self.send_wish_confirmation)
         registry.register(PaymentReminderDue, self.send_payment_reminder)
         registry.register(OrderShipped, self.send_shipped_notice)
         registry.register(ReturnLabelBooked, self.send_return_label)
@@ -143,6 +145,22 @@ class SalesHandlers:
             return
         content = mails.bank_transfer_mail(order, bank=self._bank, base_url=self._base_url)
         await self._send(event, order, content)
+
+    async def send_wish_confirmation(self, event: FairWishNoted) -> None:
+        """The customer's special request from the fair's iPad arrived (ADR 0058)."""
+        async with self._uow() as uow:
+            wish = await uow.kiosks.wish(event.aggregate_id)
+        if wish is None:  # pragma: no cover - wishes are never deleted
+            return
+        await self._mailer.send(
+            compose(
+                mails.wish_mail(wish, shop_name=self._shop_name),
+                to=wish.email,
+                shop_name=self._shop_name,
+                sender=self._sender,
+            )
+        )
+        _logger.info("sales.mail.sent", event_id=str(event.event_id), event_type=event.event_type)
 
     async def send_payment_reminder(self, event: PaymentReminderDue) -> None:
         """The friendly reminder of a transfer that has not come in."""

@@ -29,7 +29,8 @@ dabei nichts anderes vom Stellwerk zeigen.
 - Sonderwunsch: Gibt es ein Modell nicht im Shop, beschreibt der Kunde es frei (Text,
   Name, E-Mail, Telefon freiwillig), ohne Preis und ohne Bestellung
   (`POST /kiosk/wishes`, Tabelle `sales.fair_wishes`). Das Team sieht die Wünsche auf
-  „Messe-iPad“, offene zuerst, und hakt sie nach der Antwort als erledigt ab.
+  „Messe-iPad“, offene zuerst, und hakt sie nach der Antwort als erledigt ab. Der Kunde
+  bekommt eine Eingangsbestätigung per E-Mail mit seinem Wunschtext.
 
 ## Folgen
 - Am Stand nicht doppelt buchen: Den Kartenleser-Betrag nicht zusätzlich über die Kasse

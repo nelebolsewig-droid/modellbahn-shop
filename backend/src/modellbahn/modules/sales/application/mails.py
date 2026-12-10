@@ -6,6 +6,7 @@ from typing import Final
 from zoneinfo import ZoneInfo
 
 from modellbahn.modules.sales.application.ports import DigestFacts
+from modellbahn.modules.sales.domain.kiosks import FairWish
 from modellbahn.modules.sales.domain.model import CancelReason, Order, OrderLine
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.site.contracts.next_fair import NextFair
@@ -701,4 +702,22 @@ def transfer_back_mail(order: Order, *, amount_cents: int, base_url: str) -> Mai
             label="Rückzahlung im Stellwerk",
             url=f"{base_url}{ADMIN_ORDERS_PATH}/{order.id}",
         ),
+    )
+
+
+def wish_mail(wish: FairWish, *, shop_name: str) -> MailContent:
+    """The confirmation of a special request from the fair's iPad (ADR 0058): no order yet."""
+    return MailContent(
+        subject="Dein Sonderwunsch ist bei uns angekommen",
+        greeting=f"Hallo {wish.name},",
+        paragraphs=(
+            f"schön, dass du uns am Messestand besucht hast! Deinen Sonderwunsch haben wir "
+            f"erhalten, vielen Dank dafür. Wir von {shop_name} schauen ihn uns in Ruhe an und "
+            "prüfen, ob und wie wir dein Wunschmodell drucken können.",
+            "Danach melden wir uns per E-Mail bei dir, gern mit einem Angebot. Bestellt ist "
+            "damit noch nichts, du gehst also keinerlei Verpflichtung ein.",
+            "Das hast du uns geschrieben:",
+            wish.text,
+        ),
+        closing=("Bis bald und viele Grüße aus unserer Werkstatt!",),
     )
