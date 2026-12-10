@@ -26,6 +26,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentOutcome,
     PaymentStart,
 )
+from modellbahn.modules.sales.domain.replacements import ReplacementLabel
 from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
 from modellbahn.modules.site.contracts.next_fair import NextFair
@@ -460,6 +461,16 @@ class ReturnLabelRepository(Protocol):
     def add(self, label: ReturnLabel) -> None: ...
 
 
+class ReplacementLabelRepository(Protocol):
+    async def get(self, label_id: UUID) -> ReplacementLabel | None: ...
+
+    async def for_order(self, order_id: UUID) -> list[ReplacementLabel]:
+        """The order's replacement parcels, oldest first."""
+        ...
+
+    def add(self, label: ReplacementLabel) -> None: ...
+
+
 class InvoiceRepository(Protocol):
     async def for_order(self, order_id: UUID) -> list[Invoice]:
         """The order's invoice and corrections, oldest first."""
@@ -508,6 +519,9 @@ class SalesUnitOfWork(Protocol):
 
     @property
     def return_labels(self) -> ReturnLabelRepository: ...
+
+    @property
+    def replacement_labels(self) -> ReplacementLabelRepository: ...
 
     @property
     def invoices(self) -> InvoiceRepository: ...

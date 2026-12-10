@@ -285,6 +285,12 @@ class SqlUnitRepository:
         )
         return list((await self._session.execute(statement)).scalars())
 
+    async def scrapped_with_note(self, note: str) -> int:
+        statement = select(func.count()).where(
+            units.c.status == UnitStatus.SCRAPPED, units.c.scrap_note == note
+        )
+        return int((await self._session.execute(statement)).scalar_one())
+
     async def serving(
         self, allocation_ids: Collection[UUID], *, for_update: bool = False
     ) -> dict[UUID, Unit]:

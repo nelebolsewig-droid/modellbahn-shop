@@ -13,6 +13,7 @@ import { MakingStart, madeToOrder } from "@/components/admin/sales/making-start"
 import { RefundPanel } from "@/components/admin/sales/refund-panel";
 import { RefundRefusal, refusalOf } from "@/components/admin/sales/refund-refusal";
 import { RepaymentPanel, hasRepayment } from "@/components/admin/sales/repayment-panel";
+import { ReplacementLabels } from "@/components/admin/sales/replacement-labels";
 import { ReturnLabels } from "@/components/admin/sales/return-labels";
 import { LabelReprint, ShippingLabelDesk, useActiveLabel } from "@/components/admin/sales/shipping-label";
 import { TransferBooking, atStand, awaitedTransfer, paidByTransfer } from "@/components/admin/sales/transfer-booking";
@@ -229,6 +230,11 @@ export function OrderDesk({ orderId, staffRole, onStreamClosed }: OrderDeskProps
               <Dispatch order={data} pickList={pickList.data} onShipped={store} />
             </div>
           </Panel>
+          {data.status === "shipped" && setup.data ? (
+            <Panel title="Ersatzlieferung">
+              <ReplacementLabels order={data} setup={setup.data} />
+            </Panel>
+          ) : null}
           {data.status === "shipped" && setup.data ? (
             <Panel title="Rücksendung">
               <ReturnLabels order={data} setup={setup.data} fromEbay={fromEbay} />

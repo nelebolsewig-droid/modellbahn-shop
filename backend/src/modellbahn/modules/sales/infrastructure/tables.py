@@ -40,6 +40,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentStatus,
     SalesChannel,
 )
+from modellbahn.modules.sales.domain.replacements import ReplacementReason
 from modellbahn.platform.db import StrEnumType, metadata
 
 SCHEMA = "sales"
@@ -375,6 +376,31 @@ return_labels = Table(
     CheckConstraint("shipment_number <> ''", name="shipment_number_not_empty"),
     CheckConstraint("weight_g BETWEEN 10 AND 31500", name="weight_range"),
     Index("return_labels_order_idx", "order_id", "created_at"),
+    schema=SCHEMA,
+)
+
+
+# Labels of replacement parcels (ADR 0061): kept with the order as its note.
+replacement_labels = Table(
+    "replacement_labels",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("order_id", Uuid, ForeignKey(orders.c.id, ondelete="RESTRICT"), nullable=False),
+    Column("reason", StrEnumType(ReplacementReason), nullable=False),
+    Column("note", Text, nullable=False, server_default=text("''")),
+    Column("from_stock", Boolean, nullable=False),
+    Column("carrier", Text, nullable=False),
+    Column("product", StrEnumType(ShippingProduct), nullable=False),
+    Column("shipment_number", Text, nullable=False),
+    Column("weight_g", Integer, nullable=False),
+    Column("print_format", Text, nullable=False),
+    Column("document", LargeBinary, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("reason IN ('transport_damage', 'lost', 'wrong_item', 'other')", name="reason"),
+    CheckConstraint("product IN ('V01PAK', 'V53WPAK')", name="product"),
+    CheckConstraint("shipment_number <> ''", name="shipment_number_not_empty"),
+    CheckConstraint("weight_g BETWEEN 10 AND 31500", name="weight_range"),
+    Index("replacement_labels_order_idx", "order_id", "created_at"),
     schema=SCHEMA,
 )
 

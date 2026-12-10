@@ -42,6 +42,9 @@ import type {
   RefundIn,
   RepaymentAccountIn,
   RepaymentListOut,
+  ReplacementIn,
+  ReplacementListOut,
+  ReplacementOut,
   ReturnLabelIn,
   ReturnLabelListOut,
   ReturnLabelOut,
@@ -1225,6 +1228,411 @@ export function useGetRepaymentGirocode<TData = Awaited<ReturnType<typeof getRep
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetRepaymentGirocodeQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListReplacementsUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/replacements`
+}
+
+/**
+ * @summary The order's replacement parcels, oldest first
+ */
+export const listReplacements = async (orderId: string, options?: Parameters<typeof apiFetch>[1]): Promise<ReplacementListOut> => {
+
+  return apiFetch<ReplacementListOut>(getListReplacementsUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReplacementsQueryKey = (orderId: string,) => {
+    return [
+    `/api/v1/admin/orders/${orderId}/replacements`
+    ] as const;
+    }
+
+
+export const getListReplacementsQueryOptions = <TData = Awaited<ReturnType<typeof listReplacements>>, TError = ErrorType<Problem | ValidationProblem>>(orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReplacementsQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReplacements>>> = ({ signal }) => listReplacements(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListReplacementsQueryResult = NonNullable<Awaited<ReturnType<typeof listReplacements>>>
+export type ListReplacementsQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useListReplacements<TData = Awaited<ReturnType<typeof listReplacements>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReplacements>>,
+          TError,
+          Awaited<ReturnType<typeof listReplacements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReplacements<TData = Awaited<ReturnType<typeof listReplacements>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReplacements>>,
+          TError,
+          Awaited<ReturnType<typeof listReplacements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReplacements<TData = Awaited<ReturnType<typeof listReplacements>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The order's replacement parcels, oldest first
+ */
+
+export function useListReplacements<TData = Awaited<ReturnType<typeof listReplacements>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplacements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListReplacementsQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getBookReplacementUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/replacements`
+}
+
+/**
+ * ADR 0061: after transport damage or a lost parcel the same pieces go out once more. A new DHL label to the order's address; with `from_stock` the pieces leave the stock again. The order's money, invoice and status stay as they are.
+ * @summary Book the label of a free replacement parcel for a shipped order
+ */
+export const bookReplacement = async (orderId: string,
+    replacementIn: ReplacementIn, options?: Parameters<typeof apiFetch>[1]): Promise<ReplacementOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<ReplacementOut>(getBookReplacementUrl(orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(replacementIn)
+  }
+);}
+
+
+
+
+
+export const getBookReplacementMutationKey = () => ['bookReplacement'] as const;
+
+export const getBookReplacementMutationOptions = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookReplacement>>, TError,BookReplacementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bookReplacement>>, TError,BookReplacementMutationVariables, TContext> => {
+
+const mutationKey = getBookReplacementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bookReplacement>>, BookReplacementMutationVariables> = (props) => {
+          const {orderId,data} = props ?? {};
+
+          return  bookReplacement(orderId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BookReplacementMutationResult = NonNullable<Awaited<ReturnType<typeof bookReplacement>>>
+    export type BookReplacementMutationBody = ReplacementIn
+    export type BookReplacementMutationError = ErrorType<Problem | ValidationProblem>
+    export type BookReplacementMutationVariables = {orderId: string;data: ReplacementIn}
+
+    /**
+ * @summary Book the label of a free replacement parcel for a shipped order
+ */
+export const useBookReplacement = <TError = ErrorType<Problem | ValidationProblem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookReplacement>>, TError,BookReplacementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof bookReplacement>>,
+        TError,
+        BookReplacementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBookReplacementMutationOptions(options), queryClient);
+    }
+    export const getGetReplacementLabelDocumentUrl = (orderId: string,
+    labelId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/replacements/${labelId}.pdf`
+}
+
+/**
+ * @summary A replacement parcel's label as a PDF
+ */
+export const getReplacementLabelDocument = async (orderId: string,
+    labelId: string, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getGetReplacementLabelDocumentUrl(orderId,labelId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReplacementLabelDocumentQueryKey = (orderId: string,
+    labelId: string,) => {
+    return [
+    `/api/v1/admin/orders/${orderId}/replacements/${labelId}.pdf`
+    ] as const;
+    }
+
+
+export const getGetReplacementLabelDocumentQueryOptions = <TData = Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReplacementLabelDocumentQueryKey(orderId,labelId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReplacementLabelDocument>>> = ({ signal }) => getReplacementLabelDocument(orderId,labelId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined && labelId !== null && labelId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReplacementLabelDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof getReplacementLabelDocument>>>
+export type GetReplacementLabelDocumentQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useGetReplacementLabelDocument<TData = Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReplacementLabelDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getReplacementLabelDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReplacementLabelDocument<TData = Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReplacementLabelDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getReplacementLabelDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReplacementLabelDocument<TData = Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A replacement parcel's label as a PDF
+ */
+
+export function useGetReplacementLabelDocument<TData = Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelDocument>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReplacementLabelDocumentQueryOptions(orderId,labelId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetReplacementLabelImageUrl = (orderId: string,
+    labelId: string,) => {
+
+
+
+
+  return `/api/v1/admin/orders/${orderId}/replacements/${labelId}.png`
+}
+
+/**
+ * @summary A replacement parcel's label as a picture at 300 dpi, for label printers
+ */
+export const getReplacementLabelImage = async (orderId: string,
+    labelId: string, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getGetReplacementLabelImageUrl(orderId,labelId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReplacementLabelImageQueryKey = (orderId: string,
+    labelId: string,) => {
+    return [
+    `/api/v1/admin/orders/${orderId}/replacements/${labelId}.png`
+    ] as const;
+    }
+
+
+export const getGetReplacementLabelImageQueryOptions = <TData = Awaited<ReturnType<typeof getReplacementLabelImage>>, TError = ErrorType<Problem | ValidationProblem>>(orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReplacementLabelImageQueryKey(orderId,labelId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReplacementLabelImage>>> = ({ signal }) => getReplacementLabelImage(orderId,labelId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined && labelId !== null && labelId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReplacementLabelImageQueryResult = NonNullable<Awaited<ReturnType<typeof getReplacementLabelImage>>>
+export type GetReplacementLabelImageQueryError = ErrorType<Problem | ValidationProblem>
+
+
+export function useGetReplacementLabelImage<TData = Awaited<ReturnType<typeof getReplacementLabelImage>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReplacementLabelImage>>,
+          TError,
+          Awaited<ReturnType<typeof getReplacementLabelImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReplacementLabelImage<TData = Awaited<ReturnType<typeof getReplacementLabelImage>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReplacementLabelImage>>,
+          TError,
+          Awaited<ReturnType<typeof getReplacementLabelImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReplacementLabelImage<TData = Awaited<ReturnType<typeof getReplacementLabelImage>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A replacement parcel's label as a picture at 300 dpi, for label printers
+ */
+
+export function useGetReplacementLabelImage<TData = Awaited<ReturnType<typeof getReplacementLabelImage>>, TError = ErrorType<Problem | ValidationProblem>>(
+ orderId: string,
+    labelId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplacementLabelImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReplacementLabelImageQueryOptions(orderId,labelId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

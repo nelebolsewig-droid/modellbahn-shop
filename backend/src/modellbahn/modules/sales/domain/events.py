@@ -140,6 +140,20 @@ class ReturnLabelBooked(_OrderEvent):
 
 @domain_event
 @dataclass(frozen=True, kw_only=True)
+class ReplacementShipped(_OrderEvent):
+    """A replacement parcel got its label, e.g. after transport damage (ADR 0061); with
+    ``from_stock`` the inventory books the order's pieces out once more."""
+
+    event_type: ClassVar[str] = "sales.order.replacement_shipped"
+    aggregate_type: ClassVar[str] = ORDER_AGGREGATE
+
+    label_id: UUID
+    shipment_number: str
+    from_stock: bool = True
+
+
+@domain_event
+@dataclass(frozen=True, kw_only=True)
 class BankTransferChosen(_OrderEvent):
     """The customer will pay in advance by bank transfer; they get the bank details."""
 

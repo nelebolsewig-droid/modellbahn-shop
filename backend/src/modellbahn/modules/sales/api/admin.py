@@ -30,6 +30,9 @@ from modellbahn.modules.sales.api.schemas import (
     RepaymentAccountIn,
     RepaymentListOut,
     RepaymentSummaryOut,
+    ReplacementIn,
+    ReplacementListOut,
+    ReplacementOut,
     ReturnLabelIn,
     ReturnLabelListOut,
     ReturnLabelOut,
@@ -503,6 +506,98 @@ async def get_return_label_document(
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'inline; filename="{label.filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.post(
+    "/{order_id}/replacements",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="bookReplacement",
+    summary="Book the label of a free replacement parcel for a shipped order",
+    description="ADR 0061: after transport damage or a lost parcel the same pieces go out "
+    "once more. A new DHL label to the order's address; with `from_stock` the pieces leave "
+    "the stock again. The order's money, invoice and status stay as they are.",
+    responses=problems(
+        {
+            **STAFF_ACCESS,
+            **ORDER_NOT_FOUND,
+            409: ["invalid_order_state", "carrier_rejected"],
+            503: ["carrier_unavailable"],
+        }
+    ),
+)
+async def book_replacement(
+    order_id: UUID, body: ReplacementIn, _: OrderShipper, labels: LabelServiceDep
+) -> ReplacementOut:
+    label = await labels.book_replacement(
+        order_id,
+        reason=body.reason,
+        note=body.note,
+        weight_g=body.weight_g,
+        from_stock=body.from_stock,
+    )
+    return ReplacementOut.from_label(label)
+
+
+@router.get(
+    "/{order_id}/replacements",
+    operation_id="listReplacements",
+    summary="The order's replacement parcels, oldest first",
+    responses=problems({**STAFF_ACCESS, **ORDER_NOT_FOUND}, unsafe=False),
+)
+async def list_replacements(
+    order_id: UUID, _: OrderViewer, labels: LabelServiceDep
+) -> ReplacementListOut:
+    items = await labels.replacements(order_id)
+    return ReplacementListOut(items=[ReplacementOut.from_label(label) for label in items])
+
+
+@router.get(
+    "/{order_id}/replacements/{label_id}.pdf",
+    operation_id="getReplacementLabelDocument",
+    summary="A replacement parcel's label as a PDF",
+    response_class=Response,
+    responses={
+        200: {"content": {"application/pdf": {}}, "description": "The label."},
+        **problems({**STAFF_ACCESS, **_LABEL_NOT_FOUND}, unsafe=False),
+    },
+)
+async def get_replacement_label_document(
+    order_id: UUID, label_id: UUID, _: OrderViewer, labels: LabelServiceDep
+) -> Response:
+    label = await labels.replacement(order_id, label_id)
+    return Response(
+        content=label.document,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="DHL-{label.shipment_number}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/{order_id}/replacements/{label_id}.png",
+    operation_id="getReplacementLabelImage",
+    summary="A replacement parcel's label as a picture at 300 dpi, for label printers",
+    response_class=Response,
+    responses={
+        200: {"content": {"image/png": {}}, "description": "The label."},
+        **problems({**STAFF_ACCESS, **_LABEL_NOT_FOUND}, unsafe=False),
+    },
+)
+async def get_replacement_label_image(
+    order_id: UUID, label_id: UUID, _: OrderViewer, labels: LabelServiceDep
+) -> Response:
+    label = await labels.replacement(order_id, label_id)
+    pictures = await run_in_threadpool(pdf_to_pngs, label.document)
+    return Response(
+        content=pictures[0],
+        media_type="image/png",
+        headers={
+            "Content-Disposition": f'inline; filename="DHL-{label.shipment_number}.png"',
             "Cache-Control": "no-store",
         },
     )
