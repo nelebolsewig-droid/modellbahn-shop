@@ -4,10 +4,10 @@ import asyncio
 import json
 import re
 import sys
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Coroutine
 from functools import partial
 from pathlib import Path
-from typing import Annotated, Final, NoReturn
+from typing import Annotated, Any, Final, NoReturn
 
 import typer
 from pydantic import EmailStr, TypeAdapter, ValidationError
@@ -58,6 +58,7 @@ from modellbahn.platform.clock import SystemClock
 from modellbahn.platform.config import Settings
 from modellbahn.platform.db import create_engine, create_session_factory
 from modellbahn.platform.security import Argon2PasswordHasher
+from modellbahn.platform.waha import WahaClient, WahaError
 
 app = typer.Typer(
     help="Verwaltungsbefehle des Modellbahn-Shops.",
@@ -464,6 +465,63 @@ async def _tag_gallery_colors(settings: Settings) -> list[tuple[str, str]]:
         return await service.tag_colors_from_alt_texts()
     finally:
         await engine.dispose()
+
+
+@app.command("whatsapp-koppeln")
+def whatsapp_link(
+    phone: Annotated[str, typer.Argument(help="Nummer des Shop-Handys, z. B. 01701234567.")],
+) -> None:
+    """Shop-Handy mit dem WhatsApp-Dienst verknüpfen (ADR 0062), zeigt einen Code.
+
+    Auf dem Shop-Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät
+    hinzufügen → „Stattdessen mit Telefonnummer verknüpfen“ und den Code eintippen.
+    """
+    client = _waha_client()
+    status = _waha(client.status())
+    if status == "WORKING":
+        typer.echo("Schon verknüpft, nichts zu tun.")
+        return
+    code = _waha(client.request_code(phone))
+    typer.echo(f"Code: {code}")
+    typer.echo(
+        "Auf dem Shop-Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät hinzufügen"
+        " → „Stattdessen mit Telefonnummer verknüpfen“ → Code eintippen (gilt ein paar Minuten)."
+    )
+
+
+@app.command("whatsapp-gruppe")
+def whatsapp_group(
+    link: Annotated[str, typer.Argument(help="Einladungslink der Gruppe (chat.whatsapp.com/…).")],
+) -> None:
+    """Shop-Handy in die Gruppe bringen und die Zeile für .env zeigen (ADR 0062)."""
+    group_id, name = _waha(_waha_client().group_from_invite(link))
+    typer.echo(f"Gruppe „{name}“. In .env eintragen:")
+    typer.echo(f"MB_DIGEST_WHATSAPP_GROUP={group_id}")
+
+
+@app.command("whatsapp-test")
+def whatsapp_test() -> None:
+    """Eine Testnachricht in die Gruppe(n) aus MB_DIGEST_WHATSAPP_GROUP schicken."""
+    groups = Settings().digest_whatsapp_groups
+    if not groups:
+        _fail("MB_WAHA_API_KEY oder MB_DIGEST_WHATSAPP_GROUP fehlt in .env.")
+    client = _waha_client()
+    text = "Test von adp-Modelle: Die Morgenübersicht kommt jetzt hierher."
+    for group_id in groups:
+        _waha(client.send_text(group_id, text))
+    typer.echo("Gesendet.")
+
+
+def _waha_client() -> WahaClient:
+    settings = Settings()
+    return WahaClient(settings.waha_url, settings.waha_api_key.get_secret_value())
+
+
+def _waha[T](call: Coroutine[Any, Any, T]) -> T:
+    try:
+        return asyncio.run(call)
+    except WahaError as exc:
+        _fail(str(exc))
 
 
 @app.command("export-openapi")
