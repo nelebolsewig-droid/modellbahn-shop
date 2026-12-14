@@ -77,6 +77,7 @@ from modellbahn.platform.mail import Mailer, SmtpMailer
 from modellbahn.platform.outbox import HandlerRegistry, OutboxDispatcher
 from modellbahn.platform.periodic import PeriodicJob, run_periodically
 from modellbahn.platform.telegram import TelegramBot
+from modellbahn.platform.waha import WahaClient, WahaGroups
 from modellbahn.platform.whatsapp import Broadcast, CallMeBotWhatsApp, Messenger
 
 # Named explicitly: under "python -m" this module is called __main__.
@@ -345,8 +346,11 @@ def _newsletter(
 
 
 def _digest_messenger(settings: Settings) -> Messenger | None:
-    """Telegram and WhatsApp for the morning overview (ADR 0045), whichever is set."""
+    """WhatsApp group, Telegram and CallMeBot for the morning overview (ADR 0045, 0062)."""
     messengers: list[Messenger] = []
+    if groups := settings.digest_whatsapp_groups:
+        client = WahaClient(settings.waha_url, settings.waha_api_key.get_secret_value())
+        messengers.append(WahaGroups(client, groups))
     if chats := settings.digest_telegram_chats:
         messengers.append(TelegramBot(settings.telegram_bot_token.get_secret_value(), chats))
     if phones := settings.digest_whatsapp_recipients:

@@ -15,6 +15,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from modellbahn.platform.bank import BankAccount, bic_is_valid, iban_is_valid, normalise_iban
 from modellbahn.platform.imprint import Imprint
 from modellbahn.platform.telegram import parse_chat_ids
+from modellbahn.platform.waha import parse_group_ids
 from modellbahn.platform.whatsapp import WhatsAppRecipient, parse_recipients
 
 type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -167,6 +168,11 @@ class Settings(BaseSettings):
     telegram_bot_token: SecretStr = SecretStr("")
     digest_telegram: str = ""
     """Telegram chat ids for the morning overview (ADR 0045), comma-separated."""
+    waha_url: str = "http://whatsapp:3000"
+    """Our WhatsApp container (ADR 0062), service ``whatsapp`` with profile whatsapp."""
+    waha_api_key: SecretStr = SecretStr("")
+    digest_whatsapp_group: str = ""
+    """WhatsApp groups for the morning overview (ADR 0062): ``120363…@g.us``, comma-separated."""
 
     log_level: LogLevel = "INFO"
 
@@ -512,6 +518,13 @@ class Settings(BaseSettings):
     def digest_whatsapp_recipients(self) -> tuple[WhatsAppRecipient, ...]:
         """Who gets the morning overview by WhatsApp, from MB_DIGEST_WHATSAPP."""
         return parse_recipients(self.digest_whatsapp.get_secret_value())
+
+    @property
+    def digest_whatsapp_groups(self) -> tuple[str, ...]:
+        """Groups for the morning overview; none without the WhatsApp container's key."""
+        if not self.waha_api_key.get_secret_value():
+            return ()
+        return parse_group_ids(self.digest_whatsapp_group)
 
     @property
     def digest_telegram_chats(self) -> tuple[str, ...]:

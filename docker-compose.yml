@@ -99,6 +99,9 @@ x-backend-env: &backend-env
   MB_DIGEST_WHATSAPP:
   MB_TELEGRAM_BOT_TOKEN:
   MB_DIGEST_TELEGRAM:
+  MB_WAHA_URL:
+  MB_WAHA_API_KEY:
+  MB_DIGEST_WHATSAPP_GROUP:
   MB_LOG_LEVEL:
 
 # api, worker and migrate run the same image; only the command differs.
@@ -244,6 +247,30 @@ services:
       disable: true
     restart: unless-stopped
 
+  # WhatsApp for the team's group (ADR 0062): WAHA, linked once to the shop's second phone
+  # number. Starts only with COMPOSE_PROFILES=whatsapp in .env. No port is published; the
+  # worker posts through the backend network, the command line links the number.
+  whatsapp:
+    <<: *hardening
+    image: devlikeapro/waha:noweb-2026.11.1
+    profiles: ["whatsapp"]
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: NOWEB
+      WAHA_API_KEY: ${MB_WAHA_API_KEY:-}
+      WHATSAPP_START_SESSION: default
+      WHATSAPP_RESTART_ALL_SESSIONS: "true"
+      WAHA_DASHBOARD_ENABLED: "false"
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WAHA_PRINT_QR: "false"
+      TZ: Europe/Berlin
+    volumes:
+      - whatsapp-sessions:/app/.sessions
+    mem_limit: 512m
+    networks:
+      - backend
+    restart: unless-stopped
+    logging: *logging
+
   web:
     <<: *hardening
     build:
@@ -307,3 +334,4 @@ volumes:
   storage-data:
   caddy-data:
   caddy-config:
+  whatsapp-sessions:

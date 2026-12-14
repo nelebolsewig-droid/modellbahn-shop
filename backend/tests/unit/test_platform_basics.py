@@ -15,6 +15,7 @@ from modellbahn.platform.errors import _field_error
 from modellbahn.platform.logging import configure_logging
 from modellbahn.platform.security import Argon2PasswordHasher, generate_token, hash_token
 from modellbahn.platform.telegram import TelegramBot, parse_chat_ids
+from modellbahn.platform.waha import WahaClient, WahaGroups, parse_group_ids
 from modellbahn.platform.whatsapp import CallMeBotWhatsApp, WhatsAppRecipient, parse_recipients
 
 OWN_KEY = "GK0123456789abcdef01234567"
@@ -246,3 +247,49 @@ class TestTelegram:
                 "disable_web_page_preview": True,
             },
         )
+
+
+class TestWahaGroup:
+    def test_groups_from_the_setting_only_with_a_key(self) -> None:
+        raw = " 1203@g.us, junk ,1203@g.us,99@g.us "
+        assert parse_group_ids(raw) == ("1203@g.us", "99@g.us")
+        assert Settings(digest_whatsapp_group=raw).digest_whatsapp_groups == ()
+        with_key = Settings(digest_whatsapp_group=raw, waha_api_key=SecretStr("k"))
+        assert with_key.digest_whatsapp_groups == ("1203@g.us", "99@g.us")
+
+    async def test_every_group_gets_the_note_and_failures_do_not_raise(self) -> None:
+        seen: list[tuple[str, dict[str, object]]] = []
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            body = json.loads(request.content)
+            seen.append((request.headers["X-Api-Key"], body))
+            return httpx.Response(500 if body["chatId"] == "1@g.us" else 201, json={})
+
+        client = WahaClient("http://whatsapp:3000/", "KEY", transport=httpx.MockTransport(handle))
+        await WahaGroups(client, ["1@g.us", "2@g.us"]).send("*Heute dran*")
+        assert [b["chatId"] for _, b in seen] == ["1@g.us", "2@g.us"]
+        assert seen[1] == (
+            "KEY",
+            {
+                "session": "default",
+                "chatId": "2@g.us",
+                "text": "*Heute dran*",
+                "linkPreview": False,
+            },
+        )
+
+    async def test_pairing_code_and_group_from_the_invite(self) -> None:
+        calls: list[tuple[str, str, bytes]] = []
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            calls.append((request.method, request.url.path, request.content))
+            if request.url.path.endswith("/request-code"):
+                return httpx.Response(200, json={"code": "ABCD-EFGH"})
+            if request.url.path.endswith("/join-info"):
+                return httpx.Response(200, json={"id": "777@g.us", "subject": "adp"})
+            return httpx.Response(422, json={"message": "already member"})
+
+        client = WahaClient("http://w", "", transport=httpx.MockTransport(handle))
+        assert await client.request_code("0170 123 45") == "ABCD-EFGH"
+        assert json.loads(calls[0][2]) == {"phoneNumber": "4917012345"}
+        assert await client.group_from_invite("https://chat.whatsapp.com/X") == ("777@g.us", "adp")
