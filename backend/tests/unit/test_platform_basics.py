@@ -254,7 +254,7 @@ class TestWahaGroup:
         raw = " 1203@g.us, junk ,1203@g.us,99@g.us "
         assert parse_group_ids(raw) == ("1203@g.us", "99@g.us")
         assert Settings(digest_whatsapp_group=raw).digest_whatsapp_groups == ()
-        with_key = Settings(digest_whatsapp_group=raw, waha_api_key="k")
+        with_key = Settings(digest_whatsapp_group=raw, waha_api_key=SecretStr("k"))
         assert with_key.digest_whatsapp_groups == ("1203@g.us", "99@g.us")
 
     async def test_every_group_gets_the_note_and_failures_do_not_raise(self) -> None:
