@@ -1175,7 +1175,9 @@ class Order:
             aggregate_id=self.id, occurred_at=now, number=self.number, total_cents=self.total_cents
         )
 
-    def cancel(self, *, reason: CancelReason, note: str, now: datetime) -> OrderCancelled:
+    def cancel(
+        self, *, reason: CancelReason, note: str, now: datetime, by: str = ""
+    ) -> OrderCancelled:
         """Cancel an order that has not left the workshop; a captured payment is refunded.
 
         The caller refunds the payment with the provider first; this records it.
@@ -1206,6 +1208,7 @@ class Order:
             refunded=payment is not None,
             refund_by_transfer=payment is not None and payment.by_transfer,
             refund_cents=refund_cents,
+            cancelled_by=by,
         )
 
     def adopt(self, account_id: UUID, now: datetime) -> bool:

@@ -467,6 +467,61 @@ def cancelled_mail(
     )
 
 
+def cancelled_by_text(order: Order, cancelled_by: str = "") -> str:
+    """Who cancelled, in the team's words (for the note to the team)."""
+    match order.cancel_reason:
+        case CancelReason.WITHDRAWN:
+            return "vom Kunden selbst (Widerruf über den Shop)"
+        case CancelReason.PAYMENT_TIMEOUT if order.pays_by_transfer:
+            return "automatisch: Vorkasse nicht innerhalb von zehn Tagen bezahlt"
+        case CancelReason.PAYMENT_TIMEOUT:
+            return "automatisch: Zahlung nicht innerhalb von 24 Stunden eingegangen"
+        case CancelReason.BY_MARKETPLACE:
+            return "auf eBay (vom Käufer oder von eBay)"
+        case _:
+            return f"im Stellwerk von {cancelled_by}" if cancelled_by else "im Stellwerk"
+
+
+def cancelled_team_mail(
+    order: Order, *, cancelled_by: str, base_url: str, refunded: bool, by_transfer: bool
+) -> MailContent:
+    """The team hears of every cancellation: which order, which customer, who cancelled."""
+    if refunded and by_transfer:
+        money = "per Rücküberweisung (Aufgabe kommt extra)"
+    elif refunded:
+        money = "ja, automatisch erstattet"
+    else:
+        money = "nein, es war noch nichts bezahlt"
+    rows = [
+        MailRow("Bestellung", order.number),
+        MailRow("Kunde", order.shipping_address.recipient),
+        MailRow("E-Mail", order.email),
+        MailRow("Betrag", format_euro(order.total_cents)),
+        MailRow("Storniert", cancelled_by_text(order, cancelled_by), strong=True),
+        MailRow("Geld zurück", money),
+    ]
+    if order.cancel_note:
+        rows.append(MailRow("Hinweis", order.cancel_note))
+    return MailContent(
+        subject=f"Storno: {order.number} von {order.shipping_address.recipient}",
+        greeting="Hallo,",
+        paragraphs=(f"die Bestellung {order.number} wurde gerade storniert.",),
+        rows=tuple(rows),
+        action=MailAction(
+            label="Bestellung im Stellwerk", url=f"{base_url}{ADMIN_ORDERS_PATH}/{order.id}"
+        ),
+    )
+
+
+def cancelled_team_chat(content: MailContent) -> str:
+    """The same as a short WhatsApp note: headline, facts, link."""
+    lines = [f"*❌ {content.subject}*", ""]
+    lines += [f"{row.label}: {row.value}" for row in content.rows if row.label != "E-Mail"]
+    if content.action:
+        lines += ["", content.action.url]
+    return "\n".join(lines)
+
+
 def _received(withdrawal: Withdrawal) -> str:
     """``04.11.2026 um 15:42 Uhr``: when the declaration came in, in the shop's time zone."""
     local = withdrawal.received_at.astimezone(SHOP_TIME_ZONE)
