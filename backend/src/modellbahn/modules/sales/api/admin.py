@@ -152,10 +152,15 @@ async def start_finishing_order(
     ),
 )
 async def cancel_order(
-    order_id: UUID, body: CancelIn, _: OrderManager, service: OrderServiceDep
+    order_id: UUID, body: CancelIn, staff: OrderManager, service: OrderServiceDep
 ) -> AdminOrderOut:
     return AdminOrderOut.from_details(
-        await service.cancel(order_id, note=body.note, refunded_by_hand=body.refunded_by_hand)
+        await service.cancel(
+            order_id,
+            note=body.note,
+            refunded_by_hand=body.refunded_by_hand,
+            by=staff.display_name,
+        )
     )
 
 

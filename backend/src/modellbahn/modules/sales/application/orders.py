@@ -144,7 +144,7 @@ class OrderService:
             return await order_details(uow, order)
 
     async def cancel(
-        self, order_id: UUID, *, note: str, refunded_by_hand: bool = False
+        self, order_id: UUID, *, note: str, refunded_by_hand: bool = False, by: str = ""
     ) -> OrderDetails:
         """Cancel an order that has not been shipped; a payment that came in is refunded.
 
@@ -163,7 +163,7 @@ class OrderService:
             # there makes the order paid, and the cancellation below refunds it.
             await close_page(uow, order, self._gateway, self._clock)
             await self._cancel(
-                uow, order, CancelReason.BY_SHOP, note, refunded_by_hand=refunded_by_hand
+                uow, order, CancelReason.BY_SHOP, note, refunded_by_hand=refunded_by_hand, by=by
             )
             await uow.commit()
             return await order_details(uow, order)
@@ -372,6 +372,7 @@ class OrderService:
         note: str,
         *,
         refunded_by_hand: bool = False,
+        by: str = "",
     ) -> None:
         payment = order.captured_payment
         if payment is not None and order.status is OrderStatus.PAID and not order.from_marketplace:
@@ -389,7 +390,7 @@ class OrderService:
                 await self._gateway.refund(
                     refund_ref=payment.refund_ref, amount_cents=payment.refundable_cents
                 )
-        uow.publish(order.cancel(reason=reason, note=note, now=self._clock.now()))
+        uow.publish(order.cancel(reason=reason, note=note, now=self._clock.now(), by=by))
 
     async def _locked(self, uow: SalesUnitOfWork, order_id: UUID) -> Order:
         order = await uow.orders.get(order_id, for_update=True)

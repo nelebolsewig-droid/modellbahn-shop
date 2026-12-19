@@ -49,6 +49,7 @@ from modellbahn.platform.clock import Clock
 from modellbahn.platform.events import DomainEvent
 from modellbahn.platform.mail import MailAttachment, MailContent, Mailer, compose
 from modellbahn.platform.outbox import HandlerRegistry
+from modellbahn.platform.whatsapp import Messenger
 
 _logger = structlog.get_logger(__name__)
 
@@ -66,6 +67,8 @@ class SalesHandlers:
         shop_email: str = "",
         bank_account: BankAccount | None = None,
         invoices: InvoiceService | None = None,
+        team_emails: Sequence[str] = (),
+        team_messenger: Messenger | None = None,
     ) -> None:
         self._uow = uow_factory
         self._mailer = mailer
@@ -76,6 +79,8 @@ class SalesHandlers:
         self._shop_email = shop_email
         self._bank = bank_account
         self._invoices = invoices
+        self._team_emails = tuple(team_emails)
+        self._team_messenger = team_messenger
 
     def register(self, registry: HandlerRegistry) -> None:
         """Subscribe the handlers to their events."""
@@ -89,6 +94,7 @@ class SalesHandlers:
         registry.register(OrderShipped, self.send_shipped_notice)
         registry.register(ReturnLabelBooked, self.send_return_label)
         registry.register(OrderCancelled, self.send_cancellation_notice)
+        registry.register(OrderCancelled, self.tell_team_of_cancellation)
         registry.register(OrderRefunded, self.send_refund_notice)
         registry.register(WithdrawalReceived, self.confirm_withdrawal)
         registry.register(AllocationBackordered, self.learn_lead_time)
@@ -329,6 +335,29 @@ class SalesHandlers:
             await self._send(event, order, content)
             if event.refunded and event.refund_by_transfer:
                 await self._ask_to_transfer_back(order, event.refund_cents or order.total_cents)
+
+    async def tell_team_of_cancellation(self, event: OrderCancelled) -> None:
+        """Every cancellation reaches the team by mail and WhatsApp, eBay ones too."""
+        if not self._team_emails and self._team_messenger is None:
+            return
+        async with self._uow() as uow:
+            order = await uow.orders.get(event.aggregate_id)
+        if order is None:  # pragma: no cover - orders are never deleted
+            return
+        content = mails.cancelled_team_mail(
+            order,
+            cancelled_by=event.cancelled_by,
+            base_url=self._base_url,
+            refunded=event.refunded,
+            by_transfer=event.refund_by_transfer,
+        )
+        for address in self._team_emails:
+            await self._mailer.send(
+                compose(content, to=address, shop_name=self._shop_name, sender=self._sender)
+            )
+        if self._team_messenger is not None:
+            await self._team_messenger.send(mails.cancelled_team_chat(content))
+        _logger.info("sales.order.cancellation_told", order=order.number)
 
     async def send_refund_notice(self, event: OrderRefunded) -> None:
         """Money went back; after the invoice, its correction comes along (ADR 0038)."""

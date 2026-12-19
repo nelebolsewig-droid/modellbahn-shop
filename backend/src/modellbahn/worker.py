@@ -151,6 +151,8 @@ async def run_worker(
         shop_email=settings.imprint.email,
         bank_account=settings.bank_account,
         invoices=invoice_service,
+        team_emails=settings.digest_recipients,
+        team_messenger=_digest_messenger(settings),
     ).register(handlers)
     site_uow = site_uow_factory(session_factory)
     SiteHandlers(
