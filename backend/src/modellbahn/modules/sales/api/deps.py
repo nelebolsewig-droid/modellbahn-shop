@@ -23,6 +23,7 @@ from modellbahn.modules.sales.application.invoices import InvoiceService
 from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
 from modellbahn.modules.sales.application.payments import PaymentService
+from modellbahn.modules.sales.application.profit_share import ProfitShareService
 from modellbahn.modules.sales.application.report import SalesReportService
 from modellbahn.modules.sales.application.returns import ReturnLabelService
 from modellbahn.modules.sales.application.withdrawals import WithdrawalService
@@ -111,6 +112,13 @@ def get_sales_report_service(request: Request) -> SalesReportService:
 
 SalesReportServiceDep = Annotated[SalesReportService, Depends(get_sales_report_service)]
 
+
+def get_profit_share_service(request: Request) -> ProfitShareService:
+    return app_state(request, "profit_share_service", ProfitShareService)
+
+
+ProfitShareServiceDep = Annotated[ProfitShareService, Depends(get_profit_share_service)]
+
 OptionalCustomer = Annotated[Customer | None, Depends(customer_or_none)]
 CurrentCustomer = Annotated[Customer, Depends(require_customer)]
 # Packers see orders and ship them; cancelling (and refunding) is for owner and staff.
@@ -119,6 +127,8 @@ OrderViewer = Annotated[
 ]
 OrderShipper = OrderViewer
 OrderManager = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER, StaffRole.STAFF))]
+# The partners' profit share is for the owners alone (ADR 0063).
+OwnerOnly = Annotated[StaffMember, Depends(require_staff(StaffRole.OWNER))]
 
 limit_checkouts = rate_limit(CHECKOUT_RATE_LIMITER)
 

@@ -13,6 +13,9 @@ export const STAFF_ROLE_LABELS = {
  * pick and ship. The backend checks every request itself; this only keeps the Stellwerk
  * from offering what a role cannot use.
  */
+/** The partners' profit share is for the owners alone (ADR 0063). */
+export const OWNER_ROLES: ReadonlySet<StaffRole> = new Set(["owner"]);
+
 export const OFFICE_ROLES: ReadonlySet<StaffRole> = new Set(["owner", "staff"]);
 
 /**

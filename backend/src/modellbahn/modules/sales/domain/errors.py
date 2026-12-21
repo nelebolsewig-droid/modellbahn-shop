@@ -158,3 +158,7 @@ class WishNotFoundError(SalesError):
 
 class KioskNotActiveError(SalesError):
     """The device carries no running kiosk token (never started, ended or expired)."""
+
+
+class ExpenseNotFoundError(SalesError):
+    pass

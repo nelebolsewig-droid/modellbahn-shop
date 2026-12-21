@@ -37,6 +37,7 @@ from modellbahn.modules.media.contracts.images import ImageView, load_images
 from modellbahn.modules.sales.application.mails import SHOP_TIME_ZONE
 from modellbahn.modules.sales.application.ports import (
     DigestFacts,
+    Expense,
     OrderQuery,
     ReportChannel,
     SoldKind,
@@ -58,6 +59,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentStatus,
     SalesChannel,
 )
+from modellbahn.modules.sales.domain.profit_share import ExpenseCategory
 from modellbahn.modules.sales.domain.replacements import ReplacementLabel
 from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
@@ -78,6 +80,9 @@ from modellbahn.modules.sales.infrastructure.tables import (
     return_labels,
     shipping_labels,
     withdrawals,
+)
+from modellbahn.modules.sales.infrastructure.tables import (
+    expenses as expenses_table,
 )
 from modellbahn.modules.site.contracts.fairs import load_next_fair
 from modellbahn.modules.site.contracts.next_fair import NextFair
@@ -577,6 +582,17 @@ class SqlSalesLedger:
     async def sold(self, since: datetime, until: datetime) -> list[SoldLine]:
         return [*await self._order_lines(since, until), *await self._pieces(since, until)]
 
+    async def income(self, since: datetime, until: datetime) -> int:
+        orders_total = await self._uow.session.scalar(
+            select(func.coalesce(func.sum(orders.c.total_cents), 0)).where(
+                orders.c.paid_at >= since,
+                orders.c.paid_at < until,
+                orders.c.status != OrderStatus.CANCELLED,
+            )
+        )
+        pieces = await self._pieces(since, until)
+        return int(orders_total or 0) + sum(line.total_cents for line in pieces)
+
     async def _order_lines(self, since: datetime, until: datetime) -> list[SoldLine]:
         rows = await self._uow.session.execute(
             select(
@@ -700,6 +716,53 @@ class SqlKioskRepository:
         return list((await self._session.execute(statement)).scalars())
 
 
+class SqlExpenses:
+    """Costs entered for the profit share (ADR 0063)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add(self, expense: Expense) -> None:
+        await self._session.execute(
+            insert(expenses_table).values(
+                id=expense.id,
+                spent_on=expense.spent_on,
+                category=expense.category.value,
+                description=expense.description,
+                gross_cents=expense.gross_cents,
+                vat_percent=expense.vat_percent,
+                created_by=expense.created_by,
+                created_at=expense.created_at,
+            )
+        )
+
+    async def remove(self, expense_id: UUID) -> bool:
+        result = await self._session.execute(
+            delete(expenses_table).where(expenses_table.c.id == expense_id)
+        )
+        return bool(result.rowcount)  # type: ignore[attr-defined]
+
+    async def between(self, start: date, end: date) -> list[Expense]:
+        rows = await self._session.execute(
+            select(expenses_table)
+            .where(expenses_table.c.spent_on >= start, expenses_table.c.spent_on <= end)
+            .order_by(expenses_table.c.spent_on, expenses_table.c.created_at)
+        )
+        return [
+            Expense(
+                id=row.id,
+                spent_on=row.spent_on,
+                category=ExpenseCategory(row.category),
+                description=row.description,
+                gross_cents=row.gross_cents,
+                vat_percent=row.vat_percent,
+                created_by=row.created_by,
+                created_at=row.created_at,
+            )
+            for row in rows
+        ]
+
+
 class SqlSalesUnitOfWork(UnitOfWork):
     """Unit of work with the sales repositories attached."""
 
@@ -719,6 +782,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
     fairs: SqlFairs
     digests: SqlDigests
     sales_ledger: SqlSalesLedger
+    expenses: SqlExpenses
     marketplace: SqlMarketplace
 
     def __init__(
@@ -745,6 +809,7 @@ class SqlSalesUnitOfWork(UnitOfWork):
         self.fairs = SqlFairs(self)
         self.digests = SqlDigests(self)
         self.sales_ledger = SqlSalesLedger(self)
+        self.expenses = SqlExpenses(session)
         self.marketplace = SqlMarketplace(self)
 
 

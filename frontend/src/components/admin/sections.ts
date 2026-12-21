@@ -1,7 +1,7 @@
 import type { Route } from "next";
 
 import type { StaffRole } from "@/lib/api/generated/model";
-import { CATALOG_ROLES, OFFICE_ROLES } from "@/lib/staff";
+import { CATALOG_ROLES, OFFICE_ROLES, OWNER_ROLES } from "@/lib/staff";
 
 const EVERYONE: ReadonlySet<StaffRole> = new Set(["owner", "staff", "packer"]);
 
@@ -11,6 +11,7 @@ export type SectionKey =
   | "decals"
   | "orders"
   | "sales"
+  | "profitShare"
   | "scan"
   | "stock"
   | "overview"
@@ -36,6 +37,7 @@ const SECTIONS = {
     roles: EVERYONE,
   },
   sales: { href: "/admin/verkaeufe", label: "Verkäufe", roles: OFFICE_ROLES },
+  profitShare: { href: "/admin/gewinnanteil", label: "Gewinnanteil", roles: OWNER_ROLES },
   scan: { href: "/admin/scanner", label: "Scannen", roles: EVERYONE },
   stock: { href: "/admin/lager", label: "Lager", roles: EVERYONE },
   overview: { href: "/admin", label: "Heute", roles: EVERYONE },
@@ -92,6 +94,7 @@ const RAIL_KEYS: readonly SectionKey[] = [
   "phoneOrder",
   "wishes",
   "sales",
+  "profitShare",
   "models",
   "decals",
   "stock",
@@ -113,6 +116,7 @@ const MORE_KEYS: readonly SectionKey[] = [
   "wishes",
   "decals",
   "sales",
+  "profitShare",
   "manufacturing",
   "fairs",
   "kiosk",

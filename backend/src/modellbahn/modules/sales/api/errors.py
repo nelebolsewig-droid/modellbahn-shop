@@ -14,6 +14,7 @@ from modellbahn.modules.sales.domain.errors import (
     CartItemsUnavailableError,
     CheckoutClosedError,
     EmptyCartError,
+    ExpenseNotFoundError,
     IdempotencyKeyReusedError,
     InsufficientStockError,
     InvalidFieldError,
@@ -87,6 +88,9 @@ _TRANSLATIONS: Final[Mapping[type[Exception], Callable[[Any], AppError]]] = {
     ),
     InvoiceNotFoundError: lambda _: NotFoundError(
         "There is no such invoice.", code="invoice_not_found"
+    ),
+    ExpenseNotFoundError: lambda _: NotFoundError(
+        "The expense does not exist.", code="expense_not_found"
     ),
     LabelNotFoundError: lambda _: NotFoundError(
         "The order has no shipping label in force.", code="label_not_found"

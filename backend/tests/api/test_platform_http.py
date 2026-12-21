@@ -239,6 +239,12 @@ EXPECTED_OPERATIONS = {
     ("POST", "/api/v1/admin/orders/{order_id}/cancel"): ("cancelOrder", "admin-sales"),
     ("GET", "/api/v1/admin/shipping/setup"): ("getShippingSetup", "admin-sales"),
     ("GET", "/api/v1/admin/sales/report"): ("getSalesReport", "admin-sales"),
+    ("GET", "/api/v1/admin/profit-share"): ("getProfitShare", "admin-profit-share"),
+    ("POST", "/api/v1/admin/profit-share/expenses"): ("addExpense", "admin-profit-share"),
+    ("DELETE", "/api/v1/admin/profit-share/expenses/{expense_id}"): (
+        "removeExpense",
+        "admin-profit-share",
+    ),
     ("POST", "/api/v1/admin/orders/{order_id}/shipping-label"): (
         "bookShippingLabel",
         "admin-sales",
