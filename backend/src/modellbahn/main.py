@@ -124,6 +124,7 @@ from modellbahn.modules.sales.api import account as sales_account
 from modellbahn.modules.sales.api import admin as sales_admin
 from modellbahn.modules.sales.api import kiosk as sales_kiosk
 from modellbahn.modules.sales.api import phone_orders as sales_phone_orders
+from modellbahn.modules.sales.api import profit_share as sales_profit_share
 from modellbahn.modules.sales.api import store as sales_store
 from modellbahn.modules.sales.api import webhooks as sales_webhooks
 from modellbahn.modules.sales.api.deps import CHECKOUT_RATE_LIMITER
@@ -141,6 +142,7 @@ from modellbahn.modules.sales.application.labels import ShippingLabelService
 from modellbahn.modules.sales.application.orders import OrderService
 from modellbahn.modules.sales.application.payments import PaymentService
 from modellbahn.modules.sales.application.ports import Carrier, PaymentGateway, ReturnCarrier
+from modellbahn.modules.sales.application.profit_share import ProfitShareService
 from modellbahn.modules.sales.application.report import SalesReportService
 from modellbahn.modules.sales.application.returns import ReturnLabelService
 from modellbahn.modules.sales.application.withdrawals import WithdrawalService
@@ -393,6 +395,7 @@ def _api_router(hub: RealtimeHub, engine: AsyncEngine) -> APIRouter:
     api.include_router(sales_admin.shipping_router)
     api.include_router(sales_admin.repayments_router)
     api.include_router(sales_admin.report_router)
+    api.include_router(sales_profit_share.router)
     api.include_router(inventory_admin.router)
     api.include_router(manufacturing_admin.router)
     api.include_router(site_admin.router)
@@ -548,6 +551,7 @@ def _attach_sales_services(
     )
     app.state.withdrawal_service = WithdrawalService(uow_factory=uow_factory, clock=clock)
     app.state.sales_report_service = SalesReportService(uow_factory=uow_factory)
+    app.state.profit_share_service = ProfitShareService(uow_factory=uow_factory, clock=clock)
     app.state.address_service = AddressService(uow_factory=uow_factory, clock=clock)
 
 

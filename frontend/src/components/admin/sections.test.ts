@@ -34,12 +34,14 @@ describe("Stellwerk sections", () => {
 
   it("shows owner and staff the day's work first: Modelle, Bestellungen, Scannen, Lager", () => {
     for (const role of ["owner", "staff"] as const) {
+      const owner = role === "owner" ? ["Gewinnanteil"] : [];
       expect(labels(railSections(role))).toEqual([
         "Heute",
         "Bestellungen",
         "Bestellung aufnehmen",
         "Sonderwünsche",
         "Verkäufe",
+        ...owner,
         "Modelle",
         "Decals",
         "Lager",
@@ -64,6 +66,7 @@ describe("Stellwerk sections", () => {
         "Sonderwünsche",
         "Decals",
         "Verkäufe",
+        ...owner,
         "Fertigung",
         "Messen",
         "Messe-iPad",

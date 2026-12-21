@@ -480,3 +480,25 @@ fair_wishes = Table(
     Index("fair_wishes_created_idx", "created_at"),
     schema=SCHEMA,
 )
+
+
+expenses = Table(
+    "expenses",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("spent_on", Date, nullable=False),
+    Column("category", Text, nullable=False),
+    Column("description", Text, nullable=False, server_default=text("''")),
+    Column("gross_cents", Integer, nullable=False),
+    Column("vat_percent", SmallInteger, nullable=False),
+    Column("created_by", Uuid),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("gross_cents > 0", name="gross_positive"),
+    CheckConstraint("vat_percent IN (0, 7, 19)", name="vat_percent"),
+    CheckConstraint(
+        "category IN ('material', 'shipping', 'fees', 'software', 'fair', 'equipment', 'other')",
+        name="category",
+    ),
+    Index("expenses_spent_on_idx", "spent_on"),
+    schema=SCHEMA,
+)

@@ -188,6 +188,7 @@ describe("AdminShell", () => {
       "Sonderwünsche",
       "Decals",
       "Verkäufe",
+      "Gewinnanteil",
       "Fertigung",
       "Messen",
       "Messe-iPad",

@@ -26,6 +26,7 @@ from modellbahn.modules.sales.domain.model import (
     PaymentOutcome,
     PaymentStart,
 )
+from modellbahn.modules.sales.domain.profit_share import ExpenseCategory
 from modellbahn.modules.sales.domain.replacements import ReplacementLabel
 from modellbahn.modules.sales.domain.returns import ReturnLabel
 from modellbahn.modules.sales.domain.withdrawals import Withdrawal
@@ -289,6 +290,35 @@ class SalesLedger(Protocol):
 
     async def sold(self, since: datetime, until: datetime) -> list[SoldLine]: ...
 
+    async def income(self, since: datetime, until: datetime) -> int:
+        """Gross cents taken: paid orders not cancelled (lines and shipping) and pieces
+        sold outside the shop (ADR 0063)."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class Expense:
+    """A cost entered for the profit share (ADR 0063), with VAT included."""
+
+    id: UUID
+    spent_on: date
+    category: ExpenseCategory
+    description: str
+    gross_cents: int
+    vat_percent: int
+    created_by: UUID | None
+    created_at: datetime
+
+
+class Expenses(Protocol):
+    async def add(self, expense: Expense) -> None: ...
+
+    async def remove(self, expense_id: UUID) -> bool: ...
+
+    async def between(self, start: date, end: date) -> list[Expense]:
+        """Spent on ``start`` to ``end`` inclusive, the earliest first."""
+        ...
+
 
 class Fairs(Protocol):
     """What sales may ask the site module: the next fair, for a line in the mails."""
@@ -546,6 +576,9 @@ class SalesUnitOfWork(Protocol):
 
     @property
     def sales_ledger(self) -> SalesLedger: ...
+
+    @property
+    def expenses(self) -> Expenses: ...
 
     @property
     def marketplace(self) -> Marketplace: ...

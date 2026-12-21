@@ -158,6 +158,7 @@ export const PROBLEM_MESSAGES: Messages = {
   label_exists:
     m("Für diese Bestellung gibt es schon ein Label. Storniere es zuerst, wenn du ein neues brauchst."),
   label_not_found: m("Für diese Bestellung gibt es kein gültiges Label."),
+  expense_not_found: m("Diese Ausgabe gibt es nicht mehr."),
   invoice_not_found: m("Diese Rechnung gibt es zu dieser Bestellung nicht."),
 
   // eBay

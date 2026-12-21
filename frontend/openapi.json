@@ -2489,6 +2489,107 @@
         "title": "EpochOut",
         "type": "object"
       },
+      "ExpenseCategory": {
+        "enum": [
+          "material",
+          "shipping",
+          "fees",
+          "software",
+          "fair",
+          "equipment",
+          "other"
+        ],
+        "title": "ExpenseCategory",
+        "type": "string"
+      },
+      "ExpenseIn": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "gross_cents": {
+            "description": "VAT included.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Gross Cents",
+            "type": "integer"
+          },
+          "spent_on": {
+            "format": "date",
+            "title": "Spent On",
+            "type": "string"
+          },
+          "vat_percent": {
+            "default": 19,
+            "description": "0, 7 or 19.",
+            "title": "Vat Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "spent_on",
+          "category",
+          "gross_cents"
+        ],
+        "title": "ExpenseIn",
+        "type": "object"
+      },
+      "ExpenseOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "gross_cents": {
+            "title": "Gross Cents",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "net_cents": {
+            "title": "Net Cents",
+            "type": "integer"
+          },
+          "spent_on": {
+            "format": "date",
+            "title": "Spent On",
+            "type": "string"
+          },
+          "vat_percent": {
+            "title": "Vat Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "spent_on",
+          "category",
+          "description",
+          "gross_cents",
+          "vat_percent",
+          "net_cents",
+          "created_at"
+        ],
+        "title": "ExpenseOut",
+        "type": "object"
+      },
       "FailureCode": {
         "description": "Why processing an asset failed, as shown in the admin area.",
         "enum": [
@@ -5263,6 +5364,57 @@
         "title": "MediaRole",
         "type": "string"
       },
+      "MonthShareOut": {
+        "properties": {
+          "base_cents": {
+            "description": "What the shares are taken of, ≥ 0.",
+            "title": "Base Cents",
+            "type": "integer"
+          },
+          "company_cents": {
+            "title": "Company Cents",
+            "type": "integer"
+          },
+          "loss_carried_in_cents": {
+            "description": "Earlier loss still to set off, ≤ 0.",
+            "title": "Loss Carried In Cents",
+            "type": "integer"
+          },
+          "loss_carried_out_cents": {
+            "title": "Loss Carried Out Cents",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The first of the month.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "profit_cents": {
+            "description": "Net income less net expenses; may be negative.",
+            "title": "Profit Cents",
+            "type": "integer"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerShareOut"
+            },
+            "title": "Shares",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "profit_cents",
+          "loss_carried_in_cents",
+          "base_cents",
+          "loss_carried_out_cents",
+          "shares",
+          "company_cents"
+        ],
+        "title": "MonthShareOut",
+        "type": "object"
+      },
       "MovementReason": {
         "enum": [
           "label",
@@ -6933,6 +7085,29 @@
           "quantity"
         ],
         "title": "PartUseOut",
+        "type": "object"
+      },
+      "PartnerShareOut": {
+        "properties": {
+          "cents": {
+            "title": "Cents",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "percent",
+          "cents"
+        ],
+        "title": "PartnerShareOut",
         "type": "object"
       },
       "PasswordChangeIn": {
@@ -9396,6 +9571,94 @@
           "default_lead_time_max_weeks"
         ],
         "title": "ProductionOut",
+        "type": "object"
+      },
+      "ProfitShareOut": {
+        "properties": {
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "end": {
+            "description": "Inclusive; today while the month runs.",
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "expenses": {
+            "items": {
+              "$ref": "#/components/schemas/ExpenseOut"
+            },
+            "title": "Expenses",
+            "type": "array"
+          },
+          "expenses_gross_cents": {
+            "title": "Expenses Gross Cents",
+            "type": "integer"
+          },
+          "expenses_net_cents": {
+            "title": "Expenses Net Cents",
+            "type": "integer"
+          },
+          "expenses_vat_cents": {
+            "title": "Expenses Vat Cents",
+            "type": "integer"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MonthShareOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "income_gross_cents": {
+            "title": "Income Gross Cents",
+            "type": "integer"
+          },
+          "income_net_cents": {
+            "title": "Income Net Cents",
+            "type": "integer"
+          },
+          "income_vat_cents": {
+            "title": "Income Vat Cents",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "share": {
+            "$ref": "#/components/schemas/MonthShareOut"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "start",
+          "end",
+          "running",
+          "due_on",
+          "income_gross_cents",
+          "income_vat_cents",
+          "income_net_cents",
+          "expenses_gross_cents",
+          "expenses_vat_cents",
+          "expenses_net_cents",
+          "share",
+          "expenses",
+          "history"
+        ],
+        "title": "ProfitShareOut",
         "type": "object"
       },
       "ProjectIn": {
@@ -31563,6 +31826,254 @@
         "summary": "Offer the product in another scale",
         "tags": [
           "admin-catalog"
+        ]
+      }
+    },
+    "/api/v1/admin/profit-share": {
+      "get": {
+        "description": "Income from paid orders and pieces sold outside the shop, less expenses entered here; VAT taken out of both. Earlier losses are set off first (§ 6).",
+        "operationId": "getProfitShare",
+        "parameters": [
+          {
+            "description": "Any day of the month.",
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "description": "Any day of the month.",
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfitShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `insufficient_role`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "The partners' shares of one month's profit, to the cent",
+        "tags": [
+          "admin-profit-share"
+        ]
+      }
+    },
+    "/api/v1/admin/profit-share/expenses": {
+      "post": {
+        "operationId": "addExpense",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Enter a cost for the profit share",
+        "tags": [
+          "admin-profit-share"
+        ]
+      }
+    },
+    "/api/v1/admin/profit-share/expenses/{expense_id}": {
+      "delete": {
+        "operationId": "removeExpense",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized. Problem codes: `not_authenticated`."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden. Problem codes: `csrf_header_missing`, `insufficient_role`."
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type. Problem codes: `unsupported_media_type`."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Unprocessable Content. Problem codes: `validation_failed`."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable. Problem codes: `database_unavailable`."
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Remove a cost entered by mistake",
+        "tags": [
+          "admin-profit-share"
         ]
       }
     },
